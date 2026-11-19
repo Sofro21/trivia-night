@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>2000s Trivia Night · Play</title>
+<style>
+:root{--txt:#fff;--dim:#c8c2e8;--line:#ffffff33;--card:#ffffff14;--cyan:#29d3ff;--gold:#ffd23f;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:16px;color:var(--txt);font:18px/1.35 "Trebuchet MS",system-ui,sans-serif;background:linear-gradient(135deg,#1b0a45,#08224f);background-attachment:fixed}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
+h1{font-size:20px;margin:0 0 10px}
+label{display:block;color:var(--dim);font-weight:700}
+input{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:#fff;margin:6px 0 12px}
+input:disabled{opacity:.5}
+.btn{font:inherit;font-weight:800;border:0;border-radius:14px;padding:14px;width:100%;margin-top:8px;color:#1b0a45;background:var(--c,var(--cyan));cursor:pointer}
+.btn:disabled{opacity:.4}
+.q{font-size:22px;font-weight:800;margin-bottom:8px}
+.timer{font-size:44px;font-weight:900;color:var(--gold);text-align:center}
+.prop{display:flex;gap:10px;align-items:center;width:100%;padding:12px;margin-top:8px;border:2px solid var(--line);border-radius:14px;font:inherit;color:#fff;background:transparent;text-align:left}
+.prop.on{border-color:var(--gold);background:#ffd23f22}
+.prop:disabled{opacity:1}
+.who{color:var(--dim);font-size:14px}
+.n{margin-left:auto;font-weight:900}
+#msg{color:var(--red);min-height:1.4em;text-align:center}
+.dim{color:var(--dim)}
+.hide{display:none}
+</style>
+</head>
+<body>
+<div id="join" class="card hide"><h1>✨ Join the trivia</h1><label>Your name<input id="name" maxlength="30" autocomplete="off"></label><div id="teams"></div></div>
+<div id="game" class="hide">
+  <div class="card" id="me"></div>
+  <div class="card" id="wait"></div>
+  <div class="card hide" id="qcard"><div class="q" id="qtext"></div><div class="timer" id="timer"></div><div id="fields"></div><button class="btn" id="propose">Propose</button></div>
+  <div class="card hide" id="props"></div>
+  <div class="card hide" id="locked"></div>
+</div>
+<div id="msg"></div>
+<script>
+const COLORS = ['#ff4fa3', '#29d3ff', '#ffd23f', '#7cf29a', '#b388ff', '#ff8a4c']; // same order as index.html
+const KEY = 'trivia-player';
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+let me = null, st = null, at = 0, qkey = null;
+try { me = localStorage.getItem(KEY); } catch {}
+
+async function api(path, body) {
+  const r = await fetch(path, body ? { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) } : { cache: 'no-store' });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw Object.assign(new Error(d.error || 'Something went wrong'), { status: r.status });
+  return d;
+}
+function flash(t) { $('msg').textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => { $('msg').textContent = ''; }, 4000); }
+function forget() { me = null; qkey = null; try { localStorage.removeItem(KEY); } catch {} }
+
+async function refresh() {
+  try { st = await api('/api/state' + (me ? '?player=' + encodeURIComponent(me) : '')); at = Date.now(); render(); }
+  catch (e) { if (e.status === 404) forget(); else flash('Reconnecting…'); }
+}
+async function poll() { await refresh(); setTimeout(poll, 1000); }
+
+function render() {
+  $('join').classList.toggle('hide', !!me);
+  $('game').classList.toggle('hide', !me);
+  if (!me) return renderJoin();
+  const t = st.me.team, q = st.q, c = COLORS[t % COLORS.length], show = (id, on) => $(id).classList.toggle('hide', !on);
+  document.body.style.setProperty('--c', c);
+  $('me').textContent = `${st.me.name} · ${st.teams[t]}` + (st.me.captain ? ' · 👑 captain' : '');
+  $('me').style.borderLeft = `10px solid ${c}`;
+  const done = !!q && !q.oral && q.locked != null, live = !!q && !q.oral && !done;
+  show('wait', !live && !done); show('locked', done); show('qcard', live); show('props', live && q.proposals.length > 0);
+  $('wait').textContent = q && q.oral ? 'Answer out loud 🎭' : 'Waiting for the next question…';
+  if (done) $('locked').textContent = q.locked === 'none' ? '🔒 No answer from your team' : '🔒 Locked: ' + q.locked.filter(Boolean).join(' · ');
+  if (!live) return;
+  if (q.key !== qkey) buildFields(q); // only on a new question, so polling never wipes what someone is typing
+  const open = q.phase === 'open';
+  $('fields').querySelectorAll('input').forEach(i => { i.disabled = !open; });
+  $('propose').disabled = !open;
+  $('propose').textContent = q.proposals.some(p => p.mine) ? 'Update my answer' : 'Propose';
+  renderProps(q);
+}
+
+function buildFields(q) {
+  qkey = q.key;
+  $('qtext').textContent = q.q;
+  const mine = q.proposals.find(p => p.mine);
+  $('fields').replaceChildren(...q.parts.map((label, i) => {
+    const lab = el('label', null, q.numeric ? 'Your price' : label), inp = el('input');
+    inp.type = 'text'; inp.inputMode = q.numeric ? 'decimal' : 'text'; inp.autocomplete = 'off'; // text, not number: keeps "2,50"
+    inp.value = mine ? mine.parts[i] : '';
+    lab.append(inp); return lab;
+  }));
+}
+
+function renderProps(q) {
+  const cap = st.mode === 'captain', canPick = !cap || st.me.captain;
+  const title = cap ? (st.me.captain ? 'Tap the answer your team submits' : '👑 Captain decides') : q.phase === 'voting' ? '🗳 Vote now!' : 'Team answers · tap to vote';
+  const k = JSON.stringify([title, q.proposals, q.myVote, q.picked]);
+  if ($('props').dataset.k === k) return; // unchanged: don't swap buttons out from under a finger
+  $('props').dataset.k = k;
+  $('props').replaceChildren(el('h1', null, title), ...q.proposals.map(p => {
+    const b = el('button', 'prop' + ((cap ? q.picked : q.myVote) === p.id ? ' on' : '')), txt = el('div');
+    txt.append(el('div', null, p.parts.filter(Boolean).join(' · ')), el('div', 'who', p.name + (p.mine ? ' (you)' : '')));
+    b.append(txt);
+    if (!cap) b.append(el('span', 'n', p.votes + ' 🗳'));
+    b.disabled = !canPick;
+    b.onclick = () => api('/api/vote', { player: me, proposal: p.id }).then(refresh).catch(e => flash(e.message));
+    return b;
+  }));
+}
+
+function renderJoin() {
+  const k = st.teams.join('|');
+  if ($('teams').dataset.k === k) return;
+  $('teams').dataset.k = k;
+  if (!st.teams.length) return $('teams').replaceChildren(el('p', 'dim', 'Waiting for the host to set up the teams…'));
+  $('teams').replaceChildren(el('label', null, 'Your team'), ...st.teams.map((n, i) => {
+    const b = el('button', 'btn', n);
+    b.style.setProperty('--c', COLORS[i % COLORS.length]);
+    b.onclick = async () => {
+      const name = $('name').value.trim();
+      if (!name) return flash('Type your name first');
+      try { me = (await api('/api/join', { name, team: i })).player; try { localStorage.setItem(KEY, me); } catch {} refresh(); }
+      catch (e) { flash(e.message); }
+    };
+    return b;
+  }));
+}
+
+$('propose').onclick = async () => {
+  const parts = [...$('fields').querySelectorAll('input')].map(i => i.value.trim());
+  if (!parts.some(Boolean)) return flash('Type an answer first');
+  try { await api('/api/propose', { player: me, parts }); refresh(); } catch (e) { flash(e.message); }
+};
+
+setInterval(() => {
+  const q = st && st.q, end = q && (q.phase === 'voting' ? q.voteDeadline : q.deadline);
+  $('timer').textContent = end == null ? '' : Math.max(0, Math.ceil(end - st.now - (Date.now() - at) / 1000)) + 's' + (q.phase === 'voting' ? ' to vote' : '');
+}, 250);
+poll();
+</script>
+</body>
+</html>
