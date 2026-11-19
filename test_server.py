@@ -1,6 +1,6 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
-import json, os, re, tempfile
-from server import Nope, check_game, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+import io, json, os, re, tempfile
+from server import MAX_UPLOAD, Nope, check_game, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
 def game(mode='live', teams=('Red', 'Blue')):
@@ -321,6 +321,27 @@ def test_wrongly_shaped_game_files_are_listed_as_broken():
 def test_an_answer_part_without_a_label_is_named_clearly():
     g = good_game(); g['categories'][0]['questions'][0]['parts'].append({'label': ' ', 'answer': 'x'})
     assert refused(g) == 'Category "Films", question 1: every answer part needs a label'
+
+
+def test_uploads_are_stored_whole_or_not_at_all():
+    folder = tempfile.mkdtemp()
+    name = store_upload(io.BytesIO(b'abc'), 3, 'clip.mp3', folder)['file'].split('/')[1]
+    with open(os.path.join(folder, name), 'rb') as f:
+        assert f.read() == b'abc'
+    assert nope(lambda: store_upload(io.BytesIO(b'ab'), 5, 'cut.mp3', folder)) == 'The upload was cut off'
+    for size in (0, -1):  # also what a missing or chunked Content-Length becomes
+        assert nope(lambda: store_upload(io.BytesIO(b''), size, 'empty.mp3', folder)) == 'The file is empty'
+    assert nope(lambda: store_upload(io.BytesIO(b''), MAX_UPLOAD + 1, 'big.mp4', folder)) == 'That file is too big (over 200 MB)'
+    assert os.listdir(folder) == [name]  # nothing half-written is left behind
+
+
+def test_game_names_with_a_trailing_newline_are_refused():
+    assert nope(lambda: read_game('abc\n', tempfile.mkdtemp())) == "That game name isn't allowed"
+
+
+def test_a_category_without_a_title_is_named_by_number():
+    g = good_game(); g['categories'][1]['title'] = ' '
+    assert refused(g) == 'Category 2 needs a title'
 
 
 if __name__ == '__main__':

@@ -63,7 +63,9 @@ const KINDS = { questions: 'Questions', closest: 'Closest number', act: 'Act it 
 const RULES = { same: 'Same for every question', ascending: 'Question 1 = 1 … question N = N', tiers: 'Easy 3 · Medium 6 · Hard 9' };
 const MEDIA = { '': 'No media', audio: 'Song (black screen)', video: 'Video clip', image: 'Picture' };
 const MAX_UPLOAD = 200 * 1024 * 1024;
-let games = [], gid = null, G = null, saved = 'null'; // G = the game being edited; saved = it as last saved
+let games = [], gid = null, G = null, saved = 'null', saving = false; // G = the game being edited; saved = it as last saved
+const shown = new Set(), ytTyped = new WeakMap(); // categories whose questions are expanded; refused YouTube text per media, kept across redraws
+const expandIfSmall = () => { shown.clear(); if (G && G.categories.reduce((n, c) => n + c.questions.length, 0) <= 20) G.categories.forEach(c => shown.add(c)); };
 
 const blankCat = () => ({ title: 'New category', emoji: '❓', blurb: '', kind: 'questions', included: true, points: { rule: 'same', value: 1 }, questions: [] });
 const blankQ = c => ({ q: c.kind === 'act' ? 'Act it out!' : '', ...(c.points.rule === 'tiers' ? { tier: 'Easy' } : {}), parts: [{ label: FIXED_PART[c.kind] || 'Answer', answer: '' }] });
@@ -98,23 +100,24 @@ async function open(id) {
   flash('');
   try { G = await api('/api/game?id=' + encodeURIComponent(id)); gid = id; $('pick').value = id; }
   catch (e) { G = null; gid = null; flash(e.message); }
-  saved = JSON.stringify(G);
+  saved = JSON.stringify(G); expandIfSmall();
   draw();
 }
 
 function draw() {
   mark();
   $('dup').disabled = $('del').disabled = !G;
-  $('save').disabled = !G;
+  $('save').disabled = !G || saving;
   if (!G) return $('main').replaceChildren(h('div', { class: 'card' }, games.length ? 'Pick a game above, or press + New game.' : 'No games yet. Press + New game.'));
   $('main').replaceChildren(
     h('div', { class: 'card row' }, h('b', {}, 'Game title'), field(G, 'title', { class: 'grow', maxLength: 80 })),
     ...G.categories.map(catCard),
-    h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { G.categories.push(blankCat()); draw(); } }, '+ Category'));
+    h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { const c = blankCat(); G.categories.push(c); shown.add(c); draw(); } }, '+ Category'));
 }
 
 function catCard(c, ci) {
-  const setKind = k => {
+  const setKind = (k, sel) => {
+    if (FIXED_PART[k] && c.questions.some(q => q.parts.length > 1) && !confirm(`${KINDS[k]} questions have a single answer, so only the first answer of each question is kept. Continue?`)) { sel.value = c.kind; return; }
     c.kind = k;
     if (FIXED_PART[k]) c.questions.forEach(q => { q.parts = [{ label: FIXED_PART[k], answer: q.parts[0] ? q.parts[0].answer : '' }]; });
     if (k === 'act') c.questions.forEach(q => { delete q.media; });
@@ -129,12 +132,15 @@ function catCard(c, ci) {
       tools(G.categories, ci, 'category and all its questions')),
     field(c, 'blurb', { style: 'width:100%;margin-top:8px', placeholder: 'Instructions shown on the round intro' }),
     h('div', { class: 'row', style: 'margin-top:8px' },
-      h('label', {}, 'Type ', h('select', { onchange: e => setKind(e.target.value) }, Object.entries(KINDS).map(([k, l]) => h('option', { value: k, selected: c.kind === k }, l)))),
+      h('label', {}, 'Type ', h('select', { onchange: e => setKind(e.target.value, e.target) }, Object.entries(KINDS).map(([k, l]) => h('option', { value: k, selected: c.kind === k }, l)))),
       h('label', {}, 'Points ', h('select', { onchange: e => setRule(e.target.value) }, Object.entries(RULES).map(([k, l]) => h('option', { value: k, selected: c.points.rule === k }, l)))),
       c.points.rule === 'same' && h('label', {}, 'each ', h('input', { type: 'number', min: 0, style: 'width:80px', value: c.points.value ?? 1, oninput: e => { c.points.value = +e.target.value || 0; mark(); } })),
-      h('span', { class: 'note' }, c.kind === 'act' ? 'No phone answers: one player acts, their team guesses.' : c.kind === 'closest' ? 'One number answer; closest without going over wins.' : '')),
-    c.questions.map((q, qi) => qRow(c, q, qi)),
-    h('button', { class: 'btn ghost', style: 'margin-top:8px', onclick: () => { c.questions.push(blankQ(c)); draw(); } }, '+ Question'));
+      h('span', { class: 'note' }, c.kind === 'act' ? 'No phone answers: one player acts, their team guesses.' : c.kind === 'closest' ? 'One number answer; closest without going over wins.' : ''),
+      h('span', { class: 'sp' }),
+      c.questions.length ? h('button', { class: 'btn ghost mini', onclick: () => { if (!shown.delete(c)) shown.add(c); draw(); } }, `${shown.has(c) ? '▾ Hide' : '▸ Show'} ${c.questions.length} question${c.questions.length === 1 ? '' : 's'}`)
+        : h('span', { class: 'note' }, 'No questions yet, so it stays out of the night')),
+    shown.has(c) && c.questions.map((q, qi) => qRow(c, q, qi)),
+    h('button', { class: 'btn ghost', style: 'margin-top:8px', onclick: () => { c.questions.push(blankQ(c)); shown.add(c); draw(); } }, '+ Question'));
 }
 
 function qRow(c, q, qi) {
@@ -157,15 +163,17 @@ function qRow(c, q, qi) {
 }
 
 function mediaRow(q) {
-  const m = q.media, msg = h('span', { class: 'err' });
+  const m = q.media, msg = h('span', { class: 'err' }, m && ytTyped.has(m) ? "That isn't a YouTube link, so the clip is unchanged" : '');
   const setType = t => { if (!t) delete q.media; else q.media = { youtube: [], start: 0, ...q.media, type: t }; draw(); };
   const kids = [h('select', { title: 'Media', onchange: e => setType(e.target.value) }, Object.entries(MEDIA).map(([v, l]) => h('option', { value: v, selected: (m ? m.type : '') === v }, l)))];
   if (m) {
     if (m.type !== 'image') kids.push(
-      h('input', { class: 'grow', placeholder: 'YouTube link (add more, separated by spaces, as backups)', value: (m.youtube || []).join(' '), onchange: e => {
-        const ids = e.target.value.split(/\s+/).filter(Boolean).map(youtubeId);
-        if (ids.includes(null)) return void (msg.textContent = "That isn't a YouTube link");
-        msg.textContent = ''; m.youtube = ids; e.target.value = ids.join(' '); mark();
+      h('input', { class: 'grow', placeholder: 'YouTube link (add more, separated by spaces, as backups)', value: ytTyped.has(m) ? ytTyped.get(m) : (m.youtube || []).join(' '), onchange: e => {
+        const links = e.target.value.split(/\s+/).filter(Boolean), ids = links.map(youtubeId), start = youtubeStart(links[0]);
+        if (ids.includes(null)) { ytTyped.set(m, e.target.value); return void (msg.textContent = "That isn't a YouTube link, so the clip is unchanged"); }
+        ytTyped.delete(m); m.youtube = ids;
+        if (start != null) m.start = start; // a pasted link's t= fills in the start second
+        draw();
       } }),
       h('label', {}, 'start at ', h('input', { type: 'number', min: 0, style: 'width:80px', value: m.start || 0, oninput: e => { m.start = Math.max(0, +e.target.value || 0); mark(); } }), ' s'),
       h('button', { class: 'btn ghost mini', onclick: e => preview(m, e.currentTarget) }, '▶ Preview'));
@@ -197,18 +205,25 @@ async function upload(f, m, msg) {
 }
 
 $('pick').onchange = () => { if (!leaveOk()) { $('pick').value = gid || ''; return; } open($('pick').value); };
-$('new').onclick = () => { if (!leaveOk()) return; G = { title: 'New game', categories: [blankCat()] }; gid = null; saved = 'null'; refreshList(null); draw(); };
-$('dup').onclick = () => { G = JSON.parse(JSON.stringify(G)); G.title = (G.title + ' (copy)').slice(0, 80); gid = null; saved = 'null'; refreshList(null); draw(); };
+$('new').onclick = () => { if (!leaveOk()) return; G = { title: 'New game', categories: [blankCat()] }; gid = null; saved = 'null'; expandIfSmall(); refreshList(null); draw(); };
+$('dup').onclick = () => {
+  if (dirty() && !confirm('Your unsaved changes will go into the copy only. The original stays as it was last saved. Continue?')) return;
+  G = JSON.parse(JSON.stringify(G)); G.title = (G.title + ' (copy)').slice(0, 80); gid = null; saved = 'null'; expandIfSmall(); refreshList(null); draw();
+};
 $('del').onclick = async () => {
   if (!confirm(`Delete "${G.title}"? This can't be undone.`)) return;
   try { if (gid) await api('/api/game/delete', { id: gid }); } catch (e) { return flash(e.message); }
   G = null; gid = null; saved = 'null'; await refreshList(null); draw();
 };
 $('save').onclick = async () => {
+  if (saving) return; // a double-click would otherwise save a new game twice
+  const sent = JSON.stringify(G); // what this save stores: anything typed while it's on its way stays unsaved
+  saving = true; $('save').disabled = true;
   try {
-    gid = (await api('/api/game', { ...(gid ? { id: gid } : {}), game: G })).id;
-    saved = JSON.stringify(G); flash(''); await refreshList(gid); mark();
+    gid = (await api('/api/game', { ...(gid ? { id: gid } : {}), game: JSON.parse(sent) })).id;
+    saved = sent; flash(''); await refreshList(gid);
   } catch (e) { flash(e.message); }
+  saving = false; $('save').disabled = !G; mark();
 };
 
 refreshList(null).then(() => {

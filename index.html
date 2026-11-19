@@ -123,7 +123,7 @@ async function loadGame() {
     GAMES = all.filter(g => !g.broken);
     if (!picked) { // first run (keeps scores from before saved games existed), or the picked game was deleted
       if (S.game) { S.res = {}; S.tb = { q: '', a: '', winner: null }; S.step = S.last = 0; } // its scores don't fit another game
-      S.game = GAMES[0] && GAMES[0].id;
+      S.game = ((!S.game && GAMES.find(g => g.id === '2000s-trivia-night')) || GAMES[0] || {}).id; // scores saved before games existed belong to the 2000s night
     } else if (picked.broken) GAME_ERROR = `games/${S.game}.json can't be read (${picked.error}). The scores are kept: fix the file, or pick another game.`;
     const r = S.game && !GAME_ERROR ? await fetch('/api/game?id=' + encodeURIComponent(S.game), { cache: 'no-store' }) : null;
     const g = r ? await r.json() : {};

@@ -5,7 +5,7 @@ import json, os, re, secrets, socket, threading, time, traceback
 from collections import Counter
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
-from urllib.parse import parse_qs, urlparse
+from urllib.parse import parse_qs, unquote, urlparse
 
 PORT = 8765
 HERE = os.path.dirname(os.path.abspath(__file__))
@@ -280,10 +280,10 @@ def check_game(g):
         bad('The game needs a title (at most 80 characters)')
     if not isinstance(g.get('categories'), list):
         bad('The game has no category list')
-    for c in g['categories']:
-        name = f'Category "{c.get("title") if isinstance(c, dict) else c}"'
+    for n, c in enumerate(g['categories'], 1):
         if not isinstance(c, dict) or not isinstance(c.get('title'), str) or not c['title'].strip():
-            bad('Every category needs a title')
+            bad(f'Category {n} needs a title')
+        name = f'Category "{c["title"]}"'
         if c.get('kind') not in KINDS:
             bad(f'{name} has an unknown type')
         if not isinstance(c.get('points'), dict) or c['points'].get('rule') not in RULES:
@@ -315,7 +315,7 @@ def check_game(g):
 
 
 def game_path(folder, gid):
-    if not isinstance(gid, str) or not GAME_ID.match(gid):
+    if not isinstance(gid, str) or not GAME_ID.fullmatch(gid):
         raise Nope('That game name isn\'t allowed', 400)
     return os.path.join(folder, gid + '.json')
 
@@ -332,7 +332,7 @@ def list_games(folder=GAMES):
     out = []
     for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
         gid = name[:-5]
-        if not name.endswith('.json') or not GAME_ID.match(gid):
+        if not name.endswith('.json') or not GAME_ID.fullmatch(gid):
             continue
         try:
             with open(os.path.join(folder, name)) as f:
@@ -370,9 +370,10 @@ def write_game(d, folder=GAMES):
     data = json.dumps(g, ensure_ascii=False, indent=1)
     if len(data.encode()) > MAX_GAME:
         raise Nope('The game is too big to save (over 2 MB)', 400)
-    with open(path + '.tmp', 'w') as f:
+    tmp = f'{path}.{secrets.token_hex(4)}.tmp'  # its own temporary name, so two saves at once can't trip over each other
+    with open(tmp, 'w') as f:
         f.write(data)
-    os.replace(path + '.tmp', path)
+    os.replace(tmp, path)
     return {'id': gid}
 
 
@@ -381,6 +382,30 @@ def delete_game(d, folder=GAMES):
     if os.path.isfile(path):
         os.remove(path)
     return {}
+
+
+def store_upload(stream, size, name, folder=UPLOADS):
+    """Copy exactly `size` bytes from `stream` into folder; a cut-off upload leaves nothing behind."""
+    if size <= 0:
+        raise Nope('The file is empty', 400)
+    if size > MAX_UPLOAD:
+        raise Nope('That file is too big (over 200 MB)', 413)
+    name = upload_name(name)
+    os.makedirs(folder, exist_ok=True)
+    path, left = os.path.join(folder, name), size
+    try:
+        with open(path + '.tmp', 'wb') as f:
+            while left > 0:
+                chunk = stream.read(min(left, 1 << 20))
+                if not chunk:
+                    raise Nope('The upload was cut off', 400)
+                f.write(chunk)
+                left -= len(chunk)
+        os.replace(path + '.tmp', path)
+    finally:
+        if os.path.exists(path + '.tmp'):
+            os.remove(path + '.tmp')
+    return {'file': 'uploads/' + name}
 
 
 def upload_name(name):
@@ -421,6 +446,8 @@ HOST_PAGES = ('/', '/index.html', '/editor.html')
 
 
 class Handler(SimpleHTTPRequestHandler):
+    timeout = 60  # a phone or upload that stalls frees its thread after a minute
+
     def do_GET(self):
         u = urlparse(self.path)
         q = {k: v[0] for k, v in parse_qs(u.query).items()}
@@ -428,10 +455,14 @@ class Handler(SimpleHTTPRequestHandler):
             return self.api(GETS[u.path], q)
         if u.path in FILE_GETS:
             return self.files(lambda: FILE_GETS[u.path](q))
-        if u.path in HOST_PAGES and not is_host(self.client_address[0]):  # a guest opened a host page
-            self.send_response(302)
-            self.send_header('Location', '/play.html')
-            return self.end_headers()
+        path = unquote(u.path).lower()  # macOS file names ignore case, so /Editor.html and /%65ditor.html are the same file
+        if not is_host(self.client_address[0]):
+            if path in HOST_PAGES:  # a guest opened a host page
+                self.send_response(302)
+                self.send_header('Location', '/play.html')
+                return self.end_headers()
+            if path.startswith('/games'):  # saved games hold every answer
+                return self.send_error(403)
         if os.path.basename(self.translate_path(self.path)).lower().startswith('live.json'):  # holds every player id
             return self.send_error(404)
         super().do_GET()
@@ -439,7 +470,8 @@ class Handler(SimpleHTTPRequestHandler):
     def do_POST(self):
         u = urlparse(self.path)
         if u.path == '/api/upload':
-            return self.files(lambda: self.save_upload({k: v[0] for k, v in parse_qs(u.query).items()}))
+            q = {k: v[0] for k, v in parse_qs(u.query).items()}
+            return self.files(lambda: store_upload(self.rfile, int(self.headers.get('Content-Length') or 0), q.get('name', '')))
         if u.path not in POSTS and u.path not in FILE_POSTS:
             return self.send_error(404)
         try:
@@ -481,23 +513,6 @@ class Handler(SimpleHTTPRequestHandler):
             traceback.print_exc()
             out, status = {'error': 'Bad request'}, 400
         self.send_json(status, json.dumps(out, ensure_ascii=False).encode())
-
-    def save_upload(self, q):
-        size = int(self.headers.get('Content-Length') or 0)
-        if size > MAX_UPLOAD:
-            raise Nope('That file is too big (over 200 MB)', 413)
-        name = upload_name(q.get('name', ''))
-        os.makedirs(UPLOADS, exist_ok=True)
-        path, left = os.path.join(UPLOADS, name), size
-        with open(path + '.tmp', 'wb') as f:
-            while left > 0:
-                chunk = self.rfile.read(min(left, 1 << 20))
-                if not chunk:
-                    raise Nope('The upload was cut off', 400)
-                f.write(chunk)
-                left -= len(chunk)
-        os.replace(path + '.tmp', path)
-        return {'file': 'uploads/' + name}
 
     def send_json(self, status, body):
         self.send_response(status)

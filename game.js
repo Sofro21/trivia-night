@@ -17,12 +17,22 @@ function scoringText(cat) {
   return cat.kind === 'closest' ? 'Closest WITHOUT going over wins · ' + rule : rule;
 }
 
-// Accepts youtu.be/ID, watch?v=ID, shorts/ID, embed/ID or a bare id; null if it isn't one
+// Accepts youtu.be/ID, watch?v=ID, shorts/ID, embed/ID or a bare id; null if it isn't one (other sites, typos)
 function youtubeId(text) {
   const s = String(text || '').trim();
   if (/^[\w-]{11}$/.test(s)) return s;
-  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})/);
+  if (!/^(?:https?:\/\/)?(?:[\w-]+\.)*(?:youtube\.com|youtu\.be)\//i.test(s)) return null;
+  const m = s.match(/(?:youtu\.be\/|[?&]v=|\/shorts\/|\/embed\/)([\w-]{11})(?![\w-])/);
   return m ? m[1] : null;
+}
+
+// The start second in a pasted link (t=42, t=1m30s, start=15); null if there isn't one
+function youtubeStart(text) {
+  const m = String(text || '').match(/[?&#](?:t|start)=([\dhms]+)/);
+  if (!m) return null;
+  if (/^\d+$/.test(m[1])) return +m[1];
+  const unit = u => +((m[1].match(new RegExp('(\\d+)' + u)) || [])[1] || 0);
+  return unit('h') * 3600 + unit('m') * 60 + unit('s');
 }
 
 // Points per team from the host's results (S.res: "round.question" -> ticks per answer part, plus Daily Double wagers).
@@ -39,9 +49,9 @@ function scoreResults(res, rounds, teams) {
   return s;
 }
 
-// Included categories become the rounds index.html plays (same shape the old questions.js produced)
+// Included categories with questions become the rounds index.html plays (same shape the old questions.js produced)
 function gameToRounds(game) {
-  return (game.categories || []).filter(c => c.included !== false).map(c => ({
+  return (game.categories || []).filter(c => c.included !== false && (c.questions || []).length).map(c => ({
     title: c.title, emoji: c.emoji || '❓', blurb: c.blurb || '', scoring: scoringText(c),
     ...(c.kind === 'act' ? { charades: true, revealLabel: 'Show prompt (actor only!)' } : {}),
     questions: c.questions.map((q, i) => ({
@@ -57,4 +67,4 @@ function gameToRounds(game) {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, gameToRounds, scoreResults };
+if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults };

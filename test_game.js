@@ -1,6 +1,6 @@
 // Checks for game.js. Run: node test_game.js
 const assert = require('assert');
-const { pointsFor, scoringText, youtubeId, gameToRounds, scoreResults } = require('./game.js');
+const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults } = require('./game.js');
 
 const tests = {
   'points follow the category rule unless a question overrides them'() {
@@ -50,6 +50,22 @@ const tests = {
     const rounds = [{ questions: [{ points: 4, parts: [{}] }] }];
     const res = { '0.0': { ticks: [[0, 1]], dd: { entries: { 0: { wager: 5, outcome: 'wrong' } } } } };
     assert.deepStrictEqual(scoreResults(res, rounds, 2), [-5, 4]);
+  },
+  'youtube parsing refuses typos and other sites'() {
+    for (const bad of ['https://youtu.be/dQw4w9WgXcQQ', 'https://vimeo.com/watch?v=dQw4w9WgXcQ', 'https://example.com/embed/dQw4w9WgXcQ'])
+      assert.strictEqual(youtubeId(bad), null, bad);
+  },
+  'the start time in a pasted link is read'() {
+    assert.strictEqual(youtubeStart('https://youtu.be/dQw4w9WgXcQ?t=42'), 42);
+    assert.strictEqual(youtubeStart('https://www.youtube.com/watch?v=dQw4w9WgXcQ&t=1m30s'), 90);
+    assert.strictEqual(youtubeStart('https://www.youtube.com/embed/dQw4w9WgXcQ?start=15'), 15);
+    assert.strictEqual(youtubeStart('https://youtu.be/dQw4w9WgXcQ'), null);
+  },
+  'categories without questions are left out of the night'() {
+    const rounds = gameToRounds({ title: 'T', categories: [
+      { title: 'Empty', kind: 'questions', points: { rule: 'same', value: 1 }, questions: [] },
+      { title: 'Full', kind: 'questions', points: { rule: 'same', value: 1 }, questions: [{ q: 'x', parts: [{ label: 'A', answer: 'a' }] }] }] });
+    assert.deepStrictEqual(rounds.map(r => r.title), ['Full']);
   },
 };
 
