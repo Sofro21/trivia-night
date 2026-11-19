@@ -93,8 +93,7 @@ body:not(.live-on) .live{display:none!important}
 <nav><button class="btn ghost" id="back">← Back</button><div class="lbl" id="lbl"></div><button class="btn" id="next">Next →</button></nav>
 <dialog id="dlg"></dialog>
 <script src="qrcode.js"></script>
-<script src="questions.js"></script>
-<script src="clips.js"></script>
+<script src="game.js"></script>
 <script>
 const KEY = 'trivia-night-v1';
 const COLORS = ['#ff4fa3', '#29d3ff', '#ffd23f', '#7cf29a', '#b388ff', '#ff8a4c'];
@@ -108,9 +107,28 @@ let S = load() || { teams: [], res: {}, step: 0, tb: { q: '', a: '', winner: nul
 for (const r of Object.values(S.res)) if (r.dd && !r.dd.entries) r.dd = { started: r.dd.started, entries: r.dd.team == null ? {} : { [r.dd.team]: { wager: r.dd.wager, outcome: r.dd.outcome } } };
 let timer = null, prev = [];
 
-const STEPS = [{ t: 'setup' }];
-ROUNDS.forEach((r, ri) => { STEPS.push({ t: 'intro', r: ri }); r.questions.forEach((_, qi) => STEPS.push({ t: 'q', r: ri, q: qi })); });
-STEPS.push({ t: 'tb' }, { t: 'final' });
+// ROUNDS and STEPS come from the picked saved game (games/<id>.json through the server); see loadGame()
+let ROUNDS = [], STEPS = [], GAMES = [];
+function buildSteps() {
+  STEPS = [{ t: 'setup' }];
+  ROUNDS.forEach((r, ri) => { STEPS.push({ t: 'intro', r: ri }); r.questions.forEach((_, qi) => STEPS.push({ t: 'q', r: ri, q: qi })); });
+  STEPS.push({ t: 'tb' }, { t: 'final' });
+  if (S.step >= STEPS.length) S.step = 0;
+}
+async function loadGame() {
+  try {
+    GAMES = (await (await fetch('/api/games', { cache: 'no-store' })).json()).filter(g => !g.broken);
+    if (!GAMES.some(g => g.id === S.game)) { // first run (keeps scores from before saved games existed), or the picked game was deleted
+      if (S.game) { S.res = {}; S.tb = { q: '', a: '', winner: null }; S.step = S.last = 0; } // its scores don't fit another game
+      S.game = GAMES[0] && GAMES[0].id;
+    }
+    const g = S.game ? await (await fetch('/api/game?id=' + encodeURIComponent(S.game), { cache: 'no-store' })).json() : {};
+    ROUNDS = g.categories ? gameToRounds(g) : [];
+    document.title = g.title || 'Trivia Night';
+    document.querySelector('header h1').textContent = `✨ ${document.title} ✨`;
+  } catch { GAMES = []; ROUNDS = []; } // no server (page opened as a file)
+  buildSteps();
+}
 
 const h = (tag, props = {}, ...kids) => {
   const e = document.createElement(tag);
@@ -162,7 +180,7 @@ function rename(i) {
 function resetAll() {
   try { localStorage.removeItem(KEY); } catch {}
   post('/api/reset', {});
-  S = { teams: [], res: {}, step: 0, tb: { q: '', a: '', winner: null } };
+  S = { teams: [], res: {}, step: 0, tb: { q: '', a: '', winner: null }, game: S.game };
   buildBoard(); render();
 }
 function updateBoard() {
@@ -231,11 +249,11 @@ setInterval(() => {
 // ---------- media ----------
 const EXTS = { audio: ['mp3', 'm4a', 'wav', 'ogg', 'mp4'], video: ['mp4', 'mov', 'webm', 'm4v'], image: ['jpg', 'jpeg', 'png', 'webp', 'gif'] };
 function loadMedia(m, ok, fail) {
-  const ex = EXTS[m.type]; let i = 0, done = false;
+  const ex = /\.[a-z0-9]{2,4}$/i.test(m.name) ? [''] : EXTS[m.type]; let i = 0, done = false;
   const el = document.createElement(m.type === 'image' ? 'img' : m.type);
   if (m.type !== 'image') { el.controls = true; el.preload = 'metadata'; }
   el.addEventListener(m.type === 'image' ? 'load' : 'loadedmetadata', () => { done = true; ok(el); });
-  const next = () => { if (done) return; if (i < ex.length) el.src = `media/${m.name}.${ex[i++]}`; else fail(); };
+  const next = () => { if (done) return; if (i < ex.length) { const e = ex[i++]; el.src = `media/${m.name}${e && '.' + e}`; } else fail(); };
   el.addEventListener('error', next);
   next();
 }
@@ -269,7 +287,8 @@ function mediaEl(m) {
   const box = h('div', { class: 'media' });
   const fallback = () => m.ids ? ytEl(m, box) : box.replaceChildren(m.yt
     ? h('a', { class: 'btn pink', href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.yt), target: '_blank' }, '▶ Open on YouTube')
-    : h('div', { class: 'missing' }, `📁 media missing: media/${m.name}.(${EXTS[m.type].join('/')})`));
+    : h('div', { class: 'missing' }, m.name ? `📁 media missing: media/${m.name}.(${EXTS[m.type].join('/')})` : '📁 No song, video or picture set for this question (✏️ Edit games)'));
+  if (!m.name) { fallback(); return box; }
   loadMedia(m, el => {
     if (m.type !== 'audio') return box.replaceChildren(el);
     const t0 = m.start || 0;
@@ -285,21 +304,29 @@ function rSetup() {
   const inputs = Array.from({ length: 6 }, (_, i) => h('input', { type: 'text', value: S.teams[i] || '', placeholder: 'Team ' + (i + 1) }));
   const mode = h('select', {}, [['live', 'Live vote: most votes when time runs out'], ['phase', 'Vote phase: 15s team vote after time runs out'], ['captain', 'Captain picks the answer']].map(([v, t]) => h('option', { value: v, selected: (S.mode || 'live') === v }, t)));
   const secs = h('input', { type: 'number', min: 10, max: 600, value: S.timer || 60 });
-  const go = () => {
+  const pick = h('select', { onchange: () => {
+    if (Object.keys(S.res).length && !confirm('Changing the game resets the scores. Continue?')) { pick.value = S.game; return; }
+    S.game = pick.value; S.res = {}; S.tb = { q: '', a: '', winner: null }; S.last = 0; save();
+    loadGame().then(render);
+  } }, GAMES.map(g => h('option', { value: g.id, selected: g.id === S.game }, `${g.title} (${g.questions} questions)`)));
+  const go = () => loadGame().then(() => { // picks up edits made in ✏️ Edit games since the page loaded
+    if (!ROUNDS.length) return render();
     const fresh = !S.teams.length; // a new game: clear whatever an earlier run left on the server first
     S.teams = inputs.map((x, i) => x.value.trim() || 'Team ' + (i + 1));
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
     (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup);
-    buildBoard(); S.step = S.last || 1; render();
-  };
+    buildBoard(); S.step = Math.min(S.last || 1, STEPS.length - 1); render();
+  });
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),
+    h('div', { class: 'row' }, h('label', {}, 'Game ', pick), h('a', { class: 'btn ghost', href: 'editor.html' + (S.game ? '?id=' + encodeURIComponent(S.game) : '') }, '✏️ Edit games'),
+      !ROUNDS.length && h('span', { class: 'note' }, GAMES.length ? 'Switch on at least one category in this game.' : 'No games found. Start the night with start.command, then make a game in ✏️ Edit games.')),
     h('p', { class: 'note' }, 'Name your 6 teams (blank = "Team N"). You can also rename a team any time by clicking its name on the leaderboard.'),
     h('div', { class: 'setup-grid' }, inputs.map((inp, i) => h('label', { style: `--c:${col(i)}` }, h('span', { class: 'dot' }), inp))),
     h('h3', {}, 'Night rules'), h('ul', { class: 'rules' }, NIGHT_RULES.map(r => h('li', {}, r))),
     h('div', { class: 'live' }, h('h3', {}, '📱 Phone answers'), h('div', { class: 'row' }, h('label', {}, 'Team agreement ', mode), h('label', {}, 'Timer (seconds) ', secs))),
     h('div', { class: 'row' },
-      h('button', { class: 'btn pink', onclick: go }, S.teams.length ? 'Save & continue →' : "Let's go →"),
+      h('button', { class: 'btn pink', onclick: go, disabled: !ROUNDS.length }, S.teams.length ? 'Save & continue →' : "Let's go →"),
       h('button', { class: 'btn ghost', onclick: checklist }, '📁 Check media files'),
       h('button', { class: 'btn ghost', onclick: e => {
         const b = e.currentTarget;
@@ -321,6 +348,7 @@ function rIntro({ r }) {
 function rQ({ r, q }) {
   const R = ROUNDS[r], Q = qOf(r, q), key = r + '.' + q;
   const res = S.res[key] ??= { rev: false, ticks: Q.parts.map(() => []), dd: null };
+  Q.parts.forEach((_, i) => { res.ticks[i] ??= []; }); // the question gained answer parts in the editor since it was scored
   const pp = Q.points / Q.parts.length;
   const card = h('div', { class: 'card' + (res.rev ? ' rev' : '') });
   const commit = () => { save(); updateBoard(); };
@@ -465,9 +493,11 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') go(-1);
   else if (e.key === ' ') { e.preventDefault(); const b = $('revbtn'); const open = document.querySelector('.card.rev'); if (b && !open) b.click(); else go(1); }
 });
-if (S.teams.length) { buildBoard(); pushSetup(); }
-render();
-livePoll(); setInterval(livePoll, 1000);
+loadGame().then(() => {
+  if (S.teams.length) { buildBoard(); pushSetup(); }
+  render();
+  livePoll(); setInterval(livePoll, 1000);
+});
 </script>
 </body>
 </html>
