@@ -281,10 +281,13 @@ class Handler(SimpleHTTPRequestHandler):
             body = json.dumps(out).encode()
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
-        self.send_header('Cache-Control', 'no-store')
         self.send_header('Content-Length', str(len(body)))
         self.end_headers()
         self.wfile.write(body)
+
+    def end_headers(self):
+        self.send_header('Cache-Control', 'no-cache')  # always revalidate, so phones and the host never run an old copy of the game
+        super().end_headers()
 
     def log_message(self, *a):  # every phone polls once a second; keep the terminal readable
         pass

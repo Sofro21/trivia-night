@@ -79,6 +79,9 @@ nav .lbl{flex:1;text-align:center;color:var(--dim)}
 dialog{max-width:760px;width:92vw;max-height:84vh;overflow:auto;border-radius:20px;border:1px solid var(--line);background:#150b38;color:#fff}
 dialog::backdrop{background:#000a}
 .ck{font-size:15px;padding:3px 0}.ok{color:var(--green)}.no{color:var(--red)}
+select{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:#fff}
+body:not(.live-on) .live{display:none!important}
+.rev .lans{display:flex;gap:8px;flex-wrap:wrap}
 </style>
 </head>
 <body>
@@ -89,6 +92,7 @@ dialog::backdrop{background:#000a}
 </div>
 <nav><button class="btn ghost" id="back">← Back</button><div class="lbl" id="lbl"></div><button class="btn" id="next">Next →</button></nav>
 <dialog id="dlg"></dialog>
+<script src="qrcode.js"></script>
 <script src="questions.js"></script>
 <script src="clips.js"></script>
 <script>
@@ -96,7 +100,7 @@ const KEY = 'trivia-night-v1';
 const COLORS = ['#ff4fa3', '#29d3ff', '#ffd23f', '#7cf29a', '#b388ff', '#ff8a4c'];
 const ROW = 66;
 const CLIP_SECONDS = 30;
-const NIGHT_RULES = ['No phones / internet', "One answer per question, no changes after time's called", 'Team consensus only, no shouting individual guesses', "Host's ruling is final", "Late answers don't count"];
+const NIGHT_RULES = ["One answer per question, no changes after time's called", 'Team consensus only, no shouting individual guesses', "Host's ruling is final", "Late answers don't count"];
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch {} };
@@ -149,7 +153,7 @@ function buildBoard() {
 function rename(i) {
   const nm = $('tm' + i).children[1], inp = h('input', { type: 'text', value: S.teams[i] });
   let done = false;
-  const fin = ok => { if (done) return; done = true; if (ok && inp.value.trim()) S.teams[i] = inp.value.trim(); render(); };
+  const fin = ok => { if (done) return; done = true; if (ok && inp.value.trim()) { S.teams[i] = inp.value.trim(); pushSetup(); } render(); };
   inp.addEventListener('keydown', e => { e.stopPropagation(); if (e.key === 'Enter') fin(true); else if (e.key === 'Escape') fin(false); });
   inp.addEventListener('blur', () => fin(true));
   inp.addEventListener('click', e => e.stopPropagation());
@@ -157,6 +161,7 @@ function rename(i) {
 }
 function resetAll() {
   try { localStorage.removeItem(KEY); } catch {}
+  post('/api/reset', {});
   S = { teams: [], res: {}, step: 0, tb: { q: '', a: '', winner: null } };
   buildBoard(); render();
 }
@@ -172,6 +177,49 @@ function updateBoard() {
   });
   prev = s;
 }
+
+// ---------- live (phones answer through server.py) ----------
+// L = last /api/host reply; null when there's no server (e.g. index.html opened as a file), which hides every .live element
+let L = null, liveAt = 0;
+const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
+const pushSetup = () => post('/api/setup', { teams: S.teams, mode: S.mode || 'live', timer: S.timer || 60 });
+const liveTimer = action => post('/api/timer', { action }).then(livePoll);
+const liveNow = () => L.now + (Date.now() - liveAt) / 1000;
+const livePhase = (t, now) => !t || t.deadline == null || now < t.deadline ? 'open' : t.voteDeadline != null && now < t.voteDeadline ? 'voting' : 'locked';
+async function livePoll() {
+  try { L = await (await fetch('/api/host', { cache: 'no-store' })).json(); liveAt = Date.now(); } catch { L = null; }
+  document.body.classList.toggle('live-on', !!L);
+  liveDraw();
+}
+function liveDraw() {
+  if (!L) return;
+  const qr = $('qr'), pl = $('players'), seen = JSON.stringify([L.teams, L.players]);
+  if (qr && qr.dataset.url !== L.join) { const c = qrcode(0, 'M'); c.addData(L.join); c.make(); qr.innerHTML = c.createSvgTag({ cellSize: 5, margin: 0 }); qr.dataset.url = L.join; $('joinurl').textContent = L.join; }
+  if (pl && pl.dataset.seen !== seen) { pl.dataset.seen = seen; pl.replaceChildren(...playerRows()); }
+  const st = STEPS[S.step]; if (st.t !== 'q') return;
+  const key = st.r + '.' + st.q, A = L.answers[key] || {}, ph = livePhase(L.times[key], liveNow());
+  const tag = (t, text) => h('span', { class: 'chip-r', style: `border-left:6px solid ${col(t)}` }, text);
+  if ($('lstatus')) $('lstatus').replaceChildren(...S.teams.map((n, t) => { const a = A[t] || {}; return tag(t, (a.locked != null ? '🔒 ' : ph === 'voting' ? '🗳 ' : a.n ? '✍️ ' : '— ') + n); }));
+  document.querySelectorAll('.lans').forEach(el => el.replaceChildren(...S.teams.map((n, t) => { const lk = (A[t] || {}).locked; return tag(t, `${n}: ${lk == null ? '…' : lk === 'none' ? '—' : lk[+el.dataset.part] || '—'}`); })));
+}
+function playerRows() {
+  const btn = (t, title, onclick, text) => h('button', { class: 'chip', style: `--c:${col(t)};padding:0 8px`, title, onclick }, text);
+  return L.teams.map((tm, t) => h('div', { style: 'margin-top:8px' }, h('b', { style: `color:${col(t)}` }, tm.name), ' ',
+    Object.entries(L.players).filter(([, p]) => p.team === t).map(([id, p]) => h('span', { class: 'chip-r', style: 'display:inline-flex;gap:6px;margin:4px' },
+      (tm.captain === id ? '👑 ' : '') + p.name,
+      btn(t, 'Make captain', () => post('/api/player', { player: id, captain: true }).then(livePoll), '👑'),
+      btn(t, 'Move to the next team', () => post('/api/player', { player: id, team: (t + 1) % L.teams.length }).then(livePoll), '↪')))));
+}
+const joinCard = () => h('div', { class: 'card live', style: 'margin-top:16px' }, h('h2', {}, '📱 Answer from your phone'),
+  h('div', { class: 'row', style: 'align-items:flex-start' },
+    h('div', { id: 'qr', style: 'background:#fff;padding:10px;border-radius:12px;line-height:0' }),
+    h('div', { style: 'flex:1;min-width:220px' }, h('div', { class: 'tag', id: 'joinurl' }),
+      h('p', { class: 'note' }, 'Scan, type your name, pick your team. 👑 makes captain, ↪ moves to the next team.'), h('div', { id: 'players' }))));
+setInterval(() => {
+  const el = $('ltimer'), st = STEPS[S.step]; if (!el || !L || st.t !== 'q') return;
+  const t = L.times[st.r + '.' + st.q], now = liveNow(), ph = livePhase(t, now);
+  el.textContent = !t || t.deadline == null ? (S.timer || 60) + 's' : ph === 'open' ? Math.ceil(t.deadline - now) + 's' : ph === 'voting' ? '🗳 ' + Math.ceil(t.voteDeadline - now) + 's' : '🔒';
+}, 250);
 
 // ---------- media ----------
 const EXTS = { audio: ['mp3', 'm4a', 'wav', 'ogg', 'mp4'], video: ['mp4', 'mov', 'webm', 'm4v'], image: ['jpg', 'jpeg', 'png', 'webp', 'gif'] };
@@ -228,15 +276,19 @@ function mediaEl(m) {
 // ---------- steps ----------
 function rSetup() {
   const inputs = Array.from({ length: 6 }, (_, i) => h('input', { type: 'text', value: S.teams[i] || '', placeholder: 'Team ' + (i + 1) }));
+  const mode = h('select', {}, [['live', 'Live vote: most votes when time runs out'], ['phase', 'Vote phase: 15s team vote after time runs out'], ['captain', 'Captain picks the answer']].map(([v, t]) => h('option', { value: v, selected: (S.mode || 'live') === v }, t)));
+  const secs = h('input', { type: 'number', min: 10, max: 600, value: S.timer || 60 });
   const go = () => {
     S.teams = inputs.map((x, i) => x.value.trim() || 'Team ' + (i + 1));
-    buildBoard(); S.step = S.last || 1; render();
+    S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
+    pushSetup(); buildBoard(); S.step = S.last || 1; render();
   };
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),
     h('p', { class: 'note' }, 'Name your 6 teams (blank = "Team N"). You can also rename a team any time by clicking its name on the leaderboard.'),
     h('div', { class: 'setup-grid' }, inputs.map((inp, i) => h('label', { style: `--c:${col(i)}` }, h('span', { class: 'dot' }), inp))),
     h('h3', {}, 'Night rules'), h('ul', { class: 'rules' }, NIGHT_RULES.map(r => h('li', {}, r))),
+    h('div', { class: 'live' }, h('h3', {}, '📱 Phone answers'), h('div', { class: 'row' }, h('label', {}, 'Team agreement ', mode), h('label', {}, 'Timer (seconds) ', secs))),
     h('div', { class: 'row' },
       h('button', { class: 'btn pink', onclick: go }, S.teams.length ? 'Save & continue →' : "Let's go →"),
       h('button', { class: 'btn ghost', onclick: checklist }, '📁 Check media files'),
@@ -246,6 +298,7 @@ function rSetup() {
         b.dataset.arm = 1; b.textContent = '⚠ Click again to erase everything';
         setTimeout(() => { delete b.dataset.arm; b.textContent = '🗑 Reset everything'; }, 4000);
       } }, '🗑 Reset everything'))));
+  $('main').append(joinCard());
 }
 
 function rIntro({ r }) {
@@ -253,6 +306,7 @@ function rIntro({ r }) {
   $('main').append(h('div', { class: 'card intro' },
     h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${r + 1} of ${ROUNDS.length}`),
     h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, `${R.questions.length} questions · ${R.scoring}`)));
+  if (r === 0) $('main').append(joinCard());
 }
 
 function rQ({ r, q }) {
@@ -287,10 +341,11 @@ function rQ({ r, q }) {
       chipRow(t => t in dd.entries, t => { if (t in dd.entries) delete dd.entries[t]; else dd.entries[t] = { wager: 0, outcome: null }; draw(); }),
       rows, h('div', { class: 'row', style: 'margin-top:14px' }, lock,
         h('button', { class: 'btn ghost', onclick: () => { res.dd = null; save(); render(); } }, 'Cancel DD'))));
-    draw(); $('main').append(card); return;
+    post('/api/question', {}); draw(); $('main').append(card); return;
   }
 
   card.append(h('div', { class: 'q' }, Q.q));
+  post('/api/question', { key, q: Q.q, parts: Q.parts.map(p => p.label), numeric: Q.mode === 'one', oral: !!R.charades });
   if (Q.tag) card.append(h('div', { class: 'tag' }, Q.tag));
   if (Q.media) card.append(mediaEl(Q.media));
 
@@ -311,10 +366,17 @@ function rQ({ r, q }) {
   card.append(h('div', { class: 'row', style: 'margin:14px 0' },
     h('button', { class: 'btn pink', id: 'revbtn', onclick: reveal }, R.revealLabel || '👁 Reveal answer'),
     Object.entries(ddE).map(([t, e]) => h('span', { class: 'chip-r', style: `background:${col(t)};color:#1b0a45` }, `💥 ${S.teams[t]} wagered ${e.wager}`))));
+  if (!R.charades) card.append(h('div', { class: 'row live', style: 'margin:0 0 14px' },
+    h('div', { class: 'timer', id: 'ltimer' }),
+    h('button', { class: 'btn', onclick: () => liveTimer('start') }, '▶ Start timer'),
+    h('button', { class: 'btn ghost', onclick: () => liveTimer('add') }, '+30s'),
+    h('button', { class: 'btn ghost', onclick: () => liveTimer('lock') }, '🔒 Lock now'),
+    h('div', { class: 'chips', id: 'lstatus' })));
 
   Q.parts.forEach((p, i) => card.append(h('div', { class: 'part' },
     h('div', { class: 'plabel' }, p.label, Q.parts.length > 1 && h('b', {}, `  +${pp}`)),
     h('div', { class: 'ans' }, p.answer),
+    !R.charades && h('div', { class: 'after lans live', 'data-part': i, style: 'grid-column:1/-1' }),
     h('div', { class: 'after chips-wrap', style: 'grid-column:1/-1' }, chipRow(t => res.ticks[i].includes(t), t => {
       const on = res.ticks[i].includes(t);
       res.ticks[i] = Q.mode === 'one' ? (on ? [] : [t]) : (on ? res.ticks[i].filter(x => x !== t) : [...res.ticks[i], t]);
@@ -375,12 +437,14 @@ function render() {
   clearInterval(timer);
   if (!S.teams.length) S.step = 0;
   const st = STEPS[S.step];
+  if (st.t !== 'q') post('/api/question', {});
   $('main').replaceChildren();
   ({ setup: rSetup, intro: rIntro, q: rQ, tb: rTb, final: rFinal })[st.t](st);
   $('back').disabled = S.step === 0;
   $('next').disabled = S.step === STEPS.length - 1 || !S.teams.length;
   $('lbl').textContent = st.t === 'q' ? `${ROUNDS[st.r].title} · ${st.q + 1}/${ROUNDS[st.r].questions.length}` : st.t === 'intro' ? `Round ${st.r + 1}` : st.t === 'tb' ? 'Tiebreaker' : st.t === 'final' ? 'Final' : 'Setup';
   updateBoard(); save();
+  liveDraw();
   scrollTo(0, 0);
 }
 const go = d => { if (S.step > 0 && S.step + d <= 0) S.last = S.step; S.step = Math.min(STEPS.length - 1, Math.max(0, S.step + d)); render(); };
@@ -392,8 +456,9 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') go(-1);
   else if (e.key === ' ') { e.preventDefault(); const b = $('revbtn'); const open = document.querySelector('.card.rev'); if (b && !open) b.click(); else go(1); }
 });
-if (S.teams.length) buildBoard();
+if (S.teams.length) { buildBoard(); pushSetup(); }
 render();
+livePoll(); setInterval(livePoll, 1000);
 </script>
 </body>
 </html>
