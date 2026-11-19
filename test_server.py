@@ -1,0 +1,189 @@
+"""Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
+import os, tempfile
+from server import Nope, fresh, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+
+
+def game(mode='live', teams=('Red', 'Blue')):
+    S = fresh()
+    handle(S, setup, {'teams': list(teams), 'mode': mode, 'timer': 60}, 0)
+    handle(S, set_question, {'key': '0.0', 'q': 'Name the song', 'parts': ['Song', 'Artist']}, 0)
+    return S
+
+
+def add(S, name, team):
+    return handle(S, join, {'name': name, 'team': team}, 0)['player']
+
+
+def start(S, now=0):
+    handle(S, timer, {'action': 'start'}, now)  # deadline = now + 60
+
+
+def say(S, pid, *parts, now=1):
+    handle(S, propose, {'player': pid, 'parts': list(parts)}, now)
+
+
+def vote_for(S, pid, who, now=2):
+    """pid votes for (or, as captain, picks) the answer proposed by player `who`."""
+    team = S['players'][who]['team']
+    prop = next(p['id'] for p in S['answers']['0.0'][str(team)]['proposals'] if p['by'] == who)
+    handle(S, vote, {'player': pid, 'proposal': prop}, now)
+
+
+def locked(S, team, now=100):
+    tick(S, now)
+    return S['answers']['0.0'][str(team)]['locked']
+
+
+def nope(f):
+    try:
+        f()
+    except Nope as e:
+        return str(e)
+    raise AssertionError('expected the request to be refused')
+
+
+def test_no_proposals_locks_none():
+    S = game(); add(S, 'Ann', 0); start(S)
+    assert locked(S, 0) == 'none'
+
+
+def test_single_proposal_locks_in_every_mode():
+    for mode in ('live', 'phase', 'captain'):
+        S = game(mode); add(S, 'Ann', 0); b = add(S, 'Bob', 0); start(S)
+        say(S, b, 'Toxic', 'Britney')
+        assert locked(S, 0) == ['Toxic', 'Britney'], mode
+
+
+def test_live_most_votes_wins():
+    S = game(); a, b, c = add(S, 'Ann', 0), add(S, 'Bob', 0), add(S, 'Cy', 0); start(S)
+    say(S, a, 'A', ''); say(S, b, 'B', '')
+    vote_for(S, a, a); vote_for(S, b, b); vote_for(S, c, b)
+    assert locked(S, 0) == ['B', '']
+
+
+def test_live_tie_and_no_votes_go_to_earliest():
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 0); start(S)
+    say(S, a, 'A', ''); say(S, b, 'B', '')
+    assert locked(S, 0) == ['A', '']
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 0); start(S)
+    say(S, a, 'A', ''); say(S, b, 'B', '')
+    vote_for(S, a, b); vote_for(S, b, a)
+    assert locked(S, 0) == ['A', '']
+
+
+def test_replacing_a_proposal_keeps_its_votes():
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 0); start(S)
+    say(S, a, 'A', ''); say(S, b, 'B', '')
+    vote_for(S, a, b); vote_for(S, b, b)
+    say(S, b, 'B2', 'x', now=3)
+    assert len(S['answers']['0.0']['0']['proposals']) == 2
+    assert locked(S, 0) == ['B2', 'x']
+
+
+def test_late_answers_and_votes_are_refused():
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 0); start(S)
+    say(S, a, 'A', '')
+    assert nope(lambda: say(S, b, 'B', '', now=61)) == "Time's up"
+    assert nope(lambda: vote_for(S, b, a, now=61)) == "Time's up"
+
+
+def test_vote_phase():
+    S = game('phase'); a, b, c = add(S, 'Ann', 0), add(S, 'Bob', 0), add(S, 'Cy', 1); start(S)
+    say(S, a, 'A', ''); say(S, b, 'B', ''); say(S, c, 'C', '')
+    tick(S, 61)
+    assert S['answers']['0.0']['0']['locked'] is None       # two answers: team 0 is voting
+    assert S['answers']['0.0']['1']['locked'] == ['C', '']  # one answer: team 1 locks straight away
+    assert nope(lambda: say(S, a, 'A2', '', now=62)) == "Time's up"
+    vote_for(S, a, b, now=62); vote_for(S, b, b, now=63)
+    assert locked(S, 0, now=76) == ['B', '']
+
+
+def test_lock_now_skips_the_vote_phase():
+    S = game('phase'); a, b = add(S, 'Ann', 0), add(S, 'Bob', 0); start(S)
+    say(S, a, 'A', ''); say(S, b, 'B', '')
+    handle(S, timer, {'action': 'lock'}, 10)
+    assert locked(S, 0, now=10) == ['A', '']
+
+
+def test_captain_pick_locks():
+    S = game('captain'); a, b, c = add(S, 'Ann', 0), add(S, 'Bob', 0), add(S, 'Cy', 0); start(S)  # Ann joined first: captain
+    say(S, b, 'B', ''); say(S, c, 'C', '')
+    assert nope(lambda: vote_for(S, b, c)) == 'Only the captain can pick'
+    vote_for(S, a, c)
+    assert locked(S, 0) == ['C', '']
+
+
+def test_captain_fallbacks():
+    S = game('captain'); a, b = add(S, 'Ann', 0), add(S, 'Bob', 0); start(S)
+    say(S, b, 'B', ''); say(S, a, 'A', '')
+    assert locked(S, 0) == ['A', '']  # no pick: the captain's own answer
+    S = game('captain'); a, b, c = add(S, 'Ann', 0), add(S, 'Bob', 0), add(S, 'Cy', 0); start(S)
+    say(S, b, 'B', ''); say(S, c, 'C', '')
+    assert locked(S, 0) == ['B', '']  # captain proposed nothing: the earliest answer
+
+
+def test_team_view_hides_other_teams_and_player_ids():
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 1); start(S)
+    say(S, a, 'Secret', ''); say(S, b, 'Other', '')
+    v = handle(S, team_view, {'player': a}, 2)
+    assert [p['parts'] for p in v['q']['proposals']] == [['Secret', '']]
+    assert a not in str(v) and b not in str(v)
+
+
+def test_old_question_still_locks_after_host_moves_on():
+    S = game(); a = add(S, 'Ann', 0); start(S); say(S, a, 'A', '')
+    handle(S, set_question, {'key': '0.1', 'q': 'Next', 'parts': ['Answer']}, 5)
+    assert locked(S, 0, now=61) == ['A', '']
+
+
+def test_timer_start_and_add():
+    S = game(); start(S, now=0); start(S, now=10)
+    assert S['times']['0.0']['deadline'] == 60  # a second Start doesn't restart the clock
+    handle(S, timer, {'action': 'add'}, 20)
+    assert S['times']['0.0']['deadline'] == 90
+
+
+def test_bad_input_is_refused_cleanly():
+    S = game(); a = add(S, 'Ann', 0); start(S)
+    assert nope(lambda: handle(S, propose, {'player': a, 'parts': 'oops'}, 1)) == 'Type an answer first'
+    assert nope(lambda: say(S, a, '  ', '')) == 'Type an answer first'
+    assert nope(lambda: handle(S, propose, {'player': 'nobody', 'parts': ['x']}, 1)) == 'Unknown player'
+    assert nope(lambda: handle(S, join, {'name': '', 'team': 0}, 1)) == 'Pick a name and a team'
+    assert nope(lambda: handle(S, join, {'name': 'Zed', 'team': 9}, 1)) == 'Pick a name and a team'
+    say(S, a, 'One', 'Two', 'Three')  # extra parts are dropped
+    assert S['answers']['0.0']['0']['proposals'][0]['parts'] == ['One', 'Two']
+
+
+def test_charades_takes_no_phone_answers():
+    S = game(); a = add(S, 'Ann', 0)
+    handle(S, set_question, {'key': '6.0', 'q': 'Act it out!', 'parts': ['Guessed it'], 'oral': True}, 0)
+    assert nope(lambda: say(S, a, 'x')) == 'No question is open'
+
+
+def test_moving_players_and_captains():
+    S = game(); a, b, c = add(S, 'Ann', 0), add(S, 'Bob', 0), add(S, 'Cy', 1)
+    assert S['teams'][0]['captain'] == a and S['teams'][1]['captain'] == c
+    handle(S, move, {'player': a, 'team': 1}, 0)
+    assert S['players'][a]['team'] == 1 and S['teams'][0]['captain'] == b and S['teams'][1]['captain'] == c
+    handle(S, move, {'player': a, 'captain': True}, 0)
+    assert S['teams'][1]['captain'] == a
+
+
+def test_host_view_shows_counts_not_answers_before_lock():
+    S = game(); a = add(S, 'Ann', 0); start(S); say(S, a, 'A', '')
+    assert handle(S, host_view, {}, 2)['answers']['0.0']['0'] == {'n': 1, 'locked': None}
+
+
+def test_save_and_load_round_trip():
+    S = game(); add(S, 'Ann', 0)
+    path = os.path.join(tempfile.mkdtemp(), 'live.json')
+    save(S, path)
+    assert load(path) == S
+    assert load(path + '.missing') == fresh()
+
+
+if __name__ == '__main__':
+    tests = [f for n, f in sorted(globals().items()) if n.startswith('test_')]
+    for f in tests:
+        f()
+    print(f'{len(tests)} checks passed')
