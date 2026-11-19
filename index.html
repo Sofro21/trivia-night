@@ -113,8 +113,13 @@ function buildSteps() {
   STEPS = [{ t: 'setup' }];
   ROUNDS.forEach((r, ri) => { STEPS.push({ t: 'intro', r: ri }); r.questions.forEach((_, qi) => STEPS.push({ t: 'q', r: ri, q: qi })); });
   STEPS.push({ t: 'tb' }, { t: 'final' });
-  if (!ROUNDS.length && S.step) { S.last = S.step; S.step = 0; } // no playable game right now: wait on setup, and resume here later
+  if (!ROUNDS.length && S.step) { S.last = S.step; S.lastQ = S.onQ; S.step = 0; } // no playable game right now: wait on setup, and resume here later
   else if (S.step >= STEPS.length) S.step = 0;
+  if (ROUNDS.length && stepOf(S.onQ) > 0) S.step = stepOf(S.onQ); // stay on the same question when the game was edited around it
+}
+// the step showing question `id`, or -1; S.onQ / S.lastQ remember questions by id because edits can move them
+function stepOf(id) {
+  return id ? STEPS.findIndex(s => s.t === 'q' && ROUNDS[s.r].questions[s.q].id === id) : -1;
 }
 async function loadGame() {
   GAME_ERROR = '';
@@ -129,6 +134,7 @@ async function loadGame() {
     const g = r ? await r.json() : {};
     if (r && !r.ok) GAME_ERROR = g.error;
     ROUNDS = g.categories ? gameToRounds(g) : [];
+    if (ROUNDS.length) S.res = migrateResults(S.res, ROUNDS); // scores saved by position before questions had ids
     document.title = g.title || 'Trivia Night';
     document.querySelector('header h1').textContent = `✨ ${document.title} ✨`;
   } catch { GAMES = []; ROUNDS = []; } // no server (page opened as a file)
@@ -199,7 +205,7 @@ const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-T
 const pushSetup = () => post('/api/setup', { teams: S.teams, mode: S.mode || 'live', timer: S.timer || 60 });
 const liveTimer = action => {
   const st = STEPS[S.step];
-  return post('/api/timer', { action, key: st.r + '.' + st.q }).then(async r => {
+  return post('/api/timer', { action, key: qOf(st.r, st.q).id }).then(async r => {
     if ($('lmsg')) $('lmsg').textContent = r && !r.ok ? (await r.json().catch(() => ({}))).error || 'Something went wrong' : '';
     livePoll();
   });
@@ -217,7 +223,7 @@ function liveDraw() {
   if (qr && qr.dataset.url !== L.join) { const c = qrcode(0, 'M'); c.addData(L.join); c.make(); qr.innerHTML = c.createSvgTag({ cellSize: 5, margin: 0 }); qr.dataset.url = L.join; $('joinurl').textContent = L.join; }
   if (pl && pl.dataset.seen !== seen) { pl.dataset.seen = seen; pl.replaceChildren(...playerRows()); }
   const st = STEPS[S.step]; if (st.t !== 'q') return;
-  const key = st.r + '.' + st.q, A = L.answers[key] || {}, ph = livePhase(L.times[key], liveNow());
+  const key = qOf(st.r, st.q).id, A = L.answers[key] || {}, ph = livePhase(L.times[key], liveNow());
   const tag = (t, text) => h('span', { class: 'chip-r', style: `border-left:6px solid ${col(t)}` }, text);
   if ($('lstatus')) $('lstatus').replaceChildren(...S.teams.map((n, t) => { const a = A[t] || {}; return tag(t, (a.locked != null ? '🔒 ' : ph === 'voting' ? '🗳 ' : a.n ? '✍️ ' : '— ') + n); }));
   document.querySelectorAll('.lans').forEach(el => el.replaceChildren(...S.teams.map((n, t) => { const lk = (A[t] || {}).locked; return tag(t, `${n}: ${lk == null ? '…' : lk === 'none' ? '—' : lk[+el.dataset.part] || '—'}`); })));
@@ -238,7 +244,7 @@ const joinCard = () => h('div', { class: 'card live', style: 'margin-top:16px' }
       h('p', { class: 'note' }, 'Scan, type your name, pick your team. 👑 makes captain, ↪ moves to the next team, ✕ removes a player.'), h('div', { id: 'players' }))));
 setInterval(() => {
   const el = $('ltimer'), st = STEPS[S.step]; if (!el || !L || st.t !== 'q') return;
-  const t = L.times[st.r + '.' + st.q], now = liveNow(), ph = livePhase(t, now);
+  const t = L.times[qOf(st.r, st.q).id], now = liveNow(), ph = livePhase(t, now);
   el.textContent = !t || t.deadline == null ? (S.timer || 60) + 's' : ph === 'open' ? Math.ceil(t.deadline - now) + 's' : ph === 'voting' ? '🗳 ' + Math.ceil(t.voteDeadline - now) + 's' : '🔒';
 }, 250);
 
@@ -311,7 +317,7 @@ function rSetup() {
     S.teams = inputs.map((x, i) => x.value.trim() || 'Team ' + (i + 1));
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
     (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup);
-    buildBoard(); S.step = Math.min(S.last || 1, STEPS.length - 1); render();
+    buildBoard(); S.step = stepOf(S.lastQ) > 0 ? stepOf(S.lastQ) : Math.min(S.last || 1, STEPS.length - 1); render();
   });
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),
@@ -343,7 +349,8 @@ function rIntro({ r }) {
 }
 
 function rQ({ r, q }) {
-  const R = ROUNDS[r], Q = qOf(r, q), key = r + '.' + q;
+  const R = ROUNDS[r], Q = qOf(r, q), key = Q.id; // results and phone answers are kept by the question's permanent id
+  S.onQ = key;
   const res = S.res[key] ??= { rev: false, ticks: Q.parts.map(() => []), dd: null };
   Q.parts.forEach((_, i) => { res.ticks[i] ??= []; }); // the question gained answer parts in the editor since it was scored
   const pp = Q.points / Q.parts.length;
@@ -379,7 +386,7 @@ function rQ({ r, q }) {
   }
 
   card.append(h('div', { class: 'q' }, Q.q));
-  post('/api/question', { key, q: Q.q, parts: Q.parts.map(p => p.label), numeric: Q.mode === 'one', oral: !!R.charades });
+  post('/api/question', { key, pos: [r, q], q: Q.q, parts: Q.parts.map(p => p.label), numeric: Q.mode === 'one', oral: !!R.charades });
   if (Q.tag) card.append(h('div', { class: 'tag' }, Q.tag));
   if (Q.media) card.append(mediaEl(Q.media));
 
@@ -471,7 +478,7 @@ function render() {
   clearInterval(timer);
   if (!S.teams.length) S.step = 0;
   const st = STEPS[S.step];
-  if (st.t !== 'q') post('/api/question', {});
+  if (st.t !== 'q') { S.onQ = null; post('/api/question', {}); }
   $('main').replaceChildren();
   ({ setup: rSetup, intro: rIntro, q: rQ, tb: rTb, final: rFinal })[st.t](st);
   $('back').disabled = S.step === 0;
@@ -481,7 +488,7 @@ function render() {
   liveDraw();
   scrollTo(0, 0);
 }
-const go = d => { if (S.step > 0 && S.step + d <= 0) S.last = S.step; S.step = Math.min(STEPS.length - 1, Math.max(0, S.step + d)); render(); };
+const go = d => { if (S.step > 0 && S.step + d <= 0) { S.last = S.step; S.lastQ = S.onQ; } S.step = Math.min(STEPS.length - 1, Math.max(0, S.step + d)); render(); };
 $('back').onclick = () => go(-1);
 $('next').onclick = () => go(1);
 document.addEventListener('keydown', e => {

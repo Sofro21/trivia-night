@@ -68,7 +68,7 @@ const shown = new Set(), ytTyped = new WeakMap(); // categories whose questions 
 const expandIfSmall = () => { shown.clear(); if (G && G.categories.reduce((n, c) => n + c.questions.length, 0) <= 20) G.categories.forEach(c => shown.add(c)); };
 
 const blankCat = () => ({ title: 'New category', emoji: '❓', blurb: '', kind: 'questions', included: true, points: { rule: 'same', value: 1 }, questions: [] });
-const blankQ = c => ({ q: c.kind === 'act' ? 'Act it out!' : '', ...(c.points.rule === 'tiers' ? { tier: 'Easy' } : {}), parts: [{ label: FIXED_PART[c.kind] || 'Answer', answer: '' }] });
+const blankQ = c => ({ id: newQuestionId(), q: c.kind === 'act' ? 'Act it out!' : '', ...(c.points.rule === 'tiers' ? { tier: 'Easy' } : {}), parts: [{ label: FIXED_PART[c.kind] || 'Answer', answer: '' }] });
 
 async function api(path, body) {
   const r = await fetch(path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
@@ -208,7 +208,9 @@ $('pick').onchange = () => { if (!leaveOk()) { $('pick').value = gid || ''; retu
 $('new').onclick = () => { if (!leaveOk()) return; G = { title: 'New game', categories: [blankCat()] }; gid = null; saved = 'null'; expandIfSmall(); refreshList(null); draw(); };
 $('dup').onclick = () => {
   if (dirty() && !confirm('Your unsaved changes will go into the copy only. The original stays as it was last saved. Continue?')) return;
-  G = JSON.parse(JSON.stringify(G)); G.title = (G.title + ' (copy)').slice(0, 80); gid = null; saved = 'null'; expandIfSmall(); refreshList(null); draw();
+  G = JSON.parse(JSON.stringify(G)); G.title = (G.title + ' (copy)').slice(0, 80); gid = null;
+  G.categories.forEach(c => c.questions.forEach(q => { q.id = newQuestionId(); })); // the copy's answers and scores never mix with the original's
+  saved = 'null'; expandIfSmall(); refreshList(null); draw();
 };
 $('del').onclick = async () => {
   if (!confirm(`Delete "${G.title}"? This can't be undone.`)) return;
@@ -217,6 +219,7 @@ $('del').onclick = async () => {
 };
 $('save').onclick = async () => {
   if (saving) return; // a double-click would otherwise save a new game twice
+  G.categories.forEach(c => c.questions.forEach(q => { q.id = q.id || newQuestionId(); })); // e.g. questions added to the file by hand
   const sent = JSON.stringify(G); // what this save stores: anything typed while it's on its way stays unsaved
   saving = true; $('save').disabled = true;
   try {

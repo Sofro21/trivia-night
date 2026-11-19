@@ -273,7 +273,7 @@ def test_games_save_load_list_and_delete():
     gid = write_game({'game': good_game()}, folder)['id']
     assert gid == 'movie-night'
     assert write_game({'game': good_game()}, folder)['id'] == 'movie-night-2'  # same title: a new name
-    assert read_game(gid, folder) == good_game()
+    assert without_ids(read_game(gid, folder)) == good_game()
     write_game({'id': gid, 'game': {**good_game(), 'title': 'Film Night'}}, folder)  # saving with an id overwrites
     assert [(g['id'], g['title'], g['questions']) for g in list_games(folder)] == [('movie-night', 'Film Night', 2), ('movie-night-2', 'Movie Night', 2)]
     delete_game({'id': gid}, folder)
@@ -342,6 +342,41 @@ def test_game_names_with_a_trailing_newline_are_refused():
 def test_a_category_without_a_title_is_named_by_number():
     g = good_game(); g['categories'][1]['title'] = ' '
     assert refused(g) == 'Category 2 needs a title'
+
+
+def without_ids(g):
+    for c in g['categories']:
+        for q in c['questions']:
+            q.pop('id', None)
+    return g
+
+
+def test_saving_gives_every_question_a_permanent_id():
+    folder = tempfile.mkdtemp()
+    g = good_game(); g['categories'][0]['questions'].append({'id': 'kept1234', 'q': 'Kept', 'parts': [{'label': 'A', 'answer': ''}]})
+    gid = write_game({'game': g}, folder)['id']
+    ids = [q['id'] for c in read_game(gid, folder)['categories'] for q in c['questions']]
+    assert len(ids) == 3 and len(set(ids)) == 3 and ids[1] == 'kept1234'
+    assert all(re.fullmatch(r'[0-9a-f]{8}', i) for i in (ids[0], ids[2]))
+    write_game({'id': gid, 'game': read_game(gid, folder)}, folder)  # saving again keeps them
+    assert [q['id'] for c in read_game(gid, folder)['categories'] for q in c['questions']] == ids
+
+
+def test_question_ids_must_be_unique_and_plain():
+    g = good_game(); g['categories'][0]['questions'][0]['id'] = 'same'; g['categories'][1]['questions'][0]['id'] = 'same'
+    assert refused(g) == 'Two questions share the id "same"'
+    g = good_game(); g['categories'][0]['questions'][0]['id'] = '../x'
+    assert refused(g) == "Category \"Films\", question 1 has an id that isn't allowed"
+
+
+def test_stepping_back_uses_the_question_position_not_its_id():
+    S = game(); a = add(S, 'Ann', 0)
+    handle(S, set_question, {'key': 'zz999999', 'pos': [0, 5], 'q': 'Q6', 'parts': ['Answer']}, 0)
+    start(S)
+    handle(S, set_question, {'key': 'aa000000', 'pos': [0, 4], 'q': 'Q5', 'parts': ['Answer']}, 5)  # earlier question, id sorts first anyway
+    assert S['current']['key'] == 'zz999999'
+    handle(S, set_question, {'key': 'aa111111', 'pos': [1, 0], 'q': 'Next round', 'parts': ['Answer']}, 8)  # later question: replaces it
+    assert S['current']['key'] == 'aa111111'
 
 
 if __name__ == '__main__':

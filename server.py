@@ -71,11 +71,17 @@ def is_host(addr):
 
 
 def order(key):
-    """'2.7' -> (2, 7), so question keys compare in game order."""
+    """'2.7' -> (2, 7), so position-style question keys compare in game order."""
     try:
         return tuple(int(x) for x in str(key).split('.'))
     except ValueError:
         return ()
+
+
+def position(d):
+    """Where a question sits in the night, as [round, question]: sent by the host, since question ids say nothing about order."""
+    p = d.get('pos')
+    return tuple(p) if isinstance(p, list) and p and all(isinstance(x, int) for x in p) else order(d.get('key'))
 
 
 def player(S, d):
@@ -158,13 +164,13 @@ def set_question(S, d, now):
     """The host sends the question on screen; an empty body means no question (intro, setup, final)."""
     c = S['current']
     t = c and S['times'].get(c['key'])
-    if t and t.get('deadline') is not None and phase(t, now) != 'locked' and (not d.get('key') or order(d['key']) < order(c['key'])):
+    if t and t.get('deadline') is not None and phase(t, now) != 'locked' and (not d.get('key') or position(d) < position(c)):
         return {}  # a timer is running: stepping back (e.g. to fix a score) leaves it on the phones
     if not d.get('key'):
         S['current'] = None
         return {}
     parts = d.get('parts') if isinstance(d.get('parts'), list) and d['parts'] else ['Answer']
-    S['current'] = {'key': str(d['key']), 'q': str(d.get('q') or ''), 'parts': [str(x) for x in parts],
+    S['current'] = {'key': str(d['key']), 'pos': list(position(d)), 'q': str(d.get('q') or ''), 'parts': [str(x) for x in parts],
                     'numeric': bool(d.get('numeric')), 'oral': bool(d.get('oral'))}
     return {}
 
@@ -270,6 +276,7 @@ MAX_GAME = 2 * 1024 * 1024
 MAX_UPLOAD = 200 * 1024 * 1024
 GAME_ID = re.compile(r'^[a-z0-9-]{1,60}$')
 YOUTUBE_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
+QUESTION_ID = re.compile(r'[A-Za-z0-9_-]{1,40}')
 
 
 def check_game(g):
@@ -280,6 +287,7 @@ def check_game(g):
         bad('The game needs a title (at most 80 characters)')
     if not isinstance(g.get('categories'), list):
         bad('The game has no category list')
+    ids = set()
     for n, c in enumerate(g['categories'], 1):
         if not isinstance(c, dict) or not isinstance(c.get('title'), str) or not c['title'].strip():
             bad(f'Category {n} needs a title')
@@ -294,6 +302,12 @@ def check_game(g):
             where = f'{name}, question {i}'
             if not isinstance(q, dict) or not isinstance(q.get('q'), str):
                 bad(f'{where} has no question text')
+            if 'id' in q:
+                if not isinstance(q['id'], str) or not QUESTION_ID.fullmatch(q['id']):
+                    bad(f'{where} has an id that isn\'t allowed')
+                if q['id'] in ids:
+                    bad(f'Two questions share the id "{q["id"]}"')
+                ids.add(q['id'])
             parts = q.get('parts')
             if not isinstance(parts, list) or not parts:
                 bad(f'{where} needs at least one answer with a label')
@@ -312,6 +326,18 @@ def check_game(g):
                 f = m.get('file')
                 if f is not None and (not isinstance(f, str) or '..' in f or not re.match(r'^[A-Za-z0-9]', f)):
                     bad(f'{where} has a media file name that isn\'t allowed')
+
+
+def give_ids(g):
+    """Every question gets a permanent id, so scores and phone answers stay with it when questions are added or moved."""
+    taken = {q['id'] for c in g['categories'] for q in c['questions'] if 'id' in q}
+    for c in g['categories']:
+        for q in c['questions']:
+            while 'id' not in q:
+                i = secrets.token_hex(4)
+                if i not in taken:
+                    q['id'] = i
+                    taken.add(i)
 
 
 def game_path(folder, gid):
@@ -364,6 +390,7 @@ def read_game(gid, folder=GAMES):
 def write_game(d, folder=GAMES):
     g = d.get('game')
     check_game(g)
+    give_ids(g)
     os.makedirs(folder, exist_ok=True)
     gid = d.get('id') or new_game_id(folder, g['title'])
     path = game_path(folder, gid)

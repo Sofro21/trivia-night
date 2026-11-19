@@ -35,12 +35,16 @@ function youtubeStart(text) {
   return unit('h') * 3600 + unit('m') * 60 + unit('s');
 }
 
-// Points per team from the host's results (S.res: "round.question" -> ticks per answer part, plus Daily Double wagers).
+// A new question's permanent id: scores and phone answers stay with it when questions are added, moved or deleted
+const newQuestionId = () => Array.from(crypto.getRandomValues(new Uint8Array(4)), b => b.toString(16).padStart(2, '0')).join('');
+
+// Points per team from the host's results (S.res: question id -> ticks per answer part, plus Daily Double wagers).
 // Results for questions that have since left the game (edited mid-night) are skipped, and so are ticks for removed answer parts.
 function scoreResults(res, rounds, teams) {
-  const s = Array.from({ length: teams }, () => 0);
+  const s = Array.from({ length: teams }, () => 0), byId = {};
+  rounds.forEach(R => R.questions.forEach(Q => { byId[Q.id] = Q; }));
   for (const [k, r] of Object.entries(res)) {
-    const [ri, qi] = k.split('.').map(Number), Q = rounds[ri] && rounds[ri].questions[qi];
+    const Q = byId[k];
     if (!Q) continue;
     const dd = (r.dd && r.dd.entries) || {};
     for (const [t, e] of Object.entries(dd)) if (e.outcome) s[t] += (e.outcome === 'right' ? 1 : -1) * e.wager;
@@ -49,12 +53,23 @@ function scoreResults(res, rounds, teams) {
   return s;
 }
 
+// Results saved by position ("round.question", before questions had ids) move to the ids of the questions now there
+function migrateResults(res, rounds) {
+  const out = {};
+  for (const [k, v] of Object.entries(res || {})) {
+    const m = /^(\d+)\.(\d+)$/.exec(k), Q = m && rounds[+m[1]] && rounds[+m[1]].questions[+m[2]];
+    if (!m) out[k] = v; else if (Q) out[Q.id] = v;
+  }
+  return out;
+}
+
 // Included categories with questions become the rounds index.html plays (same shape the old questions.js produced)
 function gameToRounds(game) {
-  return (game.categories || []).filter(c => c.included !== false && (c.questions || []).length).map(c => ({
+  return (game.categories || []).map((c, ci) => [c, ci]).filter(([c]) => c.included !== false && (c.questions || []).length).map(([c, ci]) => ({
     title: c.title, emoji: c.emoji || '❓', blurb: c.blurb || '', scoring: scoringText(c),
     ...(c.kind === 'act' ? { charades: true, revealLabel: 'Show prompt (actor only!)' } : {}),
     questions: c.questions.map((q, i) => ({
+      id: q.id || `p${ci}-${i}`, // hand-written files may lack ids; editor saves always have them
       q: q.q, points: pointsFor(c, q, i),
       ...(c.points.rule === 'tiers' && q.tier ? { tier: q.tier } : {}),
       ...(q.tag ? { tag: q.tag } : {}),
@@ -67,4 +82,4 @@ function gameToRounds(game) {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults };
+if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId };

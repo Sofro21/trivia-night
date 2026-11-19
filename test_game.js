@@ -1,6 +1,6 @@
 // Checks for game.js. Run: node test_game.js
 const assert = require('assert');
-const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults } = require('./game.js');
+const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId } = require('./game.js');
 
 const tests = {
   'points follow the category rule unless a question overrides them'() {
@@ -31,24 +31,23 @@ const tests = {
       { title: 'Songs', kind: 'questions', points: { rule: 'tiers' }, questions: [{ q: 'Song?', tier: 'Easy', parts: [{ label: 'Song', answer: 's' }], media: { type: 'audio', youtube: ['dQw4w9WgXcQ'], start: 20 } }] },
     ] });
     assert.deepStrictEqual(rounds.map(r => r.title), ['Prices', 'Act', 'Songs']);
-    assert.deepStrictEqual(rounds[0].questions[0], { q: 'How much?', points: 1, mode: 'one', parts: [{ label: 'Winner', answer: '€2' }], media: { type: 'image', name: 'price/eggs' } });
+    assert.deepStrictEqual(rounds[0].questions[0], { id: 'p1-0', q: 'How much?', points: 1, mode: 'one', parts: [{ label: 'Winner', answer: '€2' }], media: { type: 'image', name: 'price/eggs' } });
     assert.strictEqual(rounds[1].charades, true);
     assert.strictEqual(rounds[1].questions[0].tag, 'Movies');
     assert.deepStrictEqual(rounds[2].questions[0].media, { type: 'audio', name: '', ids: ['dQw4w9WgXcQ'], start: 20 });
     assert.strictEqual(rounds[2].questions[0].points, 3);
   },
   'scores skip questions that left the game and ticks for removed answer parts'() {
-    const rounds = [{ questions: [{ points: 6, parts: [{}, {}] }] }];
+    const rounds = [{ questions: [{ id: 'q1', points: 6, parts: [{}, {}] }] }];
     const res = {
-      '0.0': { ticks: [[0], [0, 1], [1]], dd: null },                       // a third part was removed in the editor: its tick doesn't count
-      '3.2': { ticks: [[1]], dd: null },                                    // that round was switched off: ignored, no crash
-      '0.5': { ticks: [[0]], dd: null },                                    // that question was deleted: ignored
+      q1: { ticks: [[0], [0, 1], [1]], dd: null },     // a third part was removed in the editor: its tick doesn't count
+      gone: { ticks: [[1]], dd: null },                // that question was deleted, or its round switched off: ignored, no crash
     };
     assert.deepStrictEqual(scoreResults(res, rounds, 2), [6, 3]);
   },
   'daily double wagers replace the normal points for teams that wagered'() {
-    const rounds = [{ questions: [{ points: 4, parts: [{}] }] }];
-    const res = { '0.0': { ticks: [[0, 1]], dd: { entries: { 0: { wager: 5, outcome: 'wrong' } } } } };
+    const rounds = [{ questions: [{ id: 'q1', points: 4, parts: [{}] }] }];
+    const res = { q1: { ticks: [[0, 1]], dd: { entries: { 0: { wager: 5, outcome: 'wrong' } } } } };
     assert.deepStrictEqual(scoreResults(res, rounds, 2), [-5, 4]);
   },
   'youtube parsing refuses typos and other sites'() {
@@ -66,6 +65,28 @@ const tests = {
       { title: 'Empty', kind: 'questions', points: { rule: 'same', value: 1 }, questions: [] },
       { title: 'Full', kind: 'questions', points: { rule: 'same', value: 1 }, questions: [{ q: 'x', parts: [{ label: 'A', answer: 'a' }] }] }] });
     assert.deepStrictEqual(rounds.map(r => r.title), ['Full']);
+  },
+  'scores follow a question when questions are added or moved before it'() {
+    const before = [{ questions: [{ id: 'a', points: 1, parts: [{}] }, { id: 'b', points: 2, parts: [{}] }] }];
+    const after = [{ questions: [{ id: 'new', points: 1, parts: [{}] }, { id: 'b', points: 2, parts: [{}] }, { id: 'a', points: 3, parts: [{}] }] }];
+    const res = { a: { ticks: [[0]] }, b: { ticks: [[1]] } };
+    assert.deepStrictEqual(scoreResults(res, before, 2), [1, 2]);
+    assert.deepStrictEqual(scoreResults(res, after, 2), [3, 2]); // 'a' moved to 3rd place (worth 3 now) and kept its tick
+  },
+  'rounds carry each question id, with a fallback for hand-written files'() {
+    const [r] = gameToRounds({ title: 'T', categories: [{ title: 'C', kind: 'questions', points: { rule: 'same', value: 1 },
+      questions: [{ id: 'abc12345', q: 'x', parts: [{ label: 'A' }] }, { q: 'y', parts: [{ label: 'A' }] }] }] });
+    assert.deepStrictEqual(r.questions.map(q => q.id), ['abc12345', 'p0-1']);
+  },
+  'scores saved by position move to the question ids'() {
+    const rounds = [{ questions: [{ id: 'a' }, { id: 'b' }] }];
+    assert.deepStrictEqual(migrateResults({ '0.1': { ticks: [[2]] }, '5.0': { ticks: [] }, a: { ticks: [[0]] } }, rounds),
+      { b: { ticks: [[2]] }, a: { ticks: [[0]] } }); // '5.0' no longer exists: dropped
+  },
+  'new question ids are short, plain and unique'() {
+    const ids = new Set(Array.from({ length: 500 }, newQuestionId));
+    assert.strictEqual(ids.size, 500);
+    for (const id of ids) assert.match(id, /^[0-9a-f]{8}$/);
   },
 };
 
