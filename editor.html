@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trivia Night · Edit games</title>
+<style>
+:root{--line:#ffffff33;--card:#ffffff14;--txt:#fff;--dim:#c8c2e8;--pink:#ff4fa3;--cyan:#29d3ff;--gold:#ffd23f;--red:#ff6b6b}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;padding:0 20px 80px;color:var(--txt);font:16px/1.35 "Trebuchet MS",system-ui,sans-serif;background:linear-gradient(135deg,#1b0a45,#08224f);background-attachment:fixed}
+header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;background:#140a3aee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+h1{margin:0;font-size:22px;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px}
+.card.off{opacity:.55}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sp{flex:1}
+.grow{flex:1;min-width:180px}
+input,select{font:inherit;padding:8px 10px;border-radius:10px;border:1px solid var(--line);background:#00000040;color:#fff}
+input[type=checkbox]{width:20px;height:20px}
+.btn{font:inherit;font-weight:800;cursor:pointer;border:0;border-radius:12px;padding:8px 14px;color:#1b0a45;background:var(--cyan);text-decoration:none;display:inline-block}
+.btn.pink{background:var(--pink)}
+.btn.ghost{background:#ffffff1f;color:#fff;border:1px solid var(--line)}
+.btn.mini{padding:4px 10px}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.q{border-top:1px solid var(--line);padding:12px 0;display:grid;gap:8px}
+.num{color:var(--gold);font-weight:900;min-width:28px}
+.lbl{color:var(--dim);font-weight:700;width:200px}
+.note{color:var(--dim);font-size:14px}
+.err{color:var(--red);font-weight:700}
+.dirty{color:var(--gold);font-weight:700}
+.yt{width:320px;max-width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
+</style>
+</head>
+<body>
+<header>
+  <h1>✏️ Edit games</h1>
+  <select id="pick" title="Saved games"></select>
+  <button class="btn ghost" id="new">+ New game</button>
+  <button class="btn ghost" id="dup">Duplicate</button>
+  <button class="btn ghost" id="del">Delete</button>
+  <span class="sp"></span>
+  <span class="dirty" id="dirty"></span>
+  <button class="btn pink" id="save">💾 Save</button>
+  <a class="btn ghost" href="/">◀ Back to the game</a>
+</header>
+<div id="msg" class="err"></div>
+<main id="main"></main>
+<script src="game.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const h = (tag, props = {}, ...kids) => {
+  const e = document.createElement(tag);
+  for (const [k, v] of Object.entries(props)) {
+    if (k === 'class') e.className = v;
+    else if (k === 'style') e.style.cssText = v;
+    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
+    else e[k] = v;
+  }
+  e.append(...kids.flat().filter(x => x != null && x !== false));
+  return e;
+};
+const KINDS = { questions: 'Questions', closest: 'Closest number', act: 'Act it out' };
+const RULES = { same: 'Same for every question', ascending: 'Question 1 = 1 … question N = N', tiers: 'Easy 3 · Medium 6 · Hard 9' };
+const MEDIA = { '': 'No media', audio: 'Song (black screen)', video: 'Video clip', image: 'Picture' };
+const MAX_UPLOAD = 200 * 1024 * 1024;
+let games = [], gid = null, G = null, saved = 'null'; // G = the game being edited; saved = it as last saved
+
+const blankCat = () => ({ title: 'New category', emoji: '❓', blurb: '', kind: 'questions', included: true, points: { rule: 'same', value: 1 }, questions: [] });
+const blankQ = c => ({ q: c.kind === 'act' ? 'Act it out!' : '', ...(c.points.rule === 'tiers' ? { tier: 'Easy' } : {}), parts: [{ label: FIXED_PART[c.kind] || 'Answer', answer: '' }] });
+
+async function api(path, body) {
+  const r = await fetch(path, body === undefined ? { cache: 'no-store' } : { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.error || 'Something went wrong');
+  return d;
+}
+const flash = t => { $('msg').textContent = t; };
+const dirty = () => JSON.stringify(G) !== saved;
+const mark = () => { $('dirty').textContent = dirty() ? 'Unsaved changes' : ''; };
+const leaveOk = () => !dirty() || confirm('You have unsaved changes. Throw them away?');
+addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
+
+// text box bound to obj[key]; typing updates the game without redrawing (so focus stays put)
+const field = (obj, key, props = {}) => h('input', { value: obj[key] ?? '', ...props, oninput: e => { obj[key] = e.target.value; mark(); } });
+const moveIn = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; draw(); };
+const dropFrom = (arr, i, what) => { if (confirm(`Delete this ${what}?`)) { arr.splice(i, 1); draw(); } };
+const tools = (arr, i, what) => [
+  h('button', { class: 'btn ghost mini', title: 'Move up', onclick: () => moveIn(arr, i, -1) }, '↑'),
+  h('button', { class: 'btn ghost mini', title: 'Move down', onclick: () => moveIn(arr, i, 1) }, '↓'),
+  h('button', { class: 'btn ghost mini', title: 'Delete', onclick: () => dropFrom(arr, i, what) }, '✕')];
+
+async function refreshList(select) {
+  games = await api('/api/games');
+  $('pick').replaceChildren(h('option', { value: '', disabled: true, selected: !select }, G && !gid ? 'New game (not saved yet)' : 'Choose a game'),
+    ...games.map(g => h('option', { value: g.id, disabled: !!g.broken, selected: g.id === select }, g.title)));
+}
+async function open(id) {
+  flash('');
+  try { G = await api('/api/game?id=' + encodeURIComponent(id)); gid = id; $('pick').value = id; }
+  catch (e) { G = null; gid = null; flash(e.message); }
+  saved = JSON.stringify(G);
+  draw();
+}
+
+function draw() {
+  mark();
+  $('dup').disabled = $('del').disabled = !G;
+  $('save').disabled = !G;
+  if (!G) return $('main').replaceChildren(h('div', { class: 'card' }, games.length ? 'Pick a game above, or press + New game.' : 'No games yet. Press + New game.'));
+  $('main').replaceChildren(
+    h('div', { class: 'card row' }, h('b', {}, 'Game title'), field(G, 'title', { class: 'grow', maxLength: 80 })),
+    ...G.categories.map(catCard),
+    h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { G.categories.push(blankCat()); draw(); } }, '+ Category'));
+}
+
+function catCard(c, ci) {
+  const setKind = k => {
+    c.kind = k;
+    if (FIXED_PART[k]) c.questions.forEach(q => { q.parts = [{ label: FIXED_PART[k], answer: q.parts[0] ? q.parts[0].answer : '' }]; });
+    if (k === 'act') c.questions.forEach(q => { delete q.media; });
+    draw();
+  };
+  const setRule = r => { c.points.rule = r; if (r === 'tiers') c.questions.forEach(q => { q.tier = q.tier || 'Easy'; }); draw(); };
+  return h('div', { class: 'card' + (c.included === false ? ' off' : '') },
+    h('div', { class: 'row' },
+      field(c, 'emoji', { style: 'width:64px;text-align:center', maxLength: 4, title: 'Emoji' }),
+      field(c, 'title', { class: 'grow', placeholder: 'Category title' }),
+      h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: c.included !== false, onchange: e => { c.included = e.target.checked; draw(); } }), "In tonight's game"),
+      tools(G.categories, ci, 'category and all its questions')),
+    field(c, 'blurb', { style: 'width:100%;margin-top:8px', placeholder: 'Instructions shown on the round intro' }),
+    h('div', { class: 'row', style: 'margin-top:8px' },
+      h('label', {}, 'Type ', h('select', { onchange: e => setKind(e.target.value) }, Object.entries(KINDS).map(([k, l]) => h('option', { value: k, selected: c.kind === k }, l)))),
+      h('label', {}, 'Points ', h('select', { onchange: e => setRule(e.target.value) }, Object.entries(RULES).map(([k, l]) => h('option', { value: k, selected: c.points.rule === k }, l)))),
+      c.points.rule === 'same' && h('label', {}, 'each ', h('input', { type: 'number', min: 0, style: 'width:80px', value: c.points.value ?? 1, oninput: e => { c.points.value = +e.target.value || 0; mark(); } })),
+      h('span', { class: 'note' }, c.kind === 'act' ? 'No phone answers: one player acts, their team guesses.' : c.kind === 'closest' ? 'One number answer; closest without going over wins.' : '')),
+    c.questions.map((q, qi) => qRow(c, q, qi)),
+    h('button', { class: 'btn ghost', style: 'margin-top:8px', onclick: () => { c.questions.push(blankQ(c)); draw(); } }, '+ Question'));
+}
+
+function qRow(c, q, qi) {
+  const fixed = !!FIXED_PART[c.kind];
+  return h('div', { class: 'q' },
+    h('div', { class: 'row' }, h('span', { class: 'num' }, qi + 1 + '.'),
+      field(q, 'q', { class: 'grow', placeholder: 'Question' }),
+      c.points.rule === 'tiers' && h('select', { title: 'Difficulty', onchange: e => { q.tier = e.target.value; mark(); } }, Object.keys(TIERS).map(t => h('option', { selected: q.tier === t }, t))),
+      h('input', { type: 'number', min: 0, style: 'width:100px', title: 'Points (leave blank to use the category rule)', placeholder: pointsFor(c, { ...q, points: null }, qi) + ' pts', value: q.points ?? '',
+        oninput: e => { if (e.target.value === '') delete q.points; else q.points = +e.target.value; mark(); } }),
+      tools(c.questions, qi, 'question')),
+    c.kind === 'act' && field(q, 'tag', { placeholder: 'Clue type everyone sees, e.g. Movies' }),
+    q.parts.map((p, pi) => h('div', { class: 'row' },
+      fixed ? h('span', { class: 'lbl' }, p.label) : h('input', { value: p.label, placeholder: 'Label, e.g. Artist', style: 'width:200px', oninput: e => { p.label = e.target.value; mark(); } }),
+      field(p, 'answer', { class: 'grow', placeholder: c.kind === 'act' ? 'What the actor acts out' : c.kind === 'closest' ? 'The right number, e.g. €2.70' : 'Answer' }),
+      !fixed && q.parts.length > 1 && h('button', { class: 'btn ghost mini', title: 'Remove this answer', onclick: () => { q.parts.splice(pi, 1); draw(); } }, '✕'))),
+    !fixed && h('div', {}, h('button', { class: 'btn ghost mini', onclick: () => { q.parts.push({ label: '', answer: '' }); draw(); } }, '+ Answer part')),
+    c.kind !== 'act' && mediaRow(q),
+    field(q, 'note', { placeholder: 'Note shown after the reveal (optional)' }));
+}
+
+function mediaRow(q) {
+  const m = q.media, msg = h('span', { class: 'err' });
+  const setType = t => { if (!t) delete q.media; else q.media = { youtube: [], start: 0, ...q.media, type: t }; draw(); };
+  const kids = [h('select', { title: 'Media', onchange: e => setType(e.target.value) }, Object.entries(MEDIA).map(([v, l]) => h('option', { value: v, selected: (m ? m.type : '') === v }, l)))];
+  if (m) {
+    if (m.type !== 'image') kids.push(
+      h('input', { class: 'grow', placeholder: 'YouTube link (add more, separated by spaces, as backups)', value: (m.youtube || []).join(' '), onchange: e => {
+        const ids = e.target.value.split(/\s+/).filter(Boolean).map(youtubeId);
+        if (ids.includes(null)) return void (msg.textContent = "That isn't a YouTube link");
+        msg.textContent = ''; m.youtube = ids; e.target.value = ids.join(' '); mark();
+      } }),
+      h('label', {}, 'start at ', h('input', { type: 'number', min: 0, style: 'width:80px', value: m.start || 0, oninput: e => { m.start = Math.max(0, +e.target.value || 0); mark(); } }), ' s'),
+      h('button', { class: 'btn ghost mini', onclick: e => preview(m, e.currentTarget) }, '▶ Preview'));
+    const file = h('input', { type: 'file', accept: m.type + '/*', style: 'display:none', onchange: e => upload(e.target.files[0], m, msg) });
+    kids.push(file, h('button', { class: 'btn ghost mini', onclick: () => file.click() }, '⬆ Upload file'),
+      m.file && h('span', { class: 'note' }, '📁 ' + m.file + ' ', h('button', { class: 'btn ghost mini', title: 'Stop using this file', onclick: () => { delete m.file; draw(); } }, '✕')));
+  }
+  return h('div', { class: 'row' }, kids, msg);
+}
+
+function preview(m, btn) {
+  const old = btn.parentElement.querySelector('iframe');
+  if (old) return old.remove();
+  if (!(m.youtube || []).length) return;
+  const s = m.start || 0;
+  btn.after(h('iframe', { class: 'yt', allow: 'autoplay', src: `https://www.youtube.com/embed/${m.youtube[0]}?start=${s}&end=${s + 30}&autoplay=1` }));
+}
+
+async function upload(f, m, msg) {
+  if (!f) return;
+  if (f.size > MAX_UPLOAD) return void (msg.textContent = 'That file is too big (over 200 MB)');
+  msg.textContent = 'Uploading…';
+  try {
+    const r = await fetch('/api/upload?name=' + encodeURIComponent(f.name), { method: 'POST', body: f });
+    const d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Upload failed');
+    m.file = d.file; draw();
+  } catch (e) { msg.textContent = e.message; }
+}
+
+$('pick').onchange = () => { if (!leaveOk()) { $('pick').value = gid || ''; return; } open($('pick').value); };
+$('new').onclick = () => { if (!leaveOk()) return; G = { title: 'New game', categories: [blankCat()] }; gid = null; saved = 'null'; refreshList(null); draw(); };
+$('dup').onclick = () => { G = JSON.parse(JSON.stringify(G)); G.title = (G.title + ' (copy)').slice(0, 80); gid = null; saved = 'null'; refreshList(null); draw(); };
+$('del').onclick = async () => {
+  if (!confirm(`Delete "${G.title}"? This can't be undone.`)) return;
+  try { if (gid) await api('/api/game/delete', { id: gid }); } catch (e) { return flash(e.message); }
+  G = null; gid = null; saved = 'null'; await refreshList(null); draw();
+};
+$('save').onclick = async () => {
+  try {
+    gid = (await api('/api/game', { ...(gid ? { id: gid } : {}), game: G })).id;
+    saved = JSON.stringify(G); flash(''); await refreshList(gid); mark();
+  } catch (e) { flash(e.message); }
+};
+
+refreshList(null).then(() => {
+  const want = new URLSearchParams(location.search).get('id'), first = games.find(g => !g.broken);
+  if (games.some(g => g.id === want)) open(want); else if (first) open(first.id); else draw();
+}).catch(e => flash(e.message));
+</script>
+</body>
+</html>
