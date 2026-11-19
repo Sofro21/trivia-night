@@ -1,0 +1,44 @@
+// Checks for game.js. Run: node test_game.js
+const assert = require('assert');
+const { pointsFor, scoringText, youtubeId, gameToRounds } = require('./game.js');
+
+const tests = {
+  'points follow the category rule unless a question overrides them'() {
+    const same = { points: { rule: 'same', value: 2 } }, asc = { points: { rule: 'ascending' } }, tiers = { points: { rule: 'tiers' } };
+    assert.strictEqual(pointsFor(same, {}, 4), 2);
+    assert.strictEqual(pointsFor(asc, {}, 4), 5);
+    assert.strictEqual(pointsFor(tiers, { tier: 'Hard' }, 0), 9);
+    assert.strictEqual(pointsFor(asc, { points: 7 }, 0), 7);
+    assert.strictEqual(pointsFor(asc, { points: '' }, 2), 3); // a blank override box means "use the rule"
+  },
+  'scoring line is generated from the rule'() {
+    assert.strictEqual(scoringText({ points: { rule: 'ascending' }, questions: [1, 2, 3] }), 'Question 1 = 1 point … question 3 = 3 points');
+    assert.strictEqual(scoringText({ kind: 'closest', points: { rule: 'same', value: 1 }, questions: [] }), 'Closest WITHOUT going over wins · 1 point per question');
+    assert.strictEqual(scoringText({ points: { rule: 'tiers' }, questions: [] }), 'Easy 3 · Medium 6 · Hard 9 points');
+  },
+  'youtube links in every common form become the id'() {
+    for (const link of ['dQw4w9WgXcQ', 'https://youtu.be/dQw4w9WgXcQ?t=5', 'https://www.youtube.com/watch?v=dQw4w9WgXcQ&list=x',
+      'https://youtube.com/shorts/dQw4w9WgXcQ', 'https://www.youtube.com/embed/dQw4w9WgXcQ', '  https://m.youtube.com/watch?feature=share&v=dQw4w9WgXcQ '])
+      assert.strictEqual(youtubeId(link), 'dQw4w9WgXcQ', link);
+    for (const bad of ['', 'hello', 'https://vimeo.com/123456', 'https://youtube.com/watch?v=short'])
+      assert.strictEqual(youtubeId(bad), null, bad);
+  },
+  'rounds skip switched-off categories and keep each kind\'s behaviour'() {
+    const rounds = gameToRounds({ title: 'T', categories: [
+      { title: 'Off', kind: 'questions', included: false, points: { rule: 'same', value: 1 }, questions: [{ q: 'x', parts: [{ label: 'A', answer: 'a' }] }] },
+      { title: 'Prices', kind: 'closest', points: { rule: 'ascending' }, questions: [{ q: 'How much?', parts: [{ label: 'Winner', answer: '€2' }], media: { type: 'image', file: 'price/eggs' } }] },
+      { title: 'Act', emoji: '🎭', kind: 'act', points: { rule: 'same', value: 5 }, questions: [{ q: 'Act it out!', tag: 'Movies', parts: [{ label: 'Prompt', answer: 'Shrek' }] }] },
+      { title: 'Songs', kind: 'questions', points: { rule: 'tiers' }, questions: [{ q: 'Song?', tier: 'Easy', parts: [{ label: 'Song', answer: 's' }], media: { type: 'audio', youtube: ['dQw4w9WgXcQ'], start: 20 } }] },
+    ] });
+    assert.deepStrictEqual(rounds.map(r => r.title), ['Prices', 'Act', 'Songs']);
+    assert.deepStrictEqual(rounds[0].questions[0], { q: 'How much?', points: 1, mode: 'one', parts: [{ label: 'Winner', answer: '€2' }], media: { type: 'image', name: 'price/eggs' } });
+    assert.strictEqual(rounds[1].charades, true);
+    assert.strictEqual(rounds[1].questions[0].tag, 'Movies');
+    assert.deepStrictEqual(rounds[2].questions[0].media, { type: 'audio', name: '', ids: ['dQw4w9WgXcQ'], start: 20 });
+    assert.strictEqual(rounds[2].questions[0].points, 3);
+  },
+};
+
+let n = 0;
+for (const [name, t] of Object.entries(tests)) { try { t(); n++; } catch (e) { console.error('FAIL:', name, '\n', e.message); process.exitCode = 1; } }
+if (!process.exitCode) console.log(`${n} checks passed`);
