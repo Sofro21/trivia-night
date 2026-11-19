@@ -226,3 +226,70 @@ def save(S, path=SAVE):
     with open(tmp, 'w') as f:
         json.dump(S, f)
     os.replace(tmp, path)  # a crash mid-write never leaves a half-written live.json
+
+
+# ---------- http ----------
+GETS = {'/api/state': team_view, '/api/host': host_view}
+POSTS = {'/api/join': join, '/api/propose': propose, '/api/vote': vote, '/api/setup': setup,
+         '/api/question': set_question, '/api/timer': timer, '/api/player': move, '/api/reset': reset}
+STATE, LOCK = load(), threading.Lock()
+
+
+def lan_ip():
+    s = socket.socket(socket.AF_INET, socket.SOCK_DGRAM)
+    try:
+        s.connect(('10.255.255.255', 1))  # no packet is sent; this just picks the Wi-Fi interface's address
+        return s.getsockname()[0]
+    except OSError:
+        return '127.0.0.1'
+    finally:
+        s.close()
+
+
+JOIN_URL = f'http://{lan_ip()}:{PORT}/play.html'
+
+
+class Handler(SimpleHTTPRequestHandler):
+    def do_GET(self):
+        u = urlparse(self.path)
+        if u.path in GETS:
+            return self.api(GETS[u.path], {k: v[0] for k, v in parse_qs(u.query).items()})
+        if os.path.basename(self.translate_path(self.path)).startswith('live.json'):  # holds every player id
+            return self.send_error(404)
+        super().do_GET()
+
+    def do_POST(self):
+        path = urlparse(self.path).path
+        if path not in POSTS:
+            return self.send_error(404)
+        try:
+            d = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
+        except ValueError:
+            d = None
+        self.api(POSTS[path], d if isinstance(d, dict) else {}, write=True)
+
+    def api(self, fn, d, write=False):
+        with LOCK:
+            try:
+                out, status = handle(STATE, fn, d, time.time()), 200
+                if write:
+                    save(STATE)
+            except Nope as e:
+                out, status = {'error': str(e)}, e.status
+            if fn is host_view and status == 200:
+                out['join'] = JOIN_URL
+            body = json.dumps(out).encode()
+        self.send_response(status)
+        self.send_header('Content-Type', 'application/json')
+        self.send_header('Cache-Control', 'no-store')
+        self.send_header('Content-Length', str(len(body)))
+        self.end_headers()
+        self.wfile.write(body)
+
+    def log_message(self, *a):  # every phone polls once a second; keep the terminal readable
+        pass
+
+
+if __name__ == '__main__':
+    print(f'Host screen: http://localhost:{PORT}\nPhones join: {JOIN_URL}\n(Ctrl-C to stop)')
+    ThreadingHTTPServer(('', PORT), partial(Handler, directory=HERE)).serve_forever()
