@@ -1,0 +1,1369 @@
+{
+ "title": "2000s Trivia Night",
+ "categories": [
+  {
+   "title": "Music",
+   "emoji": "🎵",
+   "blurb": "Listen to the clip. Write the song title, artist and year.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "I Know You Want Me (Calle Ocho)"
+      },
+      {
+       "label": "Artist",
+       "answer": "Pitbull"
+      },
+      {
+       "label": "Year",
+       "answer": "2009"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "E2tMV96xULk",
+       "8F8nBXEYP2g"
+      ],
+      "start": 20,
+      "file": "music/i-know-you-want-me-calle-ocho"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "I Gotta Feeling"
+      },
+      {
+       "label": "Artist",
+       "answer": "Black Eyed Peas"
+      },
+      {
+       "label": "Year",
+       "answer": "2009"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "uSD4vsh1zDA"
+      ],
+      "start": 20,
+      "file": "music/i-gotta-feeling"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Chasing Cars"
+      },
+      {
+       "label": "Artist",
+       "answer": "Snow Patrol"
+      },
+      {
+       "label": "Year",
+       "answer": "2006"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "GemKqzILV4w"
+      ],
+      "start": 20,
+      "file": "music/chasing-cars"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Girlfriend"
+      },
+      {
+       "label": "Artist",
+       "answer": "Avril Lavigne"
+      },
+      {
+       "label": "Year",
+       "answer": "2007"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "Bg59q4puhmg"
+      ],
+      "start": 20,
+      "file": "music/girlfriend"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "SexyBack"
+      },
+      {
+       "label": "Artist",
+       "answer": "Justin Timberlake"
+      },
+      {
+       "label": "Year",
+       "answer": "2006"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "3gOHvDP_vCs"
+      ],
+      "start": 20,
+      "file": "music/sexyback"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Dragostea Din Tei"
+      },
+      {
+       "label": "Artist",
+       "answer": "O-Zone"
+      },
+      {
+       "label": "Year",
+       "answer": "2004"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "YnopHCL1Jk8",
+       "56TKq_qIb40"
+      ],
+      "start": 20,
+      "file": "music/dragostea-din-tei"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Are You Gonna Be My Girl"
+      },
+      {
+       "label": "Artist",
+       "answer": "Jet"
+      },
+      {
+       "label": "Year",
+       "answer": "2003"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "tuK6n2Lkza0"
+      ],
+      "start": 20,
+      "file": "music/are-you-gonna-be-my-girl"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Take Me Out"
+      },
+      {
+       "label": "Artist",
+       "answer": "Franz Ferdinand"
+      },
+      {
+       "label": "Year",
+       "answer": "2004"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "Ijk4j-r7qPA",
+       "GhCXAiNz9Jo"
+      ],
+      "start": 20,
+      "file": "music/take-me-out"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Time to Pretend"
+      },
+      {
+       "label": "Artist",
+       "answer": "MGMT"
+      },
+      {
+       "label": "Year",
+       "answer": "2007"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "B9dSYgd5Elk"
+      ],
+      "start": 20,
+      "file": "music/time-to-pretend"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Mr. Saxobeat"
+      },
+      {
+       "label": "Artist",
+       "answer": "Alexandra Stan"
+      },
+      {
+       "label": "Year",
+       "answer": "2010"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "nwsewSMWIas"
+      ],
+      "start": 20,
+      "file": "music/mr-saxobeat"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Around the World"
+      },
+      {
+       "label": "Artist",
+       "answer": "ATC"
+      },
+      {
+       "label": "Year",
+       "answer": "2000"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "Se237UXFKlQ",
+       "4O86JJHoiRg"
+      ],
+      "start": 20,
+      "file": "music/around-the-world"
+     }
+    },
+    {
+     "q": "Name the song, artist and year",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Animal I Have Become"
+      },
+      {
+       "label": "Artist",
+       "answer": "Three Days Grace"
+      },
+      {
+       "label": "Year",
+       "answer": "2006"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "xqds0B_meys"
+      ],
+      "start": 20,
+      "file": "music/animal-i-have-become"
+     }
+    }
+   ]
+  },
+  {
+   "title": "World & Historical Events",
+   "emoji": "🌍",
+   "blurb": "Read the question. Write your answer (country / person / place).",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which country won the 2006 FIFA World Cup?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Italy"
+      }
+     ]
+    },
+    {
+     "q": "In what year was Barack Obama elected as the first African American U.S. President?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "2008"
+      }
+     ]
+    },
+    {
+     "q": "Who became President of Russia in 2000, succeeding Boris Yeltsin?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Vladimir Putin"
+      }
+     ]
+    },
+    {
+     "q": "Which country's entire banking system collapsed in 2008, one of the most dramatic casualties of the global financial crisis?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Iceland"
+      }
+     ]
+    },
+    {
+     "q": "Which Balkan country gained independence from Serbia in 2006 following a referendum?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Montenegro"
+      }
+     ]
+    },
+    {
+     "q": "Which country conducted its first nuclear weapons test in 2006, drawing sharp international condemnation?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "North Korea"
+      }
+     ]
+    },
+    {
+     "q": "Which country began formal EU accession negotiations in 2005, a process still ongoing today?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Turkey"
+      }
+     ]
+    },
+    {
+     "q": "Which country's president, Viktor Yushchenko, was poisoned with dioxin during a highly controversial 2004 election campaign?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ukraine"
+      }
+     ]
+    },
+    {
+     "q": "Lebanon's 2005 \"Cedar Revolution\" led to the withdrawal of troops from which neighboring country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Syria"
+      }
+     ]
+    },
+    {
+     "q": "Which African nation's civil war — one of the deadliest conflicts since World War II — formally ended with a 2002 peace accord?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Democratic Republic of the Congo"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Cartoons / Kids' TV",
+   "emoji": "📺",
+   "blurb": "Mostly text questions. Question 3: recognise the show by its intro.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In \"Avatar: The Last Airbender,\" what is the name of the young Avatar who must master all four elements?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Aang"
+      }
+     ]
+    },
+    {
+     "q": "In \"The Fairly OddParents,\" what are the names of Timmy Turner's two fairy godparents?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cosmo and Wanda"
+      }
+     ]
+    },
+    {
+     "q": "Recognize the show by the intro",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Phineas and Ferb"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "NkQrKxTFARM",
+       "IQL3B4o5rLk"
+      ],
+      "start": 0,
+      "file": "cartoons/intro-phineas-and-ferb"
+     }
+    },
+    {
+     "q": "What is the name of SpongeBob SquarePants' pet snail?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gary"
+      }
+     ]
+    },
+    {
+     "q": "What is the name of Alex's older brother, who becomes the family wizard, in \"Wizards of Waverly Place\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Justin Russo"
+      }
+     ]
+    },
+    {
+     "q": "What is the name of Carly's older brother and legal guardian in \"iCarly\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Spencer Shay"
+      }
+     ]
+    },
+    {
+     "q": "What is the name of Ben's cousin who joins him on his summer roadtrip adventures in \"Ben 10\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gwen Tennyson"
+      }
+     ]
+    },
+    {
+     "q": "In \"Samurai Jack,\" what is the name of the evil shape-shifting demon who sends Jack into the future?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Aku"
+      }
+     ]
+    },
+    {
+     "q": "What is the name of the hotel where the twins live in \"The Suite Life of Zack & Cody\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Tipton Hotel"
+      }
+     ]
+    },
+    {
+     "q": "What is the name of the eccentric record producer who discovers and manages the band in \"Big Time Rush\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gustavo Rocque"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "General Knowledge",
+   "emoji": "🧠",
+   "blurb": "Read the question. Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which planet was controversially reclassified as a \"dwarf planet\" in 2006?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pluto"
+      }
+     ]
+    },
+    {
+     "q": "Which F1 driver won five consecutive World Championships with Ferrari in the 2000s?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Michael Schumacher"
+      }
+     ]
+    },
+    {
+     "q": "Which web browser, launched by Mozilla in 2004, became the first serious rival to Internet Explorer?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Firefox"
+      }
+     ]
+    },
+    {
+     "q": "Which country opened the world's first commercial high-speed maglev train in 2004?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "China"
+      }
+     ]
+    },
+    {
+     "q": "Which country became the first in the world to legalize same-sex marriage nationally, in 2001?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Netherlands"
+      }
+     ]
+    },
+    {
+     "q": "Which European head of government sparked controversy in 2008 by calling Obama \"tanned\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Silvio Berlusconi"
+      }
+     ]
+    },
+    {
+     "q": "Which massive scientific project, aimed at mapping all human DNA, was declared essentially complete in 2003?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Human Genome Project"
+      }
+     ]
+    },
+    {
+     "q": "Which Chinese basketball player was the number one overall pick in the 2002 NBA Draft?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Yao Ming"
+      }
+     ]
+    },
+    {
+     "q": "Which country successfully cloned the first dog (named Snuppy) in 2005?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "South Korea"
+      }
+     ]
+    },
+    {
+     "q": "Which country became the first former Eastern Bloc nation to adopt the Euro, in 2007?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Slovenia"
+      }
+     ]
+    }
+   ]
+  },
+  {
+   "title": "Movies / Sitcoms / YouTube",
+   "emoji": "🎬",
+   "blurb": "Watch the 10–20 second clip. Name it, then name the actor/creator and the year.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the sitcom",
+     "tier": "Easy",
+     "note": "Clip: \"That's what she said\" cold open (or any classic moment)",
+     "parts": [
+      {
+       "label": "Sitcom",
+       "answer": "The Office"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Steve Carell"
+      },
+      {
+       "label": "Year",
+       "answer": "2005"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "dBUGfs9rwms",
+       "ClzJkv3dpY8"
+      ],
+      "start": 0,
+      "file": "movies/the-office"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Easy",
+     "note": "Clip: The cooking/tasting scene",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "Ratatouille"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Patton Oswalt (voice)"
+      },
+      {
+       "label": "Year",
+       "answer": "2007"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "lsEPqUmHDTo",
+       "4ld9EP5yAX4"
+      ],
+      "start": 0,
+      "file": "movies/ratatouille"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Easy",
+     "note": "Clip: Gandalf's \"You shall not pass!\" at the bridge",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "The Lord of the Rings: The Fellowship of the Ring"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Ian McKellen"
+      },
+      {
+       "label": "Year",
+       "answer": "2001"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "GwmJ76VjXaE",
+       "3bReJswiMGM",
+       "mJZZNHekEQw"
+      ],
+      "start": 0,
+      "file": "movies/the-lord-of-the-rings-the-fellowship-of-the-ring"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Easy",
+     "note": "Clip: Waking up with the tiger in the room",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "The Hangover"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Bradley Cooper / Zach Galifianakis"
+      },
+      {
+       "label": "Year",
+       "answer": "2009"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "4VJCqtz-vBU",
+       "rI3oRil4LHM"
+      ],
+      "start": 0,
+      "file": "movies/the-hangover"
+     }
+    },
+    {
+     "q": "Name the sitcom",
+     "tier": "Easy",
+     "note": "Clip: Barney's \"Legen—wait for it—dary!\" moment",
+     "parts": [
+      {
+       "label": "Sitcom",
+       "answer": "How I Met Your Mother"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Neil Patrick Harris"
+      },
+      {
+       "label": "Year",
+       "answer": "2005"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "8Ijk3nepXmM",
+       "Dqf1BmN4Dag"
+      ],
+      "start": 0,
+      "file": "movies/how-i-met-your-mother"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Medium",
+     "note": "Clip: The \"Stick It to the Man\" performance",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "School of Rock"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Jack Black"
+      },
+      {
+       "label": "Year",
+       "answer": "2003"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "ctTSLWXE58o"
+      ],
+      "start": 0,
+      "file": "movies/school-of-rock"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Medium",
+     "note": "Clip: The Declaration of Independence theft scene",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "National Treasure"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Nicolas Cage"
+      },
+      {
+       "label": "Year",
+       "answer": "2004"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "jCF3tb_8OL8",
+       "AviSocVyEWI"
+      ],
+      "start": 0,
+      "file": "movies/national-treasure"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Medium",
+     "note": "Clip: Any emotional father-son scene",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "The Pursuit of Happyness"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Will Smith"
+      },
+      {
+       "label": "Year",
+       "answer": "2006"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "5GYP-HSmtFY",
+       "nGNHrq0ecxY"
+      ],
+      "start": 0,
+      "file": "movies/the-pursuit-of-happyness"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Medium",
+     "note": "Clip: The \"Blue Steel\" mirror scene",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "Zoolander"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Ben Stiller"
+      },
+      {
+       "label": "Year",
+       "answer": "2001"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "PfihDS0OCwg",
+       "D519hT7-ytY"
+      ],
+      "start": 0,
+      "file": "movies/zoolander"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Medium",
+     "note": "Clip: The business card comparison scene",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "American Psycho"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Christian Bale"
+      },
+      {
+       "label": "Year",
+       "answer": "2000"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "6hShPRFSEpM",
+       "cISYzA36-ZY"
+      ],
+      "start": 0,
+      "file": "movies/american-psycho"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Hard",
+     "note": "Clip: \"Brawndo's got electrolytes\" or \"Ow, my balls!\"",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "Idiocracy"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Luke Wilson / Terry Crews"
+      },
+      {
+       "label": "Year",
+       "answer": "2006"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "kIZ9YuPm_Ls",
+       "ZMHfBobgLSI"
+      ],
+      "start": 0,
+      "file": "movies/idiocracy"
+     }
+    },
+    {
+     "q": "Name the movie",
+     "tier": "Hard",
+     "note": "Clip: McLovin's fake ID reveal scene",
+     "parts": [
+      {
+       "label": "Movie",
+       "answer": "Superbad"
+      },
+      {
+       "label": "Actor / creator",
+       "answer": "Christopher Mintz-Plasse"
+      },
+      {
+       "label": "Year",
+       "answer": "2007"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "2HTHPtoNJLk",
+       "vqQmTyOHTsw"
+      ],
+      "start": 0,
+      "file": "movies/superbad"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Price Is Right: 2000s Edition",
+   "emoji": "🛒",
+   "blurb": "Prices are from an Esselunga supermarket in Milan, June 2007. Closest without going over wins the points.",
+   "kind": "closest",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "How much? Peroni beer (66cl bottle)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€1.10"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/peroni"
+     }
+    },
+    {
+     "q": "How much? Pasta (Barilla, 1kg)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · VERIFIED (ISTAT, Milan avg)",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€1.46"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/barilla-pasta"
+     }
+    },
+    {
+     "q": "How much? Dozen eggs",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€2.20"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/eggs"
+     }
+    },
+    {
+     "q": "How much? Nutella (400g jar)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€2.70"
+      }
+     ]
+    },
+    {
+     "q": "How much? Ground coffee, Lavazza (250g)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€2.80"
+      }
+     ]
+    },
+    {
+     "q": "How much? Extra virgin olive oil (1L)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€4.50"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/olive-oil"
+     }
+    },
+    {
+     "q": "How much? Laundry detergent, Dash (~20 washes)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€6.00"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/dash-detergent"
+     }
+    },
+    {
+     "q": "How much? Parmigiano Reggiano (1kg)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€13.50"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/parmigiano"
+     }
+    },
+    {
+     "q": "How much? Fresh eel (anguilla, per kg)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€18.00"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/eel"
+     }
+    },
+    {
+     "q": "How much? Fresh lobster (aragosta, per kg)",
+     "note": "Esselunga, Milan, June 2007 · closest WITHOUT going over wins · estimate",
+     "parts": [
+      {
+       "label": "Winner (closest without going over)",
+       "answer": "€40.00"
+      }
+     ],
+     "media": {
+      "type": "image",
+      "youtube": [],
+      "start": 0,
+      "file": "price/lobster"
+     }
+    }
+   ]
+  },
+  {
+   "title": "Charades / Pictionary",
+   "emoji": "🎭",
+   "blurb": "One team member acts out (or draws) the prompt; teammates guess. Rotate actors through each team.",
+   "kind": "act",
+   "included": true,
+   "points": {
+    "rule": "same",
+    "value": 5
+   },
+   "questions": [
+    {
+     "q": "Act it out!",
+     "tag": "Movies",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Shrek"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Movies",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "High School Musical"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Movies",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Pirates of the Caribbean"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Movies",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Finding Nemo"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Movies",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Mean Girls (bonus)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Daily 2000s activities",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Texting on a flip phone"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Daily 2000s activities",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Rolling down a car window manually (hand-crank gesture)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Daily 2000s activities",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Looking away from a download bar so it moves faster"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Daily 2000s activities",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Blowing on a CD before putting it in a radio"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Daily 2000s activities",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Forwarding a chain email \"or something bad will happen\" (bonus)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Catchphrases",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "\"That's what she said\" (Michael Scott, The Office)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Catchphrases",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "\"Bazinga!\" (Sheldon Cooper, The Big Bang Theory)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Catchphrases",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "\"With great power comes great responsibility\" (Spider-Man)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Catchphrases",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "\"My precious\" (Gollum, The Lord of the Rings)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "Catchphrases",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "\"This is Sparta!\" (300) (bonus)"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "School life in the 2000s",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Passing a folded note in class"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "School life in the 2000s",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Trading cards at recess"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "School life in the 2000s",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Making friendship bracelets"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "School life in the 2000s",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Downloading a polyphonic ringtone via SMS and showing it off"
+      }
+     ]
+    },
+    {
+     "q": "Act it out!",
+     "tag": "School life in the 2000s",
+     "parts": [
+      {
+       "label": "Guessed it",
+       "answer": "Playing Bloody Mary in the school bathroom"
+      }
+     ]
+    }
+   ]
+  }
+ ]
+}
