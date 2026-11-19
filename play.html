@@ -55,8 +55,12 @@ function flash(t) { $('msg').textContent = t; clearTimeout(flash.t); flash.t = s
 function forget() { me = null; qkey = null; try { localStorage.removeItem(KEY); } catch {} }
 
 async function refresh() {
-  try { st = await api('/api/state' + (me ? '?player=' + encodeURIComponent(me) : '')); at = Date.now(); render(); }
-  catch (e) { if (e.status === 404) forget(); else flash('Reconnecting…'); }
+  const who = me;
+  let d;
+  try { d = await api('/api/state' + (who ? '?player=' + encodeURIComponent(who) : '')); }
+  catch (e) { if (e.status === 404 && who === me) forget(); else if (e.status !== 404) flash('Reconnecting…'); return; }
+  if (who !== me) return; // joined (or was removed) while this reply was on its way: it describes someone else
+  st = d; at = Date.now(); render();
 }
 async function poll() { await refresh(); setTimeout(poll, 1000); }
 

@@ -183,11 +183,17 @@ function updateBoard() {
 let L = null, liveAt = 0;
 const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
 const pushSetup = () => post('/api/setup', { teams: S.teams, mode: S.mode || 'live', timer: S.timer || 60 });
-const liveTimer = action => { const st = STEPS[S.step]; return post('/api/timer', { action, key: st.r + '.' + st.q }).then(livePoll); };
+const liveTimer = action => {
+  const st = STEPS[S.step];
+  return post('/api/timer', { action, key: st.r + '.' + st.q }).then(async r => {
+    if ($('lmsg')) $('lmsg').textContent = r && !r.ok ? (await r.json().catch(() => ({}))).error || 'Something went wrong' : '';
+    livePoll();
+  });
+};
 const liveNow = () => L.now + (Date.now() - liveAt) / 1000;
 const livePhase = (t, now) => !t || t.deadline == null || now < t.deadline ? 'open' : t.voteDeadline != null && now < t.voteDeadline ? 'voting' : 'locked';
 async function livePoll() {
-  try { L = await (await fetch('/api/host', { cache: 'no-store' })).json(); liveAt = Date.now(); } catch { L = null; }
+  try { const r = await fetch('/api/host', { cache: 'no-store' }); L = r.ok ? await r.json() : null; liveAt = Date.now(); } catch { L = null; }
   document.body.classList.toggle('live-on', !!L);
   liveDraw();
 }
@@ -208,13 +214,14 @@ function playerRows() {
     Object.entries(L.players).filter(([, p]) => p.team === t).map(([id, p]) => h('span', { class: 'chip-r', style: 'display:inline-flex;gap:6px;margin:4px' },
       (tm.captain === id ? '👑 ' : '') + p.name,
       btn(t, 'Make captain', () => post('/api/player', { player: id, captain: true }).then(livePoll), '👑'),
-      btn(t, 'Move to the next team', () => post('/api/player', { player: id, team: (t + 1) % L.teams.length }).then(livePoll), '↪')))));
+      btn(t, 'Move to the next team', () => post('/api/player', { player: id, team: (t + 1) % L.teams.length }).then(livePoll), '↪'),
+      btn(t, 'Remove from the game', () => { if (confirm(`Remove ${p.name} from the game?`)) post('/api/player', { player: id, remove: true }).then(livePoll); }, '✕')))));
 }
 const joinCard = () => h('div', { class: 'card live', style: 'margin-top:16px' }, h('h2', {}, '📱 Answer from your phone'),
   h('div', { class: 'row', style: 'align-items:flex-start' },
     h('div', { id: 'qr', style: 'background:#fff;padding:10px;border-radius:12px;line-height:0' }),
     h('div', { style: 'flex:1;min-width:220px' }, h('div', { class: 'tag', id: 'joinurl' }),
-      h('p', { class: 'note' }, 'Scan, type your name, pick your team. 👑 makes captain, ↪ moves to the next team.'), h('div', { id: 'players' }))));
+      h('p', { class: 'note' }, 'Scan, type your name, pick your team. 👑 makes captain, ↪ moves to the next team, ✕ removes a player.'), h('div', { id: 'players' }))));
 setInterval(() => {
   const el = $('ltimer'), st = STEPS[S.step]; if (!el || !L || st.t !== 'q') return;
   const t = L.times[st.r + '.' + st.q], now = liveNow(), ph = livePhase(t, now);
@@ -373,7 +380,7 @@ function rQ({ r, q }) {
     h('button', { class: 'btn', onclick: () => liveTimer('start') }, '▶ Start timer'),
     h('button', { class: 'btn ghost', onclick: () => liveTimer('add') }, '+30s'),
     h('button', { class: 'btn ghost', onclick: () => liveTimer('lock') }, '🔒 Lock now'),
-    h('div', { class: 'chips', id: 'lstatus' })));
+    h('div', { class: 'chips', id: 'lstatus' }), h('span', { class: 'note', id: 'lmsg', style: 'color:var(--red)' })));
 
   Q.parts.forEach((p, i) => card.append(h('div', { class: 'part' },
     h('div', { class: 'plabel' }, p.label, Q.parts.length > 1 && h('b', {}, `  +${pp}`)),

@@ -1,6 +1,6 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
 import os, tempfile
-from server import Nope, fresh, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+from server import Nope, fresh, is_host, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
 def game(mode='live', teams=('Red', 'Blue')):
@@ -201,6 +201,33 @@ def test_timer_buttons_act_on_the_question_the_host_sees():
     handle(S, set_question, {'key': '0.4', 'q': 'Q5', 'parts': ['Answer']}, 5)
     assert nope(lambda: handle(S, timer, {'action': 'lock', 'key': '0.4'}, 6)) == 'Phones are still on another question'
     assert S['times']['0.5']['deadline'] == 60
+
+
+def test_shrinking_the_teams_moves_stranded_players_to_team_1():
+    S = game(teams=('Red', 'Blue', 'Green')); a, c = add(S, 'Ann', 0), add(S, 'Cy', 2)
+    handle(S, setup, {'teams': ['Red', 'Blue']}, 1)
+    assert S['players'][c]['team'] == 0 and S['teams'][0]['captain'] == a
+    assert handle(S, team_view, {'player': c}, 1)['me']['team'] == 0
+    handle(S, setup, {'teams': 5}, 1)  # not a list: teams stay as they are
+    assert [t['name'] for t in S['teams']] == ['Red', 'Blue']
+
+
+def test_bad_question_parts_fall_back_to_one_answer():
+    S = game()
+    handle(S, set_question, {'key': '1.1', 'q': 'Q', 'parts': 3}, 0)
+    assert S['current']['parts'] == ['Answer']
+
+
+def test_host_can_remove_a_player():
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 0)
+    handle(S, move, {'player': a, 'remove': True}, 0)
+    assert a not in S['players'] and S['teams'][0]['captain'] == b
+    assert nope(lambda: handle(S, team_view, {'player': a}, 0)) == 'Unknown player'
+
+
+def test_only_the_laptop_counts_as_host():
+    assert is_host('127.0.0.1') and is_host('::1') and is_host('::ffff:127.0.0.1')
+    assert not is_host('192.168.1.23')
 
 
 if __name__ == '__main__':

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trivia night server: serves the game files plus a small JSON API so phones can answer.
 Run: python3 server.py   (standard library only)"""
-import json, os, secrets, socket, threading, time
+import json, os, secrets, socket, threading, time, traceback
 from collections import Counter
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -63,6 +63,11 @@ def tick(S, now):
             a = team_ans(S, key, team)
             if a['locked'] is None and (ph == 'locked' or len(a['proposals']) < 2):
                 a['locked'] = choose(S, a, team)
+
+
+def is_host(addr):
+    """Only the laptop running the server may drive the game; phones on the Wi-Fi are players."""
+    return addr in ('127.0.0.1', '::1', '::ffff:127.0.0.1')
 
 
 def order(key):
@@ -133,9 +138,15 @@ def vote(S, d, now):
 
 
 def setup(S, d, now):
-    names = [str(n).strip()[:30] or f'Team {i + 1}' for i, n in enumerate(d.get('teams') or [])][:12]
-    old = S['teams']
-    S['teams'] = [{'name': n, 'captain': old[i]['captain'] if i < len(old) else None} for i, n in enumerate(names)]
+    if isinstance(d.get('teams'), list) and d['teams']:
+        names = [str(n).strip()[:30] or f'Team {i + 1}' for i, n in enumerate(d['teams'])][:12]
+        old = S['teams']
+        S['teams'] = [{'name': n, 'captain': old[i]['captain'] if i < len(old) else None} for i, n in enumerate(names)]
+        for pid, p in S['players'].items():
+            if p['team'] >= len(names):  # their team was removed: move them to team 1
+                p['team'] = 0
+                if S['teams'][0]['captain'] is None:
+                    S['teams'][0]['captain'] = pid
     if d.get('mode') in MODES:
         S['mode'] = d['mode']
     if isinstance(d.get('timer'), int):
@@ -152,7 +163,8 @@ def set_question(S, d, now):
     if not d.get('key'):
         S['current'] = None
         return {}
-    S['current'] = {'key': str(d['key']), 'q': str(d.get('q') or ''), 'parts': [str(x) for x in d.get('parts') or ['Answer']],
+    parts = d.get('parts') if isinstance(d.get('parts'), list) and d['parts'] else ['Answer']
+    S['current'] = {'key': str(d['key']), 'q': str(d.get('q') or ''), 'parts': [str(x) for x in parts],
                     'numeric': bool(d.get('numeric')), 'oral': bool(d.get('oral'))}
     return {}
 
@@ -176,8 +188,13 @@ def timer(S, d, now):
 
 
 def move(S, d, now):
-    """Host moves a player to another team and/or makes them captain of their team."""
+    """Host moves a player to another team, makes them captain of their team, or removes them."""
     p, pid, team = player(S, d), str(d.get('player')), d.get('team')
+    if d.get('remove'):
+        del S['players'][pid]  # their phone gets 'Unknown player' and goes back to the join screen
+        if S['teams'][p['team']]['captain'] == pid:
+            S['teams'][p['team']]['captain'] = next((k for k, q in S['players'].items() if q['team'] == p['team']), None)
+        return {}
     if isinstance(team, int) and 0 <= team < len(S['teams']) and team != p['team']:
         old, p['team'] = p['team'], team
         if S['teams'][old]['captain'] == pid:
@@ -246,6 +263,7 @@ def save(S, path=SAVE):
 GETS = {'/api/state': team_view, '/api/host': host_view}
 POSTS = {'/api/join': join, '/api/propose': propose, '/api/vote': vote, '/api/setup': setup,
          '/api/question': set_question, '/api/timer': timer, '/api/player': move, '/api/reset': reset}
+HOST_ONLY = {host_view, setup, set_question, timer, move, reset}
 STATE, LOCK = load(), threading.Lock()
 
 
@@ -268,7 +286,11 @@ class Handler(SimpleHTTPRequestHandler):
         u = urlparse(self.path)
         if u.path in GETS:
             return self.api(GETS[u.path], {k: v[0] for k, v in parse_qs(u.query).items()})
-        if os.path.basename(self.translate_path(self.path)).startswith('live.json'):  # holds every player id
+        if u.path in ('/', '/index.html') and not is_host(self.client_address[0]):  # a guest opened the main link
+            self.send_response(302)
+            self.send_header('Location', '/play.html')
+            return self.end_headers()
+        if os.path.basename(self.translate_path(self.path)).lower().startswith('live.json'):  # holds every player id
             return self.send_error(404)
         super().do_GET()
 
@@ -278,18 +300,23 @@ class Handler(SimpleHTTPRequestHandler):
             return self.send_error(404)
         try:
             d = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
-        except ValueError:
+        except (ValueError, RecursionError):
             d = None
         self.api(POSTS[path], d if isinstance(d, dict) else {}, write=True)
 
     def api(self, fn, d, write=False):
         with LOCK:
             try:
+                if fn in HOST_ONLY and not is_host(self.client_address[0]):
+                    raise Nope('Only the host laptop can do that', 403)
                 out, status = handle(STATE, fn, d, time.time()), 200
                 if write:
                     save(STATE)
             except Nope as e:
                 out, status = {'error': str(e)}, e.status
+            except Exception:  # a request the rules didn't expect: answer it instead of dropping the connection
+                traceback.print_exc()
+                out, status = {'error': 'Bad request'}, 400
             if fn is host_view and status == 200:
                 out['join'] = JOIN_URL
             body = json.dumps(out).encode()
