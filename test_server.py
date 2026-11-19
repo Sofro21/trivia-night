@@ -1,5 +1,5 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
-import os, re, tempfile
+import json, os, re, tempfile
 from server import Nope, check_game, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
@@ -294,7 +294,8 @@ def test_a_broken_game_file_is_listed_with_a_warning():
     folder = tempfile.mkdtemp()
     with open(os.path.join(folder, 'oops.json'), 'w') as f:
         f.write('{ not json')
-    assert list_games(folder) == [{'id': 'oops', 'title': "⚠ oops (can't be read)", 'broken': True}]
+    [g] = list_games(folder)
+    assert (g['id'], g['title'], g['broken']) == ('oops', "⚠ oops (can't be read)", True) and g['error']
     assert nope(lambda: read_game('oops', folder)).startswith("This game file can't be read")
 
 
@@ -304,6 +305,22 @@ def test_upload_names_are_cleaned_and_limited_to_media():
     assert upload_name('photo.jpeg').endswith('-photo.jpeg')
     for bad_name in ('virus.exe', 'noext', '.mp3'):
         assert nope(lambda: upload_name(bad_name)).startswith('Only songs, videos and pictures')
+
+
+def test_wrongly_shaped_game_files_are_listed_as_broken():
+    folder = tempfile.mkdtemp()
+    for name, body in (('no-title', {'title': None, 'categories': []}), ('no-parts', {'title': 'Z', 'categories': [{'title': 'C', 'kind': 'questions', 'points': {'rule': 'same'}, 'questions': [{'q': 'x'}]}]})):
+        with open(os.path.join(folder, name + '.json'), 'w') as f:
+            json.dump(body, f)
+    listed = {g['id']: g for g in list_games(folder)}
+    assert listed['no-title']['broken'] and listed['no-parts']['broken']
+    assert listed['no-parts']['error'] == 'Category "C", question 1 needs at least one answer with a label'
+    assert nope(lambda: read_game('no-parts', folder)) == "This game file can't be read: Category \"C\", question 1 needs at least one answer with a label"
+
+
+def test_an_answer_part_without_a_label_is_named_clearly():
+    g = good_game(); g['categories'][0]['questions'][0]['parts'].append({'label': ' ', 'answer': 'x'})
+    assert refused(g) == 'Category "Films", question 1: every answer part needs a label'
 
 
 if __name__ == '__main__':

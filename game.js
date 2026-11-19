@@ -25,6 +25,20 @@ function youtubeId(text) {
   return m ? m[1] : null;
 }
 
+// Points per team from the host's results (S.res: "round.question" -> ticks per answer part, plus Daily Double wagers).
+// Results for questions that have since left the game (edited mid-night) are skipped, and so are ticks for removed answer parts.
+function scoreResults(res, rounds, teams) {
+  const s = Array.from({ length: teams }, () => 0);
+  for (const [k, r] of Object.entries(res)) {
+    const [ri, qi] = k.split('.').map(Number), Q = rounds[ri] && rounds[ri].questions[qi];
+    if (!Q) continue;
+    const dd = (r.dd && r.dd.entries) || {};
+    for (const [t, e] of Object.entries(dd)) if (e.outcome) s[t] += (e.outcome === 'right' ? 1 : -1) * e.wager;
+    (r.ticks || []).slice(0, Q.parts.length).forEach(ts => ts.forEach(t => { if (!(t in dd)) s[t] += Q.points / Q.parts.length; })); // teams that wagered are scored only by their wager
+  }
+  return s;
+}
+
 // Included categories become the rounds index.html plays (same shape the old questions.js produced)
 function gameToRounds(game) {
   return (game.categories || []).filter(c => c.included !== false).map(c => ({
@@ -43,4 +57,4 @@ function gameToRounds(game) {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, gameToRounds };
+if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, gameToRounds, scoreResults };

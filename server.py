@@ -295,8 +295,10 @@ def check_game(g):
             if not isinstance(q, dict) or not isinstance(q.get('q'), str):
                 bad(f'{where} has no question text')
             parts = q.get('parts')
-            if not isinstance(parts, list) or not parts or not all(isinstance(p, dict) and isinstance(p.get('label'), str) and p['label'].strip() for p in parts):
+            if not isinstance(parts, list) or not parts:
                 bad(f'{where} needs at least one answer with a label')
+            if not all(isinstance(p, dict) and isinstance(p.get('label'), str) and p['label'].strip() for p in parts):
+                bad(f'{where}: every answer part needs a label')
             if c['kind'] == 'closest' and len(parts) != 1:
                 bad(f'{where}: a closest-number question has exactly one answer')
             m = q.get('media')
@@ -335,11 +337,12 @@ def list_games(folder=GAMES):
         try:
             with open(os.path.join(folder, name)) as f:
                 g = json.load(f)
+            check_game(g)  # a file edited by hand into a shape the host can't play counts as broken too
             out.append({'id': gid, 'title': g['title'], 'categories': len(g['categories']),
                         'questions': sum(len(c['questions']) for c in g['categories'])})
-        except (OSError, ValueError, KeyError, TypeError):
-            out.append({'id': gid, 'title': f'⚠ {gid} (can\'t be read)', 'broken': True})
-    return sorted(out, key=lambda g: g['title'].lower())
+        except (OSError, ValueError, Nope) as e:
+            out.append({'id': gid, 'title': f'⚠ {gid} (can\'t be read)', 'broken': True, 'error': str(e)})
+    return sorted(out, key=lambda g: str(g['title']).lower())
 
 
 def read_game(gid, folder=GAMES):
@@ -348,9 +351,14 @@ def read_game(gid, folder=GAMES):
         raise Nope('No game with that name', 404)
     try:
         with open(path) as f:
-            return json.load(f)
+            g = json.load(f)
     except ValueError:
         raise Nope('This game file can\'t be read (was it edited by hand?)', 500)
+    try:
+        check_game(g)
+    except Nope as e:
+        raise Nope(f'This game file can\'t be read: {e}', 500)
+    return g
 
 
 def write_game(d, folder=GAMES):

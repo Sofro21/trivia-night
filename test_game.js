@@ -1,6 +1,6 @@
 // Checks for game.js. Run: node test_game.js
 const assert = require('assert');
-const { pointsFor, scoringText, youtubeId, gameToRounds } = require('./game.js');
+const { pointsFor, scoringText, youtubeId, gameToRounds, scoreResults } = require('./game.js');
 
 const tests = {
   'points follow the category rule unless a question overrides them'() {
@@ -36,6 +36,20 @@ const tests = {
     assert.strictEqual(rounds[1].questions[0].tag, 'Movies');
     assert.deepStrictEqual(rounds[2].questions[0].media, { type: 'audio', name: '', ids: ['dQw4w9WgXcQ'], start: 20 });
     assert.strictEqual(rounds[2].questions[0].points, 3);
+  },
+  'scores skip questions that left the game and ticks for removed answer parts'() {
+    const rounds = [{ questions: [{ points: 6, parts: [{}, {}] }] }];
+    const res = {
+      '0.0': { ticks: [[0], [0, 1], [1]], dd: null },                       // a third part was removed in the editor: its tick doesn't count
+      '3.2': { ticks: [[1]], dd: null },                                    // that round was switched off: ignored, no crash
+      '0.5': { ticks: [[0]], dd: null },                                    // that question was deleted: ignored
+    };
+    assert.deepStrictEqual(scoreResults(res, rounds, 2), [6, 3]);
+  },
+  'daily double wagers replace the normal points for teams that wagered'() {
+    const rounds = [{ questions: [{ points: 4, parts: [{}] }] }];
+    const res = { '0.0': { ticks: [[0, 1]], dd: { entries: { 0: { wager: 5, outcome: 'wrong' } } } } };
+    assert.deepStrictEqual(scoreResults(res, rounds, 2), [-5, 4]);
   },
 };
 

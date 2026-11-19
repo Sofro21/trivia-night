@@ -108,21 +108,26 @@ for (const r of Object.values(S.res)) if (r.dd && !r.dd.entries) r.dd = { starte
 let timer = null, prev = [];
 
 // ROUNDS and STEPS come from the picked saved game (games/<id>.json through the server); see loadGame()
-let ROUNDS = [], STEPS = [], GAMES = [];
+let ROUNDS = [], STEPS = [], GAMES = [], GAME_ERROR = '';
 function buildSteps() {
   STEPS = [{ t: 'setup' }];
   ROUNDS.forEach((r, ri) => { STEPS.push({ t: 'intro', r: ri }); r.questions.forEach((_, qi) => STEPS.push({ t: 'q', r: ri, q: qi })); });
   STEPS.push({ t: 'tb' }, { t: 'final' });
-  if (S.step >= STEPS.length) S.step = 0;
+  if (!ROUNDS.length && S.step) { S.last = S.step; S.step = 0; } // no playable game right now: wait on setup, and resume here later
+  else if (S.step >= STEPS.length) S.step = 0;
 }
 async function loadGame() {
+  GAME_ERROR = '';
   try {
-    GAMES = (await (await fetch('/api/games', { cache: 'no-store' })).json()).filter(g => !g.broken);
-    if (!GAMES.some(g => g.id === S.game)) { // first run (keeps scores from before saved games existed), or the picked game was deleted
+    const all = await (await fetch('/api/games', { cache: 'no-store' })).json(), picked = all.find(g => g.id === S.game);
+    GAMES = all.filter(g => !g.broken);
+    if (!picked) { // first run (keeps scores from before saved games existed), or the picked game was deleted
       if (S.game) { S.res = {}; S.tb = { q: '', a: '', winner: null }; S.step = S.last = 0; } // its scores don't fit another game
       S.game = GAMES[0] && GAMES[0].id;
-    }
-    const g = S.game ? await (await fetch('/api/game?id=' + encodeURIComponent(S.game), { cache: 'no-store' })).json() : {};
+    } else if (picked.broken) GAME_ERROR = `games/${S.game}.json can't be read (${picked.error}). The scores are kept: fix the file, or pick another game.`;
+    const r = S.game && !GAME_ERROR ? await fetch('/api/game?id=' + encodeURIComponent(S.game), { cache: 'no-store' }) : null;
+    const g = r ? await r.json() : {};
+    if (r && !r.ok) GAME_ERROR = g.error;
     ROUNDS = g.categories ? gameToRounds(g) : [];
     document.title = g.title || 'Trivia Night';
     document.querySelector('header h1').textContent = `✨ ${document.title} ✨`;
@@ -147,16 +152,7 @@ const qOf = (r, q) => ROUNDS[r].questions[q];
 const col = i => COLORS[i % COLORS.length];
 
 // scores are always derived from the per-question results, so ticking/unticking/undo just works
-function scores() {
-  const s = S.teams.map(() => 0);
-  for (const [k, res] of Object.entries(S.res)) {
-    const [r, q] = k.split('.').map(Number), Q = qOf(r, q);
-    const dd = (res.dd && res.dd.entries) || {};
-    for (const [t, e] of Object.entries(dd)) if (e.outcome) s[t] += (e.outcome === 'right' ? 1 : -1) * e.wager;
-    (res.ticks || []).forEach(ts => ts.forEach(t => { if (!(t in dd)) s[t] += Q.points / Q.parts.length; })); // teams that wagered are scored only by their wager
-  }
-  return s;
-}
+const scores = () => scoreResults(S.res, ROUNDS, S.teams.length); // game.js
 const ranking = () => {
   const s = scores();
   return S.teams.map((_, i) => i).sort((a, b) => s[b] - s[a] || (S.tb.winner === b) - (S.tb.winner === a) || a - b);
@@ -320,13 +316,14 @@ function rSetup() {
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),
     h('div', { class: 'row' }, h('label', {}, 'Game ', pick), h('a', { class: 'btn ghost', href: 'editor.html' + (S.game ? '?id=' + encodeURIComponent(S.game) : '') }, '✏️ Edit games'),
-      !ROUNDS.length && h('span', { class: 'note' }, GAMES.length ? 'Switch on at least one category in this game.' : 'No games found. Start the night with start.command, then make a game in ✏️ Edit games.')),
+      GAME_ERROR ? h('span', { class: 'note', style: 'color:var(--red)' }, GAME_ERROR)
+        : !ROUNDS.length && h('span', { class: 'note' }, GAMES.length ? 'Switch on at least one category in this game.' : 'No games found. Start the night with start.command, then make a game in ✏️ Edit games.')),
     h('p', { class: 'note' }, 'Name your 6 teams (blank = "Team N"). You can also rename a team any time by clicking its name on the leaderboard.'),
     h('div', { class: 'setup-grid' }, inputs.map((inp, i) => h('label', { style: `--c:${col(i)}` }, h('span', { class: 'dot' }), inp))),
     h('h3', {}, 'Night rules'), h('ul', { class: 'rules' }, NIGHT_RULES.map(r => h('li', {}, r))),
     h('div', { class: 'live' }, h('h3', {}, '📱 Phone answers'), h('div', { class: 'row' }, h('label', {}, 'Team agreement ', mode), h('label', {}, 'Timer (seconds) ', secs))),
     h('div', { class: 'row' },
-      h('button', { class: 'btn pink', onclick: go, disabled: !ROUNDS.length }, S.teams.length ? 'Save & continue →' : "Let's go →"),
+      h('button', { class: 'btn pink', onclick: go, disabled: !ROUNDS.length && !GAME_ERROR }, S.teams.length ? 'Save & continue →' : "Let's go →"),
       h('button', { class: 'btn ghost', onclick: checklist }, '📁 Check media files'),
       h('button', { class: 'btn ghost', onclick: e => {
         const b = e.currentTarget;
