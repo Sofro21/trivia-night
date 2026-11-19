@@ -407,12 +407,20 @@ def lan_ip():
 JOIN_URL = f'http://{lan_ip()}:{PORT}/play.html'
 
 
+FILE_GETS = {'/api/games': lambda d: list_games(), '/api/game': lambda d: read_game(d.get('id'))}
+FILE_POSTS = {'/api/game': write_game, '/api/game/delete': delete_game}
+HOST_PAGES = ('/', '/index.html', '/editor.html')
+
+
 class Handler(SimpleHTTPRequestHandler):
     def do_GET(self):
         u = urlparse(self.path)
+        q = {k: v[0] for k, v in parse_qs(u.query).items()}
         if u.path in GETS:
-            return self.api(GETS[u.path], {k: v[0] for k, v in parse_qs(u.query).items()})
-        if u.path in ('/', '/index.html') and not is_host(self.client_address[0]):  # a guest opened the main link
+            return self.api(GETS[u.path], q)
+        if u.path in FILE_GETS:
+            return self.files(lambda: FILE_GETS[u.path](q))
+        if u.path in HOST_PAGES and not is_host(self.client_address[0]):  # a guest opened a host page
             self.send_response(302)
             self.send_header('Location', '/play.html')
             return self.end_headers()
@@ -421,14 +429,19 @@ class Handler(SimpleHTTPRequestHandler):
         super().do_GET()
 
     def do_POST(self):
-        path = urlparse(self.path).path
-        if path not in POSTS:
+        u = urlparse(self.path)
+        if u.path == '/api/upload':
+            return self.files(lambda: self.save_upload({k: v[0] for k, v in parse_qs(u.query).items()}))
+        if u.path not in POSTS and u.path not in FILE_POSTS:
             return self.send_error(404)
         try:
             d = json.loads(self.rfile.read(int(self.headers.get('Content-Length') or 0)) or b'{}')
         except (ValueError, RecursionError):
             d = None
-        self.api(POSTS[path], d if isinstance(d, dict) else {}, write=True)
+        d = d if isinstance(d, dict) else {}
+        if u.path in FILE_POSTS:
+            return self.files(lambda: FILE_POSTS[u.path](d))
+        self.api(POSTS[u.path], d, write=True)
 
     def api(self, fn, d, write=False):
         with LOCK:
@@ -446,6 +459,39 @@ class Handler(SimpleHTTPRequestHandler):
             if fn is host_view and status == 200:
                 out['join'] = JOIN_URL
             body = json.dumps(out).encode()
+        self.send_json(status, body)
+
+    def files(self, fn):
+        """Saved games and uploads: laptop only; they don't touch the live game, so no lock."""
+        try:
+            if not is_host(self.client_address[0]):
+                raise Nope('Only the host laptop can do that', 403)
+            out, status = fn(), 200
+        except Nope as e:
+            out, status = {'error': str(e)}, e.status
+        except Exception:
+            traceback.print_exc()
+            out, status = {'error': 'Bad request'}, 400
+        self.send_json(status, json.dumps(out, ensure_ascii=False).encode())
+
+    def save_upload(self, q):
+        size = int(self.headers.get('Content-Length') or 0)
+        if size > MAX_UPLOAD:
+            raise Nope('That file is too big (over 200 MB)', 413)
+        name = upload_name(q.get('name', ''))
+        os.makedirs(UPLOADS, exist_ok=True)
+        path, left = os.path.join(UPLOADS, name), size
+        with open(path + '.tmp', 'wb') as f:
+            while left > 0:
+                chunk = self.rfile.read(min(left, 1 << 20))
+                if not chunk:
+                    raise Nope('The upload was cut off', 400)
+                f.write(chunk)
+                left -= len(chunk)
+        os.replace(path + '.tmp', path)
+        return {'file': 'uploads/' + name}
+
+    def send_json(self, status, body):
         self.send_response(status)
         self.send_header('Content-Type', 'application/json')
         self.send_header('Content-Length', str(len(body)))
