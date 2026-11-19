@@ -1,6 +1,6 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
-import os, tempfile
-from server import Nope, fresh, is_host, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+import os, re, tempfile
+from server import Nope, check_game, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
 def game(mode='live', teams=('Red', 'Blue')):
@@ -228,6 +228,82 @@ def test_host_can_remove_a_player():
 def test_only_the_laptop_counts_as_host():
     assert is_host('127.0.0.1') and is_host('::1') and is_host('::ffff:127.0.0.1')
     assert not is_host('192.168.1.23')
+
+
+# ---------- saved games ----------
+def good_game():
+    return {'title': 'Movie Night', 'categories': [
+        {'title': 'Films', 'emoji': '🎬', 'blurb': '', 'kind': 'questions', 'included': True, 'points': {'rule': 'same', 'value': 2},
+         'questions': [{'q': 'Name it', 'parts': [{'label': 'Film', 'answer': 'Up'}],
+                        'media': {'type': 'video', 'youtube': ['ORFWdXl_zJ4'], 'start': 5, 'file': 'uploads/1a2b3c4d-up.mp4'}}]},
+        {'title': 'Prices', 'kind': 'closest', 'points': {'rule': 'ascending'},
+         'questions': [{'q': 'How much?', 'parts': [{'label': 'Winner', 'answer': '€2'}]}]}]}
+
+
+def refused(g):
+    try:
+        check_game(g)
+    except Nope as e:
+        return str(e)
+    raise AssertionError('expected the game to be refused')
+
+
+def test_check_game_accepts_a_good_game():
+    check_game(good_game())
+    check_game({'title': 'Empty', 'categories': []})
+
+
+def test_check_game_refuses_what_the_host_cannot_play():
+    def broken(change):
+        g = good_game(); change(g); return refused(g)
+    assert broken(lambda g: g.update(title=' ')) == 'The game needs a title (at most 80 characters)'
+    assert broken(lambda g: g.update(categories=None)) == 'The game has no category list'
+    assert broken(lambda g: g['categories'][0].update(kind='quiz')) == 'Category "Films" has an unknown type'
+    assert broken(lambda g: g['categories'][0]['points'].update(rule='double')) == 'Category "Films" has an unknown points rule'
+    assert broken(lambda g: g['categories'][0]['questions'][0].update(parts=[])) == 'Category "Films", question 1 needs at least one answer with a label'
+    assert broken(lambda g: g['categories'][1]['questions'][0]['parts'].append({'label': 'x'})).endswith('exactly one answer')
+    assert broken(lambda g: g['categories'][0]['questions'][0]['media'].update(type='gif')).endswith('unknown media type')
+    assert broken(lambda g: g['categories'][0]['questions'][0]['media'].update(youtube=['not an id'])).endswith("isn't valid")
+    assert broken(lambda g: g['categories'][0]['questions'][0]['media'].update(start=-1)).endswith('below 0')
+    assert broken(lambda g: g['categories'][0]['questions'][0]['media'].update(file='../server.py')).endswith("isn't allowed")
+
+
+def test_games_save_load_list_and_delete():
+    folder = tempfile.mkdtemp()
+    gid = write_game({'game': good_game()}, folder)['id']
+    assert gid == 'movie-night'
+    assert write_game({'game': good_game()}, folder)['id'] == 'movie-night-2'  # same title: a new name
+    assert read_game(gid, folder) == good_game()
+    write_game({'id': gid, 'game': {**good_game(), 'title': 'Film Night'}}, folder)  # saving with an id overwrites
+    assert [(g['id'], g['title'], g['questions']) for g in list_games(folder)] == [('movie-night', 'Film Night', 2), ('movie-night-2', 'Movie Night', 2)]
+    delete_game({'id': gid}, folder)
+    assert [g['id'] for g in list_games(folder)] == ['movie-night-2']
+    assert nope(lambda: read_game(gid, folder)) == 'No game with that name'
+
+
+def test_game_names_cannot_leave_the_games_folder():
+    folder = tempfile.mkdtemp()
+    for gid in ('../server', 'A B', '', 'x/y'):
+        assert nope(lambda: read_game(gid, folder)) == "That game name isn't allowed"
+        if gid:  # an empty id on save means "new game"
+            assert nope(lambda: write_game({'id': gid, 'game': good_game()}, folder)) == "That game name isn't allowed"
+        assert nope(lambda: delete_game({'id': gid}, folder)) == "That game name isn't allowed"
+
+
+def test_a_broken_game_file_is_listed_with_a_warning():
+    folder = tempfile.mkdtemp()
+    with open(os.path.join(folder, 'oops.json'), 'w') as f:
+        f.write('{ not json')
+    assert list_games(folder) == [{'id': 'oops', 'title': "⚠ oops (can't be read)", 'broken': True}]
+    assert nope(lambda: read_game('oops', folder)).startswith("This game file can't be read")
+
+
+def test_upload_names_are_cleaned_and_limited_to_media():
+    name = upload_name('../../My Song!.MP3')
+    assert re.fullmatch(r'[0-9a-f]{8}-my-song\.mp3', name), name
+    assert upload_name('photo.jpeg').endswith('-photo.jpeg')
+    for bad_name in ('virus.exe', 'noext', '.mp3'):
+        assert nope(lambda: upload_name(bad_name)).startswith('Only songs, videos and pictures')
 
 
 if __name__ == '__main__':

@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trivia night server: serves the game files plus a small JSON API so phones can answer.
 Run: python3 server.py   (standard library only)"""
-import json, os, secrets, socket, threading, time, traceback
+import json, os, re, secrets, socket, threading, time, traceback
 from collections import Counter
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -257,6 +257,132 @@ def save(S, path=SAVE):
     with open(tmp, 'w') as f:
         json.dump(S, f)
     os.replace(tmp, path)  # a crash mid-write never leaves a half-written live.json
+
+
+# ---------- saved games (games/<id>.json) and uploads (media/uploads/) ----------
+GAMES = os.path.join(HERE, 'games')
+UPLOADS = os.path.join(HERE, 'media', 'uploads')
+KINDS = ('questions', 'closest', 'act')
+RULES = ('same', 'ascending', 'tiers')
+MEDIA_TYPES = ('audio', 'video', 'image')
+UPLOAD_EXTS = ('mp3', 'm4a', 'wav', 'ogg', 'mp4', 'mov', 'webm', 'm4v', 'jpg', 'jpeg', 'png', 'webp', 'gif')
+MAX_GAME = 2 * 1024 * 1024
+MAX_UPLOAD = 200 * 1024 * 1024
+GAME_ID = re.compile(r'^[a-z0-9-]{1,60}$')
+YOUTUBE_ID = re.compile(r'^[A-Za-z0-9_-]{11}$')
+
+
+def check_game(g):
+    """Refuse a game file the host screen couldn't play, saying what's wrong."""
+    def bad(msg):
+        raise Nope(msg, 400)
+    if not isinstance(g, dict) or not isinstance(g.get('title'), str) or not g['title'].strip() or len(g['title']) > 80:
+        bad('The game needs a title (at most 80 characters)')
+    if not isinstance(g.get('categories'), list):
+        bad('The game has no category list')
+    for c in g['categories']:
+        name = f'Category "{c.get("title") if isinstance(c, dict) else c}"'
+        if not isinstance(c, dict) or not isinstance(c.get('title'), str) or not c['title'].strip():
+            bad('Every category needs a title')
+        if c.get('kind') not in KINDS:
+            bad(f'{name} has an unknown type')
+        if not isinstance(c.get('points'), dict) or c['points'].get('rule') not in RULES:
+            bad(f'{name} has an unknown points rule')
+        if not isinstance(c.get('questions'), list):
+            bad(f'{name} has no question list')
+        for i, q in enumerate(c['questions'], 1):
+            where = f'{name}, question {i}'
+            if not isinstance(q, dict) or not isinstance(q.get('q'), str):
+                bad(f'{where} has no question text')
+            parts = q.get('parts')
+            if not isinstance(parts, list) or not parts or not all(isinstance(p, dict) and isinstance(p.get('label'), str) and p['label'].strip() for p in parts):
+                bad(f'{where} needs at least one answer with a label')
+            if c['kind'] == 'closest' and len(parts) != 1:
+                bad(f'{where}: a closest-number question has exactly one answer')
+            m = q.get('media')
+            if m is not None:
+                if not isinstance(m, dict) or m.get('type') not in MEDIA_TYPES:
+                    bad(f'{where} has an unknown media type')
+                if not isinstance(m.get('youtube', []), list) or not all(isinstance(y, str) and YOUTUBE_ID.match(y) for y in m.get('youtube', [])):
+                    bad(f'{where} has a YouTube id that isn\'t valid')
+                if not isinstance(m.get('start', 0), (int, float)) or m.get('start', 0) < 0:
+                    bad(f'{where} has a start second below 0')
+                f = m.get('file')
+                if f is not None and (not isinstance(f, str) or '..' in f or not re.match(r'^[A-Za-z0-9]', f)):
+                    bad(f'{where} has a media file name that isn\'t allowed')
+
+
+def game_path(folder, gid):
+    if not isinstance(gid, str) or not GAME_ID.match(gid):
+        raise Nope('That game name isn\'t allowed', 400)
+    return os.path.join(folder, gid + '.json')
+
+
+def new_game_id(folder, title):
+    base = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:55] or 'game'
+    gid, n = base, 2
+    while os.path.exists(os.path.join(folder, gid + '.json')):
+        gid, n = f'{base}-{n}', n + 1
+    return gid
+
+
+def list_games(folder=GAMES):
+    out = []
+    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
+        gid = name[:-5]
+        if not name.endswith('.json') or not GAME_ID.match(gid):
+            continue
+        try:
+            with open(os.path.join(folder, name)) as f:
+                g = json.load(f)
+            out.append({'id': gid, 'title': g['title'], 'categories': len(g['categories']),
+                        'questions': sum(len(c['questions']) for c in g['categories'])})
+        except (OSError, ValueError, KeyError, TypeError):
+            out.append({'id': gid, 'title': f'⚠ {gid} (can\'t be read)', 'broken': True})
+    return sorted(out, key=lambda g: g['title'].lower())
+
+
+def read_game(gid, folder=GAMES):
+    path = game_path(folder, gid)
+    if not os.path.isfile(path):
+        raise Nope('No game with that name', 404)
+    try:
+        with open(path) as f:
+            return json.load(f)
+    except ValueError:
+        raise Nope('This game file can\'t be read (was it edited by hand?)', 500)
+
+
+def write_game(d, folder=GAMES):
+    g = d.get('game')
+    check_game(g)
+    os.makedirs(folder, exist_ok=True)
+    gid = d.get('id') or new_game_id(folder, g['title'])
+    path = game_path(folder, gid)
+    data = json.dumps(g, ensure_ascii=False, indent=1)
+    if len(data.encode()) > MAX_GAME:
+        raise Nope('The game is too big to save (over 2 MB)', 400)
+    with open(path + '.tmp', 'w') as f:
+        f.write(data)
+    os.replace(path + '.tmp', path)
+    return {'id': gid}
+
+
+def delete_game(d, folder=GAMES):
+    path = game_path(folder, d.get('id'))
+    if os.path.isfile(path):
+        os.remove(path)
+    return {}
+
+
+def upload_name(name):
+    """'My Song!.MP3' -> '1a2b3c4d-my-song.mp3'; refuses file types the game can't play."""
+    base, _, ext = os.path.basename(str(name)).rpartition('.')
+    ext = ext.lower()
+    if not base or ext not in UPLOAD_EXTS:
+        raise Nope('Only songs, videos and pictures can be uploaded (' + ', '.join(UPLOAD_EXTS) + ')', 400)
+    clean = re.sub(r'[^a-z0-9]+', '-', base.lower()).strip('-')[:60] or 'file'
+    return f'{secrets.token_hex(4)}-{clean}.{ext}'
 
 
 # ---------- http ----------
