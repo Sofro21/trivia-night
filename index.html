@@ -183,7 +183,7 @@ function updateBoard() {
 let L = null, liveAt = 0;
 const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }).catch(() => {});
 const pushSetup = () => post('/api/setup', { teams: S.teams, mode: S.mode || 'live', timer: S.timer || 60 });
-const liveTimer = action => post('/api/timer', { action }).then(livePoll);
+const liveTimer = action => { const st = STEPS[S.step]; return post('/api/timer', { action, key: st.r + '.' + st.q }).then(livePoll); };
 const liveNow = () => L.now + (Date.now() - liveAt) / 1000;
 const livePhase = (t, now) => !t || t.deadline == null || now < t.deadline ? 'open' : t.voteDeadline != null && now < t.voteDeadline ? 'voting' : 'locked';
 async function livePoll() {
@@ -279,9 +279,11 @@ function rSetup() {
   const mode = h('select', {}, [['live', 'Live vote: most votes when time runs out'], ['phase', 'Vote phase: 15s team vote after time runs out'], ['captain', 'Captain picks the answer']].map(([v, t]) => h('option', { value: v, selected: (S.mode || 'live') === v }, t)));
   const secs = h('input', { type: 'number', min: 10, max: 600, value: S.timer || 60 });
   const go = () => {
+    const fresh = !S.teams.length; // a new game: clear whatever an earlier run left on the server first
     S.teams = inputs.map((x, i) => x.value.trim() || 'Team ' + (i + 1));
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
-    pushSetup(); buildBoard(); S.step = S.last || 1; render();
+    (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup);
+    buildBoard(); S.step = S.last || 1; render();
   };
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),

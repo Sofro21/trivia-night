@@ -182,6 +182,27 @@ def test_save_and_load_round_trip():
     assert load(path + '.missing') == fresh()
 
 
+def test_going_back_keeps_a_running_question_on_phones():
+    S = game(); a = add(S, 'Ann', 0)
+    handle(S, set_question, {'key': '0.5', 'q': 'Q6', 'parts': ['Answer']}, 0)
+    start(S)
+    handle(S, set_question, {'key': '0.4', 'q': 'Q5', 'parts': ['Answer']}, 5)  # host steps back to fix a score
+    handle(S, set_question, {}, 6)  # or opens the setup screen
+    assert S['current']['key'] == '0.5'
+    say(S, a, 'still open', now=7)
+    handle(S, set_question, {'key': '0.6', 'q': 'Q7', 'parts': ['Answer']}, 8)  # moving on replaces it
+    assert S['current']['key'] == '0.6'
+
+
+def test_timer_buttons_act_on_the_question_the_host_sees():
+    S = game()
+    handle(S, set_question, {'key': '0.5', 'q': 'Q6', 'parts': ['Answer']}, 0)
+    start(S)
+    handle(S, set_question, {'key': '0.4', 'q': 'Q5', 'parts': ['Answer']}, 5)
+    assert nope(lambda: handle(S, timer, {'action': 'lock', 'key': '0.4'}, 6)) == 'Phones are still on another question'
+    assert S['times']['0.5']['deadline'] == 60
+
+
 if __name__ == '__main__':
     tests = [f for n, f in sorted(globals().items()) if n.startswith('test_')]
     for f in tests:

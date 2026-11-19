@@ -65,6 +65,14 @@ def tick(S, now):
                 a['locked'] = choose(S, a, team)
 
 
+def order(key):
+    """'2.7' -> (2, 7), so question keys compare in game order."""
+    try:
+        return tuple(int(x) for x in str(key).split('.'))
+    except ValueError:
+        return ()
+
+
 def player(S, d):
     p = S['players'].get(str(d.get('player')))
     if not p:
@@ -137,6 +145,10 @@ def setup(S, d, now):
 
 def set_question(S, d, now):
     """The host sends the question on screen; an empty body means no question (intro, setup, final)."""
+    c = S['current']
+    t = c and S['times'].get(c['key'])
+    if t and t.get('deadline') is not None and phase(t, now) != 'locked' and (not d.get('key') or order(d['key']) < order(c['key'])):
+        return {}  # a timer is running: stepping back (e.g. to fix a score) leaves it on the phones
     if not d.get('key'):
         S['current'] = None
         return {}
@@ -147,6 +159,8 @@ def set_question(S, d, now):
 
 def timer(S, d, now):
     c = open_q(S)
+    if d.get('key') not in (None, c['key']):
+        raise Nope('Phones are still on another question')
     t, act = S['times'].setdefault(c['key'], {'deadline': None, 'voteDeadline': None}), d.get('action')
     if act == 'start' and t['deadline'] is None:
         t['deadline'] = now + S['timer']
