@@ -1,0 +1,611 @@
+{
+ "title": "80s Night",
+ "categories": [
+  {
+   "title": "80s Hits",
+   "emoji": "🎵",
+   "blurb": "Listen to the clip. Name the song and the artist.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Take On Me"
+      },
+      {
+       "label": "Artist",
+       "answer": "a-ha"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "djV11Xbc914",
+       "kmDBDn8Ju6w"
+      ],
+      "start": 40
+     },
+     "note": "1985",
+     "id": "1c5dff13"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Billie Jean"
+      },
+      {
+       "label": "Artist",
+       "answer": "Michael Jackson"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "Zi_XLOBDo_Y"
+      ],
+      "start": 45
+     },
+     "note": "1983",
+     "id": "af4dcfbd"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Girls Just Want to Have Fun"
+      },
+      {
+       "label": "Artist",
+       "answer": "Cyndi Lauper"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "PIb6AZdTr-A",
+       "9fiRtYcjhJ4"
+      ],
+      "start": 25
+     },
+     "note": "1983",
+     "id": "d1bbd036"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Livin' on a Prayer"
+      },
+      {
+       "label": "Artist",
+       "answer": "Bon Jovi"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "lDK9QqIzhwk",
+       "2ognf_oRQWM"
+      ],
+      "start": 35
+     },
+     "note": "1986",
+     "id": "b6ed2c3e"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Don't You (Forget About Me)"
+      },
+      {
+       "label": "Artist",
+       "answer": "Simple Minds"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "CdqoNKCCt7A",
+       "Z5XUh1mRZ_Y"
+      ],
+      "start": 60
+     },
+     "note": "1985",
+     "id": "d1526da4"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Africa"
+      },
+      {
+       "label": "Artist",
+       "answer": "Toto"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "FTQbiNvZqaY",
+       "Kb7lAMjFuA0"
+      ],
+      "start": 40
+     },
+     "note": "1982",
+     "id": "27b92722"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Sweet Dreams (Are Made of This)"
+      },
+      {
+       "label": "Artist",
+       "answer": "Eurythmics"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "qeMFqkcPYcg",
+       "mZxwGnOz7ZQ"
+      ],
+      "start": 40
+     },
+     "note": "1983",
+     "id": "04b8ed27"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Down Under"
+      },
+      {
+       "label": "Artist",
+       "answer": "Men at Work"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "XfR9iY5y94s",
+       "EeeBH294v6I"
+      ],
+      "start": 30
+     },
+     "note": "1981 (a chart hit in 1982-83)",
+     "id": "4a1b5f85"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Come On Eileen"
+      },
+      {
+       "label": "Artist",
+       "answer": "Dexys Midnight Runners"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "6BODDyZRF6A"
+      ],
+      "start": 60
+     },
+     "note": "1982",
+     "id": "b00d0e8d"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Tainted Love"
+      },
+      {
+       "label": "Artist",
+       "answer": "Soft Cell"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "XZVpR3Pk-r8",
+       "PE0Wu1ivS7Q"
+      ],
+      "start": 30
+     },
+     "note": "1981",
+     "id": "d4c3b016"
+    }
+   ]
+  },
+  {
+   "title": "80s Movies",
+   "emoji": "🎬",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which 1982 film follows a boy who befriends a stranded alien?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "E.T. the Extra-Terrestrial"
+      }
+     ],
+     "note": "Accept: E.T.",
+     "id": "39f1d7f5"
+    },
+    {
+     "q": "What kind of car is the time machine in Back to the Future (1985)?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "DeLorean"
+      }
+     ],
+     "id": "c5de1256"
+    },
+    {
+     "q": "Which 1984 film has the theme song that asks \"Who you gonna call?\"",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ghostbusters"
+      }
+     ],
+     "id": "660bcdbc"
+    },
+    {
+     "q": "In which 1986 film does Tom Cruise play a fighter pilot with the call sign Maverick?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Top Gun"
+      }
+     ],
+     "id": "56122ea0"
+    },
+    {
+     "q": "Which 1981 film sees archaeologist Indiana Jones race to find the Ark of the Covenant?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Raiders of the Lost Ark"
+      }
+     ],
+     "note": "Accept: Indiana Jones and the Raiders of the Lost Ark",
+     "id": "bae97cf8"
+    },
+    {
+     "q": "What is the subtitle of the 1980 Star Wars sequel that follows A New Hope?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Empire Strikes Back"
+      }
+     ],
+     "note": "Accept: Empire Strikes Back",
+     "id": "7a49d156"
+    },
+    {
+     "q": "Which 1984 film features Mr. Miyagi teaching Daniel karate with \"wax on, wax off\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Karate Kid"
+      }
+     ],
+     "note": "Accept: Karate Kid",
+     "id": "9d0f0921"
+    },
+    {
+     "q": "Which 1988 film mixes cartoon characters with live actors and features detective Eddie Valiant?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Who Framed Roger Rabbit"
+      }
+     ],
+     "note": "Accept: Roger Rabbit",
+     "id": "53d2c66e"
+    },
+    {
+     "q": "In which 1989 film does Robin Williams play English teacher John Keating?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dead Poets Society"
+      }
+     ],
+     "id": "ceb5bf3f"
+    },
+    {
+     "q": "Which 1982 science-fiction film, directed by Ridley Scott, is set in a futuristic Los Angeles and follows replicant hunter Rick Deckard?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Blade Runner"
+      }
+     ],
+     "id": "f0d09e17"
+    }
+   ]
+  },
+  {
+   "title": "80s World Events",
+   "emoji": "🌍",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which wall, dividing a German city in two, came down in 1989?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Berlin Wall"
+      }
+     ],
+     "note": "Accept: Berlin Wall",
+     "id": "cf85bb49"
+    },
+    {
+     "q": "Which Lady married Prince Charles in a 1981 wedding watched around the world?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Diana"
+      }
+     ],
+     "note": "Accept: Lady Diana Spencer, Princess Diana",
+     "id": "4c83a75e"
+    },
+    {
+     "q": "Which former Hollywood actor was President of the United States from 1981 to 1989?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ronald Reagan"
+      }
+     ],
+     "note": "Accept: Reagan",
+     "id": "fa7eb886"
+    },
+    {
+     "q": "Which US space shuttle broke apart shortly after launch in January 1986?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Challenger"
+      }
+     ],
+     "note": "Accept: Space Shuttle Challenger",
+     "id": "7f2d09ce"
+    },
+    {
+     "q": "Which nuclear power plant in the Soviet Union suffered a disastrous explosion in 1986?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Chernobyl"
+      }
+     ],
+     "note": "Accept: Chornobyl",
+     "id": "23446e39"
+    },
+    {
+     "q": "Which British Prime Minister, nicknamed the Iron Lady, took office in 1979 and remained until 1990?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Margaret Thatcher"
+      }
+     ],
+     "note": "Accept: Thatcher",
+     "id": "f0b5d8ec"
+    },
+    {
+     "q": "Which Soviet leader introduced the policies of glasnost and perestroika?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mikhail Gorbachev"
+      }
+     ],
+     "note": "Accept: Gorbachev",
+     "id": "b58da1a1"
+    },
+    {
+     "q": "Which 1985 charity concert, held at Wembley Stadium and in Philadelphia, raised money for famine relief in Ethiopia?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Live Aid"
+      }
+     ],
+     "id": "cbd147e2"
+    },
+    {
+     "q": "In 1982, Argentina invaded which group of islands in the South Atlantic, leading to a war with Britain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Falkland Islands"
+      }
+     ],
+     "note": "Accept: Falklands, Falkland Islands",
+     "id": "71ffad97"
+    },
+    {
+     "q": "Which volcano in Washington state, USA, erupted dramatically in May 1980?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mount St. Helens"
+      }
+     ],
+     "note": "Accept: Mount Saint Helens, Mt St Helens",
+     "id": "dc9fca01"
+    }
+   ]
+  },
+  {
+   "title": "80s Pop Culture",
+   "emoji": "📼",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which colourful twisting puzzle cube, invented by Ernő Rubik, was a worldwide craze in the early 1980s?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rubik's Cube"
+      }
+     ],
+     "note": "Accept: Rubik's Cube, Rubix Cube",
+     "id": "51d23ec7"
+    },
+    {
+     "q": "Which singer, nicknamed the King of Pop, released the album Thriller in 1982?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Michael Jackson"
+      }
+     ],
+     "id": "e68bee8c"
+    },
+    {
+     "q": "Which toy line of \"robots in disguise\", led by Optimus Prime, launched in 1984?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Transformers"
+      }
+     ],
+     "id": "eb2b0797"
+    },
+    {
+     "q": "Which music-video TV channel launched in the US in 1981?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "MTV"
+      }
+     ],
+     "note": "Accept: Music Television",
+     "id": "ee267687"
+    },
+    {
+     "q": "Which sitcom, set in a Boston bar where everybody knows your name, began in 1982?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cheers"
+      }
+     ],
+     "id": "bfa86970"
+    },
+    {
+     "q": "Which dolls, sold with \"adoption papers\", caused shopping frenzies in the 1983 Christmas season?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cabbage Patch Kids"
+      }
+     ],
+     "note": "Accept: Cabbage Patch dolls",
+     "id": "e9f74fe4"
+    },
+    {
+     "q": "Which Sony device, first sold in 1979, let people listen to cassette tapes on the move with headphones?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Walkman"
+      }
+     ],
+     "note": "Accept: Sony Walkman, Walkman",
+     "id": "1246a516"
+    },
+    {
+     "q": "Which TV soap opera about the oil-rich Ewing family asked \"Who shot J.R.?\"",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dallas"
+      }
+     ],
+     "id": "cdab9ddd"
+    },
+    {
+     "q": "Which handheld video game console did Nintendo launch in 1989?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Game Boy"
+      }
+     ],
+     "note": "Accept: Gameboy, Nintendo Game Boy",
+     "id": "622d515c"
+    },
+    {
+     "q": "Which captain commands the starship Enterprise-D in Star Trek: The Next Generation, which premiered in 1987?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jean-Luc Picard"
+      }
+     ],
+     "note": "Accept: Picard, Captain Picard",
+     "id": "3209fff8"
+    }
+   ]
+  }
+ ]
+}
