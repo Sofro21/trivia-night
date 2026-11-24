@@ -23,6 +23,10 @@ input:disabled{opacity:.5}
 .who{color:var(--dim);font-size:14px}
 .n{margin-left:auto;font-weight:900}
 #msg{color:var(--red);min-height:1.4em;text-align:center}
+.timer.low{color:var(--red)}
+.big{font-size:26px;font-weight:900;margin-bottom:6px}
+.hold{font:inherit;font-weight:800;border:0;border-radius:14px;padding:22px;width:100%;margin-top:10px;color:#1b0a45;background:var(--gold);user-select:none;-webkit-user-select:none;touch-action:none}
+.prompt{font-size:30px;font-weight:900;text-align:center;margin-top:12px;min-height:1.3em}
 .dim{color:var(--dim)}
 .hide{display:none}
 </style>
@@ -32,13 +36,17 @@ input:disabled{opacity:.5}
 <div id="game" class="hide">
   <div class="card" id="me"></div>
   <div class="card" id="wait"></div>
+  <div class="card hide" id="role"></div>
+  <div class="card hide" id="result"></div>
   <div class="card hide" id="qcard"><div class="q" id="qtext"></div><div class="timer" id="timer"></div><div id="fields"></div><button class="btn" id="propose">Propose</button></div>
   <div class="card hide" id="props"></div>
   <div class="card hide" id="locked"></div>
 </div>
 <div id="msg"></div>
 <script>
-const COLORS = ['#ff4fa3', '#29d3ff', '#ffd23f', '#7cf29a', '#b388ff', '#ff8a4c']; // same order as index.html
+const COLORS = ['#ff4fa3', '#29d3ff', '#ffd23f', '#7cf29a', '#b388ff', '#ff8a4c']; // same order as ui.js
+const fmt = n => String(Math.round(n * 10) / 10);
+const nth = n => n + (['th', 'st', 'nd', 'rd'][(n % 100 > 10 && n % 100 < 14) || n % 10 > 3 ? 0 : n % 10]);
 const KEY = 'trivia-player';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
@@ -70,11 +78,14 @@ function render() {
   if (!me) return renderJoin();
   const t = st.me.team, q = st.q, c = COLORS[t % COLORS.length], show = (id, on) => $(id).classList.toggle('hide', !on);
   document.body.style.setProperty('--c', c);
-  $('me').textContent = `${st.me.name} · ${st.teams[t]}` + (st.me.captain ? ' · 👑 captain' : '');
+  const sd = st.standing;
+  $('me').replaceChildren(el('div', null, `${st.me.name} · ${st.teams[t]}` + (st.me.captain ? ' · 👑 captain' : '')),
+    q && q.label ? el('div', 'dim', q.label) : '', sd ? el('div', 'dim', `${sd.name} · ${nth(sd.rank)} · ${fmt(sd.score)} pts`) : '');
   $('me').style.borderLeft = `10px solid ${c}`;
   const done = !!q && !q.oral && q.locked != null, live = !!q && !q.oral && !done;
-  show('wait', !live && !done); show('locked', done); show('qcard', live); show('props', live && q.proposals.length > 0);
+  show('wait', !live && !done && !(q && q.role)); show('locked', done); show('qcard', live); show('props', live && q.proposals.length > 0);
   $('wait').textContent = q && q.oral ? 'Answer out loud 🎭' : 'Waiting for the next question…';
+  renderRole(q); renderResult(q);
   if (done) $('locked').textContent = q.locked === 'none' ? '🔒 No answer from your team' : '🔒 Locked: ' + q.locked.filter(Boolean).join(' · ');
   if (!live) return;
   if (q.key !== qkey) buildFields(q); // only on a new question, so polling never wipes what someone is typing
@@ -114,6 +125,33 @@ function renderProps(q) {
   }));
 }
 
+// Charades: only the actor's phone gets the prompt, and only while the button is held
+function renderRole(q) {
+  const r = q && q.oral && q.role, card = $('role'), k = JSON.stringify([q && q.key, r]);
+  card.classList.toggle('hide', !r);
+  if (!r || card.dataset.k === k) return; // unchanged: keep a held button held
+  card.dataset.k = k;
+  if (r.role !== 'actor') return card.replaceChildren(el('div', 'big', r.role === 'guessing' ? '🗣 Your team is guessing!' : `👀 Watch ${r.team} act`),
+    el('div', 'dim', r.role === 'guessing' ? `Shout out your guesses. ${r.actor} is acting.` : `${r.actor} is acting.`));
+  const prompt = el('div', 'prompt'), hold = el('button', 'hold', '👆 Hold to see the prompt');
+  const peek = on => e => { e.preventDefault(); prompt.textContent = on ? r.prompt : ''; };
+  hold.addEventListener('pointerdown', peek(true));
+  for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) hold.addEventListener(ev, peek(false));
+  hold.addEventListener('contextmenu', e => e.preventDefault());
+  card.replaceChildren(el('div', 'big', "🎭 You're acting!"), el('div', 'dim', "Don't let anyone see your screen."), hold, prompt);
+}
+
+// after Reveal: how this team did on the question
+function renderResult(q) {
+  const r = q && q.result;
+  $('result').classList.toggle('hide', !r);
+  if (!r) return;
+  const parts = r.parts.map((got, i) => `${q.parts[i]} ${got ? '✓' : '✗'}`).join(' · ');
+  $('result').replaceChildren(r.dd
+    ? el('div', 'big', `💥 Daily Double: ${r.dd.outcome === 'right' ? '+' + r.dd.wager : r.dd.outcome === 'wrong' ? '−' + r.dd.wager : 'waiting for the host'}`)
+    : el('div', 'big', r.points > 0 ? `✅ +${fmt(r.points)}` : '❌ No points this time'), r.dd ? '' : el('div', 'dim', parts));
+}
+
 function renderJoin() {
   const k = st.teams.join('|');
   if ($('teams').dataset.k === k) return;
@@ -138,9 +176,17 @@ $('propose').onclick = async () => {
   try { await api('/api/propose', { player: me, parts }); refresh(); } catch (e) { flash(e.message); }
 };
 
+const buzzed = new Set(); // phones vibrate once with 10 seconds left and once at 0, per question
 setInterval(() => {
   const q = st && st.q, end = q && (q.phase === 'voting' ? q.voteDeadline : q.deadline);
-  $('timer').textContent = end == null ? '' : Math.max(0, Math.ceil(end - st.now - (Date.now() - at) / 1000)) + 's' + (q.phase === 'voting' ? ' to vote' : '');
+  const left = end == null ? null : end - st.now - (Date.now() - at) / 1000;
+  $('timer').textContent = left == null ? '' : Math.max(0, Math.ceil(left)) + 's' + (q.phase === 'voting' ? ' to vote' : '');
+  $('timer').classList.toggle('low', left != null && left > 0 && left <= 10);
+  if (left == null || q.phase === 'voting' || q.locked != null) return;
+  for (const mark of [10, 0]) if (left <= mark && left > mark - 2 && !buzzed.has(q.key + mark)) {
+    buzzed.add(q.key + mark);
+    try { if (navigator.vibrate) navigator.vibrate(mark ? 200 : [200, 100, 400]); } catch {}
+  }
 }, 250);
 poll();
 </script>
