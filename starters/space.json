@@ -1,0 +1,469 @@
+{
+ "title": "Space & Astronomy",
+ "categories": [
+  {
+   "title": "The Planets",
+   "emoji": "🪐",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "On which planet do we live?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Earth"
+      }
+     ],
+     "id": "2b0385ec"
+    },
+    {
+     "q": "Which planet has a giant storm called the Great Red Spot?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jupiter"
+      }
+     ],
+     "id": "5d8b4ace"
+    },
+    {
+     "q": "Which planet is famous for its bright rings?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Saturn"
+      }
+     ],
+     "id": "2bc440ca"
+    },
+    {
+     "q": "How many planets are in our solar system?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Eight"
+      }
+     ],
+     "note": "Accept: 8",
+     "id": "b0e7d254"
+    },
+    {
+     "q": "Which is the smallest planet in our solar system?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mercury"
+      }
+     ],
+     "id": "e9d9d0f8"
+    },
+    {
+     "q": "Which planet is the hottest in the solar system, even though it is not the closest to the Sun?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Venus"
+      }
+     ],
+     "id": "6eb123bc"
+    },
+    {
+     "q": "Which dwarf planet, discovered by Clyde Tombaugh in 1930, was reclassified from a planet in 2006?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pluto"
+      }
+     ],
+     "id": "6c8f2b22"
+    },
+    {
+     "q": "Which planet spins tilted on its side, with its axis angled at about 98 degrees?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Uranus"
+      }
+     ],
+     "id": "82eda6f7"
+    },
+    {
+     "q": "What is the name of Saturn's largest moon?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Titan"
+      }
+     ],
+     "id": "d2276621"
+    },
+    {
+     "q": "Which planet was discovered in 1846 after mathematicians predicted its position from the odd orbit of Uranus?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Neptune"
+      }
+     ],
+     "id": "980c3001"
+    }
+   ]
+  },
+  {
+   "title": "Stars & Galaxies",
+   "emoji": "🌌",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What do we call a group of stars that forms a named pattern in the sky, such as Orion?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Constellation"
+      }
+     ],
+     "id": "d0e099dc"
+    },
+    {
+     "q": "What is the name of the galaxy that contains our solar system?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Milky Way"
+      }
+     ],
+     "note": "Accept: Milky Way",
+     "id": "beeccb41"
+    },
+    {
+     "q": "What do we call a region of space where gravity is so strong that not even light can escape?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Black hole"
+      }
+     ],
+     "id": "06243049"
+    },
+    {
+     "q": "What unit of distance is the distance light travels in one year?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Light-year"
+      }
+     ],
+     "note": "Accept: light year",
+     "id": "3a60310a"
+    },
+    {
+     "q": "Which star appears the brightest in Earth's night sky?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sirius"
+      }
+     ],
+     "note": "Accept: the Dog Star",
+     "id": "5810db1a"
+    },
+    {
+     "q": "Which star, also called the North Star, sits almost directly above Earth's north pole?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Polaris"
+      }
+     ],
+     "id": "dc26a1c4"
+    },
+    {
+     "q": "Other than the Sun, which is the nearest known star to Earth?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Proxima Centauri"
+      }
+     ],
+     "note": "Accept: Proxima, Alpha Centauri C. 'Alpha Centauri' alone is the whole star system; its two bright stars are farther away than Proxima.",
+     "id": "e5799ce0"
+    },
+    {
+     "q": "Which large spiral galaxy, about 2.5 million light-years away, is the nearest big galaxy to the Milky Way?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Andromeda"
+      }
+     ],
+     "note": "Accept: Andromeda Galaxy",
+     "id": "32ba198c"
+    },
+    {
+     "q": "Which red supergiant star marks the shoulder of the constellation Orion?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Betelgeuse"
+      }
+     ],
+     "id": "6cfc6683"
+    },
+    {
+     "q": "What is the name of the supermassive black hole at the centre of the Milky Way?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sagittarius A*"
+      }
+     ],
+     "note": "Accept: Sagittarius A, Sgr A*",
+     "id": "1d48f6b1"
+    }
+   ]
+  },
+  {
+   "title": "Space Missions",
+   "emoji": "🚀",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In which year did Apollo 11 land the first humans on the Moon?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "1969"
+      }
+     ],
+     "id": "31d46b3c"
+    },
+    {
+     "q": "What was the name of the first artificial satellite, launched by the Soviet Union in 1957?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sputnik"
+      }
+     ],
+     "note": "Accept: Sputnik 1",
+     "id": "7888557f"
+    },
+    {
+     "q": "Which space telescope, launched in 1990, orbits Earth and has taken many famous deep-space photos?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hubble Space Telescope"
+      }
+     ],
+     "note": "Accept: Hubble",
+     "id": "abd89cf2"
+    },
+    {
+     "q": "Which 1970 Apollo mission suffered an oxygen tank explosion on the way to the Moon, but the crew returned safely?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Apollo 13"
+      }
+     ],
+     "id": "fad52bfb"
+    },
+    {
+     "q": "Which Space Shuttle made the first shuttle flight into space, in April 1981?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Columbia"
+      }
+     ],
+     "note": "Accept: Space Shuttle Columbia",
+     "id": "7c431384"
+    },
+    {
+     "q": "Which NASA rover landed on Mars in February 2021 in Jezero Crater?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Perseverance"
+      }
+     ],
+     "note": "Accept: Percy",
+     "id": "e1867cd8"
+    },
+    {
+     "q": "Which NASA probe flew past Pluto in 2015?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "New Horizons"
+      }
+     ],
+     "id": "de9230f0"
+    },
+    {
+     "q": "What was the name of the small lander carried by the European Rosetta probe that touched down on a comet in 2014?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Philae"
+      }
+     ],
+     "id": "19fc9c21"
+    },
+    {
+     "q": "Which NASA-ESA-ASI probe entered orbit around Saturn in 2004 and studied the planet and its moons for 13 years?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cassini"
+      }
+     ],
+     "note": "Accept: Cassini-Huygens",
+     "id": "254cc92d"
+    },
+    {
+     "q": "What was the name of the world's first space station, launched by the Soviet Union in 1971?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Salyut 1"
+      }
+     ],
+     "note": "Accept: Salyut",
+     "id": "96b6fe77"
+    }
+   ]
+  },
+  {
+   "title": "Astronauts & Firsts",
+   "emoji": "👩‍🚀",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What word is used for an astronaut from the Soviet Union or Russia?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cosmonaut"
+      }
+     ],
+     "id": "4f76febe"
+    },
+    {
+     "q": "Astronauts from which country are often called taikonauts?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "China"
+      }
+     ],
+     "id": "85fed484"
+    },
+    {
+     "q": "Which astronaut became the second person to walk on the Moon, after Neil Armstrong?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Buzz Aldrin"
+      }
+     ],
+     "note": "Accept: Edwin Aldrin",
+     "id": "e74455eb"
+    },
+    {
+     "q": "Who became the first American woman in space, in 1983?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sally Ride"
+      }
+     ],
+     "id": "4149f204"
+    },
+    {
+     "q": "Which dog, launched aboard Sputnik 2 in 1957, became the first animal to orbit Earth?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Laika"
+      }
+     ],
+     "id": "9c1bfb2b"
+    },
+    {
+     "q": "Who was the first woman in space, in 1963?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Valentina Tereshkova"
+      }
+     ],
+     "id": "253256d9"
+    },
+    {
+     "q": "Which Apollo 11 astronaut stayed in orbit around the Moon while Armstrong and Aldrin landed?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Michael Collins"
+      }
+     ],
+     "id": "fc9810fc"
+    },
+    {
+     "q": "Who became the first American to orbit the Earth, in 1962?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "John Glenn"
+      }
+     ],
+     "id": "96f50534"
+    },
+    {
+     "q": "Which Apollo 17 astronaut was the last person to walk on the Moon, in 1972?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Eugene Cernan"
+      }
+     ],
+     "note": "Accept: Gene Cernan",
+     "id": "53b6035f"
+    },
+    {
+     "q": "Which Soviet space explorer made the first spacewalk, in 1965?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Alexei Leonov"
+      }
+     ],
+     "note": "Accept: Aleksei Leonov",
+     "id": "07417b6d"
+    }
+   ]
+  }
+ ]
+}
