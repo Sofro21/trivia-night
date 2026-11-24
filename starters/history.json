@@ -1,0 +1,484 @@
+{
+ "title": "Through the Ages",
+ "categories": [
+  {
+   "title": "The Ancient World",
+   "emoji": "🏺",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In Greek legend, which city fell after the Greeks hid soldiers inside a giant wooden horse?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Troy"
+      }
+     ],
+     "id": "eb10c267"
+    },
+    {
+     "q": "What name is given to the picture-based writing system of ancient Egypt?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hieroglyphs"
+      }
+     ],
+     "note": "Accept: hieroglyphics",
+     "id": "6e5ab9b1"
+    },
+    {
+     "q": "Which Macedonian king, known as 'the Great', conquered an empire stretching from Greece to India?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Alexander the Great"
+      }
+     ],
+     "note": "Accept: Alexander",
+     "id": "d3944272"
+    },
+    {
+     "q": "Which queen of Egypt allied with both Julius Caesar and Mark Antony?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cleopatra"
+      }
+     ],
+     "note": "Cleopatra VII",
+     "id": "4adf3de5"
+    },
+    {
+     "q": "Which Greek city-state is considered the birthplace of democracy?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Athens"
+      }
+     ],
+     "id": "a155d10a"
+    },
+    {
+     "q": "Which Carthaginian general famously led an army with war elephants across the Alps to attack Rome?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hannibal"
+      }
+     ],
+     "id": "cd40ad2d"
+    },
+    {
+     "q": "Who became the first emperor of Rome in 27 BC?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Augustus"
+      }
+     ],
+     "note": "Accept: Octavian",
+     "id": "8b77de9a"
+    },
+    {
+     "q": "Which empire did the Athenians defeat at the Battle of Marathon in 490 BC?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Persian Empire"
+      }
+     ],
+     "note": "Accept: Persia, the Persians",
+     "id": "387c95f1"
+    },
+    {
+     "q": "Which Roman emperor ordered the building of a great wall across northern Britain, begun around AD 122?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hadrian"
+      }
+     ],
+     "note": "Hadrian's Wall",
+     "id": "6d88d442"
+    },
+    {
+     "q": "Which Greek writer, born in Halicarnassus, is often called the 'Father of History'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Herodotus"
+      }
+     ],
+     "id": "5b944508"
+    }
+   ]
+  },
+  {
+   "title": "Middle Ages & Renaissance",
+   "emoji": "🏰",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which Italian artist painted the Mona Lisa?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Leonardo da Vinci"
+      }
+     ],
+     "note": "Accept: Leonardo",
+     "id": "8a08a465"
+    },
+    {
+     "q": "Which Genoese explorer reached the Americas in 1492 while sailing for Spain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Christopher Columbus"
+      }
+     ],
+     "note": "Accept: Columbus",
+     "id": "02c53e42"
+    },
+    {
+     "q": "What name is given to the deadly plague that swept through Europe in the 1340s?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Black Death"
+      }
+     ],
+     "note": "Accept: the plague, bubonic plague",
+     "id": "10413e2c"
+    },
+    {
+     "q": "Which English king broke with the Pope and founded the Church of England in the 1530s?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Henry VIII"
+      }
+     ],
+     "note": "Accept: King Henry VIII",
+     "id": "42be2f56"
+    },
+    {
+     "q": "Which French peasant girl led armies against the English and was burned at the stake in 1431?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Joan of Arc"
+      }
+     ],
+     "id": "0cbb1f71"
+    },
+    {
+     "q": "Which Venetian merchant traveled to China and wrote of his journeys at the court of Kublai Khan?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Marco Polo"
+      }
+     ],
+     "id": "2fe546f7"
+    },
+    {
+     "q": "Which long war between England and France lasted from 1337 to 1453?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Hundred Years' War"
+      }
+     ],
+     "note": "Accept: Hundred Years War",
+     "id": "94e73f14"
+    },
+    {
+     "q": "Which city, capital of the Byzantine Empire, fell to the Ottoman Turks in 1453?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Constantinople"
+      }
+     ],
+     "note": "Accept: Istanbul",
+     "id": "d14f0796"
+    },
+    {
+     "q": "Which powerful banking family of Florence were great patrons of Renaissance artists?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Medici"
+      }
+     ],
+     "id": "b0164731"
+    },
+    {
+     "q": "Which Florentine diplomat and thinker wrote the political book 'The Prince'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Niccolo Machiavelli"
+      }
+     ],
+     "note": "Accept: Machiavelli",
+     "id": "cfc00377"
+    }
+   ]
+  },
+  {
+   "title": "The 1800s",
+   "emoji": "🚂",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which French emperor was finally defeated at the Battle of Waterloo in 1815?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Napoleon Bonaparte"
+      }
+     ],
+     "note": "Accept: Napoleon",
+     "id": "c8bbc673"
+    },
+    {
+     "q": "Which US president led the Union during the American Civil War and was assassinated in 1865?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Abraham Lincoln"
+      }
+     ],
+     "note": "Accept: Lincoln",
+     "id": "d7eb43d5"
+    },
+    {
+     "q": "Which British queen came to the throne in 1837 and reigned until 1901?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Queen Victoria"
+      }
+     ],
+     "note": "Accept: Victoria",
+     "id": "30de1f9d"
+    },
+    {
+     "q": "Which British naturalist published 'On the Origin of Species' in 1859?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Charles Darwin"
+      }
+     ],
+     "note": "Accept: Darwin",
+     "id": "8cbe9257"
+    },
+    {
+     "q": "Which canal, opened in 1869, links the Mediterranean Sea to the Red Sea?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Suez Canal"
+      }
+     ],
+     "note": "Accept: Suez",
+     "id": "3e61e8a2"
+    },
+    {
+     "q": "Which 1803 deal with France roughly doubled the size of the United States?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Louisiana Purchase"
+      }
+     ],
+     "note": "Accept: Louisiana",
+     "id": "990f1350"
+    },
+    {
+     "q": "Florence Nightingale became famous for nursing soldiers in which war of 1853 to 1856?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Crimean War"
+      }
+     ],
+     "note": "Accept: Crimea",
+     "id": "5b292b45"
+    },
+    {
+     "q": "Which country suffered a devastating potato famine in the late 1840s, causing about a million deaths and mass emigration?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ireland"
+      }
+     ],
+     "id": "30ca8c65"
+    },
+    {
+     "q": "Which Prussian statesman became the first chancellor of the unified German Empire in 1871?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Otto von Bismarck"
+      }
+     ],
+     "note": "Accept: Bismarck",
+     "id": "3467c4b4"
+    },
+    {
+     "q": "Which Italian general, leader of the 'Red Shirts', helped unify Italy in 1860?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Giuseppe Garibaldi"
+      }
+     ],
+     "note": "Accept: Garibaldi",
+     "id": "579bf305"
+    }
+   ]
+  },
+  {
+   "title": "The 20th Century",
+   "emoji": "📻",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which US president was assassinated in Dallas, Texas, in 1963?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "John F. Kennedy"
+      }
+     ],
+     "note": "Accept: JFK, Kennedy",
+     "id": "a752e719"
+    },
+    {
+     "q": "Which British prime minister led Britain through most of World War II?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Winston Churchill"
+      }
+     ],
+     "note": "Accept: Churchill",
+     "id": "ab6497d7"
+    },
+    {
+     "q": "Which American civil rights leader gave the 'I Have a Dream' speech in 1963?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Martin Luther King Jr."
+      }
+     ],
+     "note": "Accept: Martin Luther King, MLK",
+     "id": "96820378"
+    },
+    {
+     "q": "Which Japanese city was the first to be hit by an atomic bomb, in August 1945?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hiroshima"
+      }
+     ],
+     "id": "32f2bbcd"
+    },
+    {
+     "q": "Which woman refused to give up her bus seat in Montgomery, Alabama, in 1955, sparking a famous boycott?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rosa Parks"
+      }
+     ],
+     "note": "Accept: Parks",
+     "id": "37c7bf02"
+    },
+    {
+     "q": "Which leader guided India's nonviolent campaign for independence from Britain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mahatma Gandhi"
+      }
+     ],
+     "note": "Accept: Gandhi",
+     "id": "c8929fbb"
+    },
+    {
+     "q": "Which US president, elected four times, launched the New Deal?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Franklin D. Roosevelt"
+      }
+     ],
+     "note": "Accept: FDR, Roosevelt",
+     "id": "55ddbe5e"
+    },
+    {
+     "q": "Which archduke's assassination in Sarajevo in 1914 helped trigger World War I?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Archduke Franz Ferdinand"
+      }
+     ],
+     "note": "Accept: Franz Ferdinand",
+     "id": "f83329ba"
+    },
+    {
+     "q": "Which 1962 crisis brought the US and Soviet Union close to nuclear war over missiles on an island?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Cuban Missile Crisis"
+      }
+     ],
+     "note": "Accept: Cuba",
+     "id": "01ee82c5"
+    },
+    {
+     "q": "Which 1919 treaty formally ended World War I with Germany?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Treaty of Versailles"
+      }
+     ],
+     "note": "Accept: Versailles",
+     "id": "8288e435"
+    }
+   ]
+  }
+ ]
+}
