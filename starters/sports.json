@@ -1,0 +1,480 @@
+{
+ "title": "Sports Night",
+ "categories": [
+  {
+   "title": "Football (Soccer)",
+   "emoji": "⚽",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "How many players does each team have on the pitch in a standard football match?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "11"
+      }
+     ],
+     "note": "Including the goalkeeper",
+     "id": "dd1fe3d1"
+    },
+    {
+     "q": "What colour card means a player is sent off?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Red"
+      }
+     ],
+     "id": "6532dc96"
+    },
+    {
+     "q": "Which country won the men's FIFA World Cup in 2010, held in South Africa?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Spain"
+      }
+     ],
+     "id": "060edd40"
+    },
+    {
+     "q": "Which country won the men's World Cup in 1970, 1994 and 2002?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Brazil"
+      }
+     ],
+     "note": "Also won in 1958 and 1962",
+     "id": "075e9120"
+    },
+    {
+     "q": "Which English club plays its home games at Old Trafford?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Manchester United"
+      }
+     ],
+     "note": "Accept: Man United, Man Utd",
+     "id": "4039ae44"
+    },
+    {
+     "q": "Which London club is nicknamed 'The Gunners'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Arsenal"
+      }
+     ],
+     "id": "d4aafc4d"
+    },
+    {
+     "q": "Which player scored the 'Hand of God' goal at the 1986 World Cup?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Diego Maradona"
+      }
+     ],
+     "note": "Accept: Maradona",
+     "id": "99a07354"
+    },
+    {
+     "q": "Which country, a huge outsider, won the European Championship in 2004?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Greece"
+      }
+     ],
+     "id": "3f1744cd"
+    },
+    {
+     "q": "Which country won the first men's World Cup, held in 1930?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Uruguay"
+      }
+     ],
+     "note": "Also the host nation",
+     "id": "257f58ec"
+    },
+    {
+     "q": "Which English winger won the very first Ballon d'Or in 1956?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Stanley Matthews"
+      }
+     ],
+     "note": "Accept: Matthews",
+     "id": "3455b21a"
+    }
+   ]
+  },
+  {
+   "title": "The Olympics",
+   "emoji": "🥇",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "How many rings are there on the Olympic flag?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "5"
+      }
+     ],
+     "note": "Accept: Five",
+     "id": "f6c6bb7e"
+    },
+    {
+     "q": "Which city hosted the 2012 Summer Olympics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "London"
+      }
+     ],
+     "id": "2cd0052a"
+    },
+    {
+     "q": "Which city hosted the 2000 Summer Olympics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sydney"
+      }
+     ],
+     "id": "1be11d19"
+    },
+    {
+     "q": "Which city hosted the 2008 Summer Olympics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Beijing"
+      }
+     ],
+     "id": "93e76cce"
+    },
+    {
+     "q": "Which Jamaican sprinter won the 100m gold medal at the 2008, 2012 and 2016 Olympics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Usain Bolt"
+      }
+     ],
+     "note": "Accept: Bolt",
+     "id": "586eb47c"
+    },
+    {
+     "q": "In which city were the first modern Olympic Games held in 1896?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Athens"
+      }
+     ],
+     "id": "512c2f92"
+    },
+    {
+     "q": "Which American swimmer won eight gold medals at the 2008 Beijing Olympics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Michael Phelps"
+      }
+     ],
+     "note": "Accept: Phelps",
+     "id": "bde421f7"
+    },
+    {
+     "q": "Which city hosted the 1964 Summer Olympics, the first held in Asia?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tokyo"
+      }
+     ],
+     "id": "f24f7ed7"
+    },
+    {
+     "q": "Which Romanian gymnast scored the first perfect 10 in Olympic history, in 1976?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Nadia Comaneci"
+      }
+     ],
+     "note": "Accept: Comaneci",
+     "id": "5e124d64"
+    },
+    {
+     "q": "Which Ethiopian runner won the marathon barefoot at the 1960 Rome Olympics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Abebe Bikila"
+      }
+     ],
+     "note": "Accept: Bikila",
+     "id": "fe7cc45d"
+    }
+   ]
+  },
+  {
+   "title": "Tennis, Golf & More",
+   "emoji": "🎾",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which sport is played at Wimbledon?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tennis"
+      }
+     ],
+     "id": "b45076dc"
+    },
+    {
+     "q": "In golf, what is a score of one stroke under par on a hole called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A birdie"
+      }
+     ],
+     "note": "Accept: Birdie",
+     "id": "2c1e8d83"
+    },
+    {
+     "q": "Which sport is played with a shuttlecock?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Badminton"
+      }
+     ],
+     "id": "876f4f95"
+    },
+    {
+     "q": "Which famous annual cycling race is won by the rider wearing the yellow jersey?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tour de France"
+      }
+     ],
+     "id": "b8ac0fa3"
+    },
+    {
+     "q": "In which sport do teams compete for the Stanley Cup?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ice hockey"
+      }
+     ],
+     "note": "Accept: Hockey",
+     "id": "b002af4b"
+    },
+    {
+     "q": "Which Grand Slam tennis tournament is played on clay courts in Paris?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "French Open"
+      }
+     ],
+     "note": "Accept: Roland Garros",
+     "id": "d368d59a"
+    },
+    {
+     "q": "Which golf major is played at Augusta National and awards the winner a green jacket?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Masters"
+      }
+     ],
+     "note": "Accept: Masters",
+     "id": "8ae41349"
+    },
+    {
+     "q": "Which Swiss tennis player won the Wimbledon men's singles title eight times?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Roger Federer"
+      }
+     ],
+     "note": "Accept: Federer",
+     "id": "859fe0fc"
+    },
+    {
+     "q": "Which golfer, nicknamed 'The Golden Bear', won 18 major championships?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jack Nicklaus"
+      }
+     ],
+     "note": "Accept: Nicklaus",
+     "id": "19e90842"
+    },
+    {
+     "q": "Which Australian tennis player won the calendar-year Grand Slam in both 1962 and 1969?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rod Laver"
+      }
+     ],
+     "note": "Accept: Laver",
+     "id": "c9a44392"
+    }
+   ]
+  },
+  {
+   "title": "Rules & Records",
+   "emoji": "📏",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "How many players per team are on the court at once in basketball?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "5"
+      }
+     ],
+     "note": "Accept: Five",
+     "id": "ac59d52c"
+    },
+    {
+     "q": "How many holes are there in a standard full round of golf?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "18"
+      }
+     ],
+     "note": "Accept: Eighteen",
+     "id": "aa8f177e"
+    },
+    {
+     "q": "How many balls are bowled in a standard over in cricket?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "6"
+      }
+     ],
+     "note": "Accept: Six",
+     "id": "54ecdd8d"
+    },
+    {
+     "q": "How many points is a try worth in rugby union?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "5"
+      }
+     ],
+     "note": "Accept: Five",
+     "id": "0a973be9"
+    },
+    {
+     "q": "In baseball, how many strikes make an out?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "3"
+      }
+     ],
+     "note": "Accept: Three",
+     "id": "f18bab2c"
+    },
+    {
+     "q": "Roughly how long is a marathon in miles?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "26.2 miles"
+      }
+     ],
+     "note": "Accept: 26 miles 385 yards, or 42.195 km",
+     "id": "65c4b324"
+    },
+    {
+     "q": "How many players does each rugby union team have on the pitch?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "15"
+      }
+     ],
+     "note": "Accept: Fifteen",
+     "id": "2144f505"
+    },
+    {
+     "q": "How high above the floor is a basketball hoop?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "10 feet"
+      }
+     ],
+     "note": "Accept: 3.05 metres, about 3 metres",
+     "id": "347e0938"
+    },
+    {
+     "q": "In snooker, what is the highest possible break (a maximum break) without any fouls by the opponent?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "147"
+      }
+     ],
+     "id": "d0aa8903"
+    },
+    {
+     "q": "In darts, what is the highest possible checkout with three darts?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "170"
+      }
+     ],
+     "note": "Finishes on the bullseye",
+     "id": "df1c69fa"
+    }
+   ]
+  }
+ ]
+}
