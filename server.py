@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trivia night server: serves the game files plus a small JSON API so phones can answer.
 Run: python3 server.py   (standard library only)"""
-import json, os, re, secrets, socket, threading, time, traceback
+import io, json, os, re, secrets, socket, threading, time, traceback, zipfile
 from collections import Counter
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -42,16 +42,15 @@ def team_ans(S, key, team):
 
 
 def choose(S, a, team):
+    """The proposal that becomes the team's answer, or None when it proposed nothing."""
     ps = a['proposals']
     if not ps:
-        return 'none'
+        return None
     if S['mode'] == 'captain':
         cap = S['teams'][team]['captain'] if team < len(S['teams']) else None
-        p = next((p for p in ps if p['id'] == a['picked']), None) or next((p for p in ps if p['by'] == cap), None) or ps[0]
-    else:
-        n = Counter(a['votes'].values())
-        p = max(ps, key=lambda p: n[p['id']])  # max keeps the first of equals, i.e. the earliest proposal
-    return p['parts']
+        return next((p for p in ps if p['id'] == a['picked']), None) or next((p for p in ps if p['by'] == cap), None) or ps[0]
+    n = Counter(a['votes'].values())
+    return max(ps, key=lambda p: n[p['id']])  # max keeps the first of equals, i.e. the earliest proposal
 
 
 def tick(S, now):
@@ -63,7 +62,8 @@ def tick(S, now):
         for team in range(len(S['teams'])):
             a = team_ans(S, key, team)
             if a['locked'] is None and (ph == 'locked' or len(a['proposals']) < 2):
-                a['locked'] = choose(S, a, team)
+                p = choose(S, a, team)
+                a['locked'], a['at'] = (p['parts'], p.get('t')) if p else ('none', None)  # at: when the chosen answer was proposed
 
 
 def is_host(addr):
@@ -122,9 +122,9 @@ def propose(S, d, now):
         raise Nope('Type an answer first', 400)
     mine = next((x for x in a['proposals'] if x['by'] == pid), None)
     if mine:
-        mine['parts'] = parts  # same id, so votes for it carry over
+        mine['parts'], mine['t'] = parts, now  # same id, so votes for it carry over
     else:
-        a['proposals'].append({'id': secrets.token_hex(4), 'by': pid, 'name': p['name'], 'parts': parts})
+        a['proposals'].append({'id': secrets.token_hex(4), 'by': pid, 'name': p['name'], 'parts': parts, 't': now})
     return {}
 
 
@@ -275,7 +275,7 @@ def host_view(S, d, now):
     return {'now': now, 'mode': S['mode'], 'timer': S['timer'], 'teams': S['teams'], 'players': S['players'],
             'current': S['current'], 'times': S['times'], 'screenSeen': S.get('screenSeen', 0),
             'actor': S['actor'] and {'key': S['actor']['key'], 'player': S['actor']['player']},
-            'answers': {k: {t: {'n': len(a['proposals']), 'locked': a['locked']} for t, a in v.items()} for k, v in S['answers'].items()}}
+            'answers': {k: {t: {'n': len(a['proposals']), 'locked': a['locked'], 'at': a.get('at')} for t, a in v.items()} for k, v in S['answers'].items()}}
 
 
 def screen_view(S, d, now):
@@ -314,6 +314,10 @@ def save(S, path=SAVE):
 # ---------- saved games (games/<id>.json) and uploads (media/uploads/) ----------
 GAMES = os.path.join(HERE, 'games')
 UPLOADS = os.path.join(HERE, 'media', 'uploads')
+MEDIA = os.path.join(HERE, 'media')
+STARTERS = os.path.join(HERE, 'starters')
+MAX_ZIP = 300 * 1024 * 1024
+SAFE_PART = re.compile(r'[A-Za-z0-9._-]+')
 RESULTS = os.path.join(HERE, 'results')
 MAX_RESULTS = 2 * 1024 * 1024
 MAX_VIEW = 200 * 1024
@@ -397,31 +401,38 @@ def game_path(folder, gid):
 
 def new_game_id(folder, title):
     base = re.sub(r'[^a-z0-9]+', '-', title.lower()).strip('-')[:55] or 'game'
+    if base.startswith('starter-'):  # that prefix names the read-only starter games
+        base = 'my-' + base
     gid, n = base, 2
     while os.path.exists(os.path.join(folder, gid + '.json')):
         gid, n = f'{base}-{n}', n + 1
     return gid
 
 
-def list_games(folder=GAMES):
-    out = []
-    for name in sorted(os.listdir(folder)) if os.path.isdir(folder) else []:
-        gid = name[:-5]
-        if not name.endswith('.json') or not GAME_ID.fullmatch(gid):
-            continue
-        try:
-            with open(os.path.join(folder, name)) as f:
-                g = json.load(f)
-            check_game(g)  # a file edited by hand into a shape the host can't play counts as broken too
-            out.append({'id': gid, 'title': g['title'], 'categories': len(g['categories']),
-                        'questions': sum(len(c['questions']) for c in g['categories'])})
-        except (OSError, ValueError, Nope) as e:
-            out.append({'id': gid, 'title': f'⚠ {gid} (can\'t be read)', 'broken': True, 'error': str(e)})
-    return sorted(out, key=lambda g: str(g['title']).lower())
+def list_games(folder=GAMES, starters=None):
+    """The host's own games (sorted by title), then the starter games when a starters folder is given."""
+    def scan(where, prefix):
+        out = []
+        for name in sorted(os.listdir(where)) if where and os.path.isdir(where) else []:
+            gid = prefix + name[:-5]
+            if not name.endswith('.json') or not GAME_ID.fullmatch(gid):
+                continue
+            try:
+                with open(os.path.join(where, name)) as f:
+                    g = json.load(f)
+                check_game(g)  # a file edited by hand into a shape the host can't play counts as broken too
+                out.append({'id': gid, 'title': g['title'], 'categories': len(g['categories']),
+                            'questions': sum(len(c['questions']) for c in g['categories']), **({'starter': True} if prefix else {})})
+            except (OSError, ValueError, Nope) as e:
+                out.append({'id': gid, 'title': f'⚠ {gid} (can\'t be read)', 'broken': True, 'error': str(e)})
+        return sorted(out, key=lambda g: str(g['title']).lower())
+    return scan(folder, '') + scan(starters, 'starter-')
 
 
-def read_game(gid, folder=GAMES):
+def read_game(gid, folder=GAMES, starters=STARTERS):
     path = game_path(folder, gid)
+    if gid.startswith('starter-'):
+        path = os.path.join(starters, gid[len('starter-'):] + '.json')
     if not os.path.isfile(path):
         raise Nope('No game with that name', 404)
     try:
@@ -438,6 +449,8 @@ def read_game(gid, folder=GAMES):
 
 def write_game(d, folder=GAMES):
     g = d.get('game')
+    if str(d.get('id') or '').startswith('starter-'):
+        raise Nope("Starter games can't be changed. Duplicate it to make your own copy.", 400)
     check_game(g)
     give_ids(g)
     os.makedirs(folder, exist_ok=True)
@@ -455,9 +468,84 @@ def write_game(d, folder=GAMES):
 
 def delete_game(d, folder=GAMES):
     path = game_path(folder, d.get('id'))
+    if d['id'].startswith('starter-'):
+        raise Nope("Starter games can't be deleted.", 400)
     if os.path.isfile(path):
         os.remove(path)
     return {}
+
+
+def safe_media_path(p):
+    """A path under media/ that can't escape it and has a media file extension."""
+    parts = str(p).split('/')
+    return all(SAFE_PART.fullmatch(x) and x not in ('.', '..') for x in parts) and os.path.splitext(p)[1][1:].lower() in UPLOAD_EXTS
+
+
+def media_files(g, media=MEDIA):
+    """The files under media/ that a game uses: names with an extension as they are; names without one in any media
+    extension, plus their -reveal pictures."""
+    out = set()
+    for c in g['categories']:
+        for q in c['questions']:
+            name = (q.get('media') or {}).get('file')
+            if not name:
+                continue
+            tries = [name] if os.path.splitext(name)[1] else [f'{n}.{e}' for n in (name, name + '-reveal') for e in UPLOAD_EXTS]
+            out.update(p for p in tries if safe_media_path(p) and os.path.isfile(os.path.join(media, p)))
+    return sorted(out)
+
+
+def game_zip(gid, folder=GAMES, starters=STARTERS, media=MEDIA):
+    g = read_game(gid, folder, starters)
+    buf = io.BytesIO()
+    with zipfile.ZipFile(buf, 'w', zipfile.ZIP_DEFLATED) as z:
+        z.writestr('game.json', json.dumps(g, ensure_ascii=False, indent=1))
+        for p in media_files(g, media):
+            z.write(os.path.join(media, p), 'media/' + p)
+    return buf.getvalue()
+
+
+def import_zip(data, folder=GAMES, media=MEDIA):
+    """Unpack a shared game: check game.json, copy its media in (a clash with a different file gets a new name in
+    uploads/), save the game under a new id. Unsafe or unknown members are skipped and counted."""
+    if len(data) > MAX_ZIP:
+        raise Nope('That file is too big (over 300 MB)', 413)
+    try:
+        z = zipfile.ZipFile(io.BytesIO(data))
+    except zipfile.BadZipFile:
+        raise Nope("That isn't a game file (.zip)", 400)
+    with z:
+        try:
+            g = json.loads(z.read('game.json'))
+        except (KeyError, ValueError):
+            raise Nope('The file has no readable game.json', 400)
+        check_game(g)
+        renamed, added, skipped = {}, 0, 0
+        for info in z.infolist():
+            if info.filename == 'game.json' or info.is_dir():
+                continue
+            p = info.filename[len('media/'):] if info.filename.startswith('media/') else ''
+            if not safe_media_path(p) or info.file_size > MAX_UPLOAD:
+                skipped += 1
+                continue
+            body, dest = z.read(info), os.path.join(media, p)
+            if os.path.exists(dest):
+                with open(dest, 'rb') as f:
+                    if f.read() == body:
+                        continue  # already here
+                renamed[p] = f'uploads/{secrets.token_hex(4)}-{os.path.basename(p)}'
+                dest = os.path.join(media, renamed[p])
+            os.makedirs(os.path.dirname(dest), exist_ok=True)
+            with open(dest, 'wb') as f:
+                f.write(body)
+            added += 1
+    for c in g['categories']:
+        for q in c['questions']:
+            m = q.get('media') or {}
+            hit = m.get('file') and (renamed.get(m['file']) or next((v for k, v in renamed.items() if os.path.splitext(k)[0] == m['file']), None))
+            if hit:
+                m['file'] = hit
+    return {'id': write_game({'game': g}, folder)['id'], 'media': added, 'skipped': skipped}
 
 
 def store_upload(stream, size, name, folder=UPLOADS):
@@ -538,7 +626,8 @@ def lan_ip():
 JOIN_URL = f'http://{lan_ip()}:{PORT}/play.html'
 
 
-FILE_GETS = {'/api/games': lambda d: list_games(), '/api/game': lambda d: read_game(d.get('id'))}
+FILE_GETS = {'/api/games': lambda d: list_games(GAMES, STARTERS), '/api/game': lambda d: read_game(str(d.get('id'))),
+             '/api/game/zip': lambda d: (game_zip(str(d.get('id'))), str(d.get('id')) + '.zip')}
 FILE_POSTS = {'/api/game': write_game, '/api/game/delete': delete_game, '/api/results': save_results}
 HOST_PAGES = ('/', '/index.html', '/editor.html')
 
@@ -570,6 +659,8 @@ class Handler(SimpleHTTPRequestHandler):
         if u.path == '/api/upload':
             q = {k: v[0] for k, v in parse_qs(u.query).items()}
             return self.files(lambda: store_upload(self.rfile, int(self.headers.get('Content-Length') or 0), q.get('name', '')))
+        if u.path == '/api/game/import':
+            return self.files(lambda: import_zip(self.read_body(MAX_ZIP)))
         if u.path not in POSTS and u.path not in FILE_POSTS:
             return self.send_error(404)
         try:
@@ -610,7 +701,26 @@ class Handler(SimpleHTTPRequestHandler):
         except Exception:
             traceback.print_exc()
             out, status = {'error': 'Bad request'}, 400
+        if isinstance(out, tuple):  # (bytes, file name): a download, not JSON
+            body, name = out
+            self.send_response(200)
+            self.send_header('Content-Type', 'application/zip')
+            self.send_header('Content-Disposition', f'attachment; filename="{name}"')
+            self.send_header('Content-Length', str(len(body)))
+            self.end_headers()
+            return self.wfile.write(body)
         self.send_json(status, json.dumps(out, ensure_ascii=False).encode())
+
+    def read_body(self, limit):
+        size = int(self.headers.get('Content-Length') or 0)
+        if size <= 0:
+            raise Nope('The file is empty', 400)
+        if size > limit:
+            raise Nope(f'That file is too big (over {limit // 1024 // 1024} MB)', 413)
+        data = self.rfile.read(size)
+        if len(data) < size:
+            raise Nope('The upload was cut off', 400)
+        return data
 
     def send_json(self, status, body):
         self.send_response(status)

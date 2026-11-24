@@ -1,6 +1,6 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
-import io, json, os, re, tempfile
-from server import MAX_UPLOAD, Nope, check_game, save_results, screen_view, set_actor, set_view, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+import io, json, os, re, tempfile, zipfile
+from server import MAX_UPLOAD, STARTERS, Nope, check_game, game_zip, import_zip, save_results, screen_view, set_actor, set_view, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
 def game(mode='live', teams=('Red', 'Blue')):
@@ -171,7 +171,7 @@ def test_moving_players_and_captains():
 
 def test_host_view_shows_counts_not_answers_before_lock():
     S = game(); a = add(S, 'Ann', 0); start(S); say(S, a, 'A', '')
-    assert handle(S, host_view, {}, 2)['answers']['0.0']['0'] == {'n': 1, 'locked': None}
+    assert handle(S, host_view, {}, 2)['answers']['0.0']['0'] == {'n': 1, 'locked': None, 'at': None}
 
 
 def test_save_and_load_round_trip():
@@ -448,6 +448,86 @@ def test_results_are_saved_once_per_night():
     assert nope(lambda: save_results({'game': '../x', 'results': {}}, folder)) == "That game name isn't allowed"
     assert nope(lambda: save_results({'file': '../../server', 'results': {}}, folder)) == "That results file name isn't allowed"
     assert nope(lambda: save_results({'game': 'g', 'results': 'x' * (3 * 1024 * 1024)}, folder)) == 'The results are too big to save (over 2 MB)'
+
+
+# ---------- starter games, game zips, answer times ----------
+def test_proposals_and_locked_answers_carry_their_time():
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 1); start(S)
+    say(S, a, 'A', '', now=5); say(S, a, 'A2', '', now=8)  # updating an answer counts from the update
+    say(S, b, 'B', '', now=7)
+    tick(S, 61)
+    assert S['answers']['0.0']['0']['at'] == 8 and S['answers']['0.0']['1']['at'] == 7
+    assert handle(S, host_view, {}, 62)['answers']['0.0']['1'] == {'n': 1, 'locked': ['B', ''], 'at': 7}
+
+
+def starter_folders():
+    games, starters = tempfile.mkdtemp(), tempfile.mkdtemp()
+    with open(os.path.join(starters, '80s-night.json'), 'w') as f:
+        json.dump({**good_game(), 'title': '80s Night'}, f)
+    write_game({'game': {**good_game(), 'title': 'Zebra Quiz'}}, games)
+    return games, starters
+
+
+def test_starter_games_are_listed_after_your_own_and_are_read_only():
+    games, starters = starter_folders()
+    listed = list_games(games, starters)
+    assert [(g['id'], g.get('starter', False)) for g in listed] == [('zebra-quiz', False), ('starter-80s-night', True)]
+    assert read_game('starter-80s-night', games, starters)['title'] == '80s Night'
+    assert nope(lambda: write_game({'id': 'starter-80s-night', 'game': good_game()}, games)) == "Starter games can't be changed. Duplicate it to make your own copy."
+    assert nope(lambda: delete_game({'id': 'starter-80s-night'}, games)) == "Starter games can't be deleted."
+    assert write_game({'game': {**good_game(), 'title': 'Starter quiz'}}, games)['id'] == 'my-starter-quiz'
+
+
+def test_a_game_zip_carries_its_media_and_imports_as_a_new_game():
+    games, starters = starter_folders()
+    media = tempfile.mkdtemp(); os.makedirs(os.path.join(media, 'uploads')); os.makedirs(os.path.join(media, 'price'))
+    for p, body in (('uploads/1a2b3c4d-up.mp4', b'video'), ('price/eggs.jpg', b'eggs'), ('price/eggs-reveal.png', b'reveal')):
+        with open(os.path.join(media, p), 'wb') as f:
+            f.write(body)
+    g = good_game(); g['categories'][1]['questions'][0]['media'] = {'type': 'image', 'youtube': [], 'start': 0, 'file': 'price/eggs'}
+    gid = write_game({'game': g}, games)['id']
+    data = game_zip(gid, games, starters, media)
+    assert sorted(zipfile.ZipFile(io.BytesIO(data)).namelist()) == ['game.json', 'media/price/eggs-reveal.png', 'media/price/eggs.jpg', 'media/uploads/1a2b3c4d-up.mp4']
+    other_games, other_media = tempfile.mkdtemp(), tempfile.mkdtemp()
+    os.makedirs(os.path.join(other_media, 'price'))
+    with open(os.path.join(other_media, 'price/eggs.jpg'), 'wb') as f:
+        f.write(b'different eggs')  # a clash: the imported picture gets its own name
+    out = import_zip(data, other_games, other_media)
+    assert out['media'] == 3 and out['skipped'] == 0
+    got = read_game(out['id'], other_games)
+    moved = got['categories'][1]['questions'][0]['media']['file']
+    assert re.fullmatch(r'uploads/[0-9a-f]{8}-eggs\.jpg', moved), moved
+    with open(os.path.join(other_media, moved), 'rb') as f:
+        assert f.read() == b'eggs'
+    with open(os.path.join(other_media, 'uploads/1a2b3c4d-up.mp4'), 'rb') as f:
+        assert f.read() == b'video'
+
+
+def test_unsafe_or_broken_game_zips_are_refused():
+    def zipped(files):
+        buf = io.BytesIO()
+        with zipfile.ZipFile(buf, 'w') as z:
+            for n, body in files.items():
+                z.writestr(n, body)
+        return buf.getvalue()
+    games, media = tempfile.mkdtemp(), tempfile.mkdtemp()
+    assert nope(lambda: import_zip(b'not a zip', games, media)) == "That isn't a game file (.zip)"
+    assert nope(lambda: import_zip(zipped({'media/x.mp3': 'x'}), games, media)) == 'The file has no readable game.json'
+    assert nope(lambda: import_zip(zipped({'game.json': '{"title": ""}'}), games, media)).startswith('The game needs a title')
+    out = import_zip(zipped({'game.json': json.dumps(good_game()), 'media/../../evil.mp3': 'x', '/abs.mp3': 'x', 'media/run.sh': 'x', 'media/ok.mp3': 'x'}), games, media)
+    assert (out['media'], out['skipped']) == (1, 3)
+    assert sorted(os.listdir(media)) == ['ok.mp3']
+
+
+def test_shipped_starter_games_are_complete():
+    for name in sorted(os.listdir(STARTERS)) if os.path.isdir(STARTERS) else []:
+        if name.endswith('.json'):
+            with open(os.path.join(STARTERS, name)) as f:
+                g = json.load(f)
+            check_game(g)
+            assert [len(c['questions']) for c in g['categories']] == [10, 10, 10, 10], name
+            ids = [q.get('id') for c in g['categories'] for q in c['questions']]
+            assert all(ids) and len(set(ids)) == 40, name
 
 
 if __name__ == '__main__':
