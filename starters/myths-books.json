@@ -1,0 +1,479 @@
+{
+ "title": "Myths & Books",
+ "categories": [
+  {
+   "title": "Greek & Roman Myths",
+   "emoji": "⚡",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which Greek god rules the sea and carries a trident?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Poseidon"
+      }
+     ],
+     "note": "Roman name: Neptune",
+     "id": "339bd264"
+    },
+    {
+     "q": "Which Roman god of war shares his name with a planet?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mars"
+      }
+     ],
+     "note": "Greek counterpart: Ares",
+     "id": "1e6c517f"
+    },
+    {
+     "q": "What is the name of the winged horse in Greek myth?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pegasus"
+      }
+     ],
+     "id": "3e884f3c"
+    },
+    {
+     "q": "Which Greek hero was famous for completing twelve labours?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Heracles"
+      }
+     ],
+     "note": "Accept: Hercules",
+     "id": "606ab3f9"
+    },
+    {
+     "q": "In Greek myth, which monster with snakes for hair turned onlookers to stone?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Medusa"
+      }
+     ],
+     "note": "Accept: the Gorgons",
+     "id": "df7b2d89"
+    },
+    {
+     "q": "Who was the Greek goddess of wisdom, born from the head of Zeus?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Athena"
+      }
+     ],
+     "note": "Roman name: Minerva",
+     "id": "4114913a"
+    },
+    {
+     "q": "Which Greek mythological figure flew too close to the sun with wings made of wax?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Icarus"
+      }
+     ],
+     "id": "529a6ec0"
+    },
+    {
+     "q": "Which king was cursed so that everything he touched turned to gold?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Midas"
+      }
+     ],
+     "id": "860af537"
+    },
+    {
+     "q": "Which youth fell in love with his own reflection in a pool?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Narcissus"
+      }
+     ],
+     "id": "2cf59128"
+    },
+    {
+     "q": "Who, in Greek myth, was punished by having to roll a boulder up a hill forever?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sisyphus"
+      }
+     ],
+     "id": "a3c74751"
+    }
+   ]
+  },
+  {
+   "title": "Norse & World Myths",
+   "emoji": "🐉",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In Norse myth, which god wields the hammer Mjolnir?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thor"
+      }
+     ],
+     "id": "43f79bf9"
+    },
+    {
+     "q": "Which Norse god is the one-eyed ruler of Asgard?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Odin"
+      }
+     ],
+     "note": "Accept: Woden",
+     "id": "474c8756"
+    },
+    {
+     "q": "In Norse myth, what is the name of the home of the gods?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Asgard"
+      }
+     ],
+     "id": "a5767393"
+    },
+    {
+     "q": "Which shape-shifting Norse trickster god caused the death of Baldur?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Loki"
+      }
+     ],
+     "id": "02978fcc"
+    },
+    {
+     "q": "In Egyptian myth, which jackal-headed god guided souls and oversaw mummification?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Anubis"
+      }
+     ],
+     "id": "b13bfa33"
+    },
+    {
+     "q": "In Egyptian myth, which sun god sailed across the sky in a boat each day?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ra"
+      }
+     ],
+     "note": "Accept: Re",
+     "id": "ad358e03"
+    },
+    {
+     "q": "In Norse myth, what name is given to the final battle that ends the world?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ragnarok"
+      }
+     ],
+     "note": "Accept: Ragnarök",
+     "id": "7930ff68"
+    },
+    {
+     "q": "In Hindu tradition, which elephant-headed god is the remover of obstacles?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ganesha"
+      }
+     ],
+     "note": "Accept: Ganesh",
+     "id": "c8d99328"
+    },
+    {
+     "q": "In Norse myth, what is the name of the great tree that connects the nine worlds?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Yggdrasil"
+      }
+     ],
+     "id": "c66e6750"
+    },
+    {
+     "q": "In Norse myth, what is the name of the giant wolf destined to kill Odin at Ragnarok?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Fenrir"
+      }
+     ],
+     "note": "Accept: Fenris",
+     "id": "ee88eabe"
+    }
+   ]
+  },
+  {
+   "title": "Classic Novels",
+   "emoji": "📖",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Who wrote the novel Pride and Prejudice?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jane Austen"
+      }
+     ],
+     "note": "1813",
+     "id": "953aaa52"
+    },
+    {
+     "q": "Which Charles Dickens novel features an orphan who asks, \"Please, sir, I want some more\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Oliver Twist"
+      }
+     ],
+     "note": "1838",
+     "id": "b957aad7"
+    },
+    {
+     "q": "Which Herman Melville novel features Captain Ahab hunting a white whale?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Moby-Dick"
+      }
+     ],
+     "note": "1851. Accept: Moby Dick",
+     "id": "7cd3d9e0"
+    },
+    {
+     "q": "Who wrote Frankenstein?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mary Shelley"
+      }
+     ],
+     "note": "1818",
+     "id": "f81eca44"
+    },
+    {
+     "q": "In F. Scott Fitzgerald's The Great Gatsby, what is Gatsby's first name?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jay"
+      }
+     ],
+     "note": "1925",
+     "id": "5de71d44"
+    },
+    {
+     "q": "Which author wrote Little Women?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Louisa May Alcott"
+      }
+     ],
+     "note": "1868",
+     "id": "016a2041"
+    },
+    {
+     "q": "Which Russian author wrote War and Peace?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Leo Tolstoy"
+      }
+     ],
+     "note": "1869. Accept: Tolstoy",
+     "id": "87664f5a"
+    },
+    {
+     "q": "In which novel by Victor Hugo does Quasimodo ring the bells of Notre-Dame?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Hunchback of Notre-Dame"
+      }
+     ],
+     "note": "1831. Accept: Notre-Dame de Paris",
+     "id": "94318b48"
+    },
+    {
+     "q": "Who wrote the novel Wuthering Heights?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Emily Bronte"
+      }
+     ],
+     "note": "1847. Accept: Emily Brontë",
+     "id": "3babbad5"
+    },
+    {
+     "q": "Which author, writing under a male pen name, wrote the novel Middlemarch?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "George Eliot"
+      }
+     ],
+     "note": "1871-72. Accept: Mary Ann Evans",
+     "id": "0b545a9c"
+    }
+   ]
+  },
+  {
+   "title": "Poets & Playwrights",
+   "emoji": "🎭",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which playwright wrote Romeo and Juliet?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "William Shakespeare"
+      }
+     ],
+     "note": "Accept: Shakespeare",
+     "id": "955543bc"
+    },
+    {
+     "q": "In which Shakespeare play does a Danish prince say \"To be, or not to be\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hamlet"
+      }
+     ],
+     "id": "8b69789c"
+    },
+    {
+     "q": "Which Shakespeare play features the characters Oberon, Titania and Puck?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A Midsummer Night's Dream"
+      }
+     ],
+     "id": "9c4c72df"
+    },
+    {
+     "q": "Which English poet wrote \"I Wandered Lonely as a Cloud\", about daffodils?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "William Wordsworth"
+      }
+     ],
+     "note": "Accept: Wordsworth",
+     "id": "98ec4a8d"
+    },
+    {
+     "q": "Which Scottish poet wrote \"Auld Lang Syne\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Robert Burns"
+      }
+     ],
+     "note": "Accept: Burns",
+     "id": "3da61771"
+    },
+    {
+     "q": "In which Shakespeare play does the moneylender Shylock demand a pound of flesh?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Merchant of Venice"
+      }
+     ],
+     "id": "cd1ea889"
+    },
+    {
+     "q": "Which American poet wrote \"The Raven\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Edgar Allan Poe"
+      }
+     ],
+     "note": "Accept: Poe",
+     "id": "27f25c07"
+    },
+    {
+     "q": "Which Irish playwright wrote Pygmalion?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "George Bernard Shaw"
+      }
+     ],
+     "note": "Accept: Shaw, Bernard Shaw",
+     "id": "f82525e1"
+    },
+    {
+     "q": "Which Greek playwright wrote the tragedy Oedipus Rex?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sophocles"
+      }
+     ],
+     "id": "c8a759ba"
+    },
+    {
+     "q": "Which poet wrote the epic Paradise Lost?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "John Milton"
+      }
+     ],
+     "note": "Accept: Milton",
+     "id": "f34ef05d"
+    }
+   ]
+  }
+ ]
+}
