@@ -1,0 +1,600 @@
+{
+ "title": "90s Night",
+ "categories": [
+  {
+   "title": "90s Hits",
+   "emoji": "🎵",
+   "blurb": "Listen to the clip. Name the song and the artist.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Smells Like Teen Spirit"
+      },
+      {
+       "label": "Artist",
+       "answer": "Nirvana"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "hTWKbfoikeg",
+       "lVkUZh7Jj-0"
+      ],
+      "start": 40
+     },
+     "note": "1991",
+     "id": "7597164a"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "...Baby One More Time"
+      },
+      {
+       "label": "Artist",
+       "answer": "Britney Spears"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "C-u5WLJ9Yk4",
+       "hitIxB22QcI"
+      ],
+      "start": 30
+     },
+     "note": "1998. Accept: Baby One More Time",
+     "id": "70dd1c96"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Wannabe"
+      },
+      {
+       "label": "Artist",
+       "answer": "Spice Girls"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "gJLIiF15wjQ",
+       "Rj8k5oync78"
+      ],
+      "start": 35
+     },
+     "note": "1996",
+     "id": "bf09746b"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Wonderwall"
+      },
+      {
+       "label": "Artist",
+       "answer": "Oasis"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "bx1Bh8ZvH84",
+       "6hzrDeceEKc"
+      ],
+      "start": 45
+     },
+     "note": "1995",
+     "id": "d5c22fd5"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "MMMBop"
+      },
+      {
+       "label": "Artist",
+       "answer": "Hanson"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "NHozn0YXAeE",
+       "1aXVxPyPK9A"
+      ],
+      "start": 40
+     },
+     "note": "1997",
+     "id": "18b82f1e"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Torn"
+      },
+      {
+       "label": "Artist",
+       "answer": "Natalie Imbruglia"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "VV1XWJN3nJo",
+       "UOJkzcJigGI"
+      ],
+      "start": 45
+     },
+     "note": "1997 (Imbruglia's hit version)",
+     "id": "5dfc2313"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Vogue"
+      },
+      {
+       "label": "Artist",
+       "answer": "Madonna"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "GuJQSAiODqI",
+       "dW4L8rdBEpg"
+      ],
+      "start": 40
+     },
+     "note": "1990",
+     "id": "acc21d27"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Killing Me Softly With His Song"
+      },
+      {
+       "label": "Artist",
+       "answer": "Fugees"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "oKOtzIo-uYw"
+      ],
+      "start": 40
+     },
+     "note": "1996. Accept: Killing Me Softly; Fugees (Lauryn Hill)",
+     "id": "49d8dc99"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Truly Madly Deeply"
+      },
+      {
+       "label": "Artist",
+       "answer": "Savage Garden"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "WQnAxOQxQIU",
+       "jBVifG4_Ruk"
+      ],
+      "start": 30
+     },
+     "note": "1997",
+     "id": "17327b77"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Tubthumping"
+      },
+      {
+       "label": "Artist",
+       "answer": "Chumbawamba"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "2H5uWRjFsGc",
+       "OQhbt2c8JqU"
+      ],
+      "start": 30
+     },
+     "note": "1997. Accept: I Get Knocked Down",
+     "id": "10220fcc"
+    }
+   ]
+  },
+  {
+   "title": "90s Movies",
+   "emoji": "🎬",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which 1994 Disney film follows a lion cub named Simba?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Lion King"
+      }
+     ],
+     "id": "d2e8d7ef"
+    },
+    {
+     "q": "Which 1993 comedy stars Robin Williams as a divorced father who disguises himself as a Scottish nanny?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mrs. Doubtfire"
+      }
+     ],
+     "note": "Accept: Mrs Doubtfire",
+     "id": "4f6fd8d7"
+    },
+    {
+     "q": "Which 1993 Steven Spielberg film is about dinosaurs brought back to life at an island theme park?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jurassic Park"
+      }
+     ],
+     "id": "ca82614b"
+    },
+    {
+     "q": "Which 1995 Pixar film was the first feature-length film made entirely with computer animation?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Toy Story"
+      }
+     ],
+     "id": "8e23788c"
+    },
+    {
+     "q": "In which 1999 sci-fi film does Keanu Reeves play Neo, offered a choice between a red pill and a blue pill?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Matrix"
+      }
+     ],
+     "id": "4e2355ca"
+    },
+    {
+     "q": "Which 1997 film stars Will Smith and Tommy Lee Jones as secret agents who police aliens living on Earth?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Men in Black"
+      }
+     ],
+     "id": "7591a308"
+    },
+    {
+     "q": "Which 1994 film starring Tom Hanks has a character say that life 'was like a box of chocolates'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Forrest Gump"
+      }
+     ],
+     "id": "2f7668b0"
+    },
+    {
+     "q": "Which 1995 film, directed by and starring Mel Gibson as William Wallace, won the Oscar for Best Picture?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Braveheart"
+      }
+     ],
+     "id": "34370a23"
+    },
+    {
+     "q": "Which 1998 romantic comedy won the Best Picture Oscar, beating Saving Private Ryan?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Shakespeare in Love"
+      }
+     ],
+     "id": "c96cb416"
+    },
+    {
+     "q": "Which 1991 Disney film became the first animated feature ever nominated for the Best Picture Oscar?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Beauty and the Beast"
+      }
+     ],
+     "id": "048ef514"
+    }
+   ]
+  },
+  {
+   "title": "90s World Events",
+   "emoji": "🌍",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which European country was reunified on 3 October 1990?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Germany"
+      }
+     ],
+     "id": "6a140e8b"
+    },
+    {
+     "q": "In which city did Diana, Princess of Wales, die in a car crash in 1997?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Paris"
+      }
+     ],
+     "id": "77058ffa"
+    },
+    {
+     "q": "What was the name of the sheep, born in 1996, that was the first mammal cloned from an adult cell?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dolly"
+      }
+     ],
+     "id": "79a7f39a"
+    },
+    {
+     "q": "Which tunnel, opened in 1994, links England and France beneath the sea?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Channel Tunnel"
+      }
+     ],
+     "note": "Accept: Chunnel, Eurotunnel",
+     "id": "fbe2c5bb"
+    },
+    {
+     "q": "Which former British colony was handed back to China in 1997?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hong Kong"
+      }
+     ],
+     "id": "0075dede"
+    },
+    {
+     "q": "Iraq's invasion of which neighbouring country in 1990 led to the Gulf War?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kuwait"
+      }
+     ],
+     "id": "6e3b0016"
+    },
+    {
+     "q": "Which US president was impeached by the House of Representatives in December 1998?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bill Clinton"
+      }
+     ],
+     "id": "96ae689b"
+    },
+    {
+     "q": "Which Spanish city hosted the 1992 Summer Olympics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Barcelona"
+      }
+     ],
+     "id": "612cf582"
+    },
+    {
+     "q": "Which 1992 treaty, signed in a Dutch city, created the European Union?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Maastricht Treaty"
+      }
+     ],
+     "note": "Accept: Maastricht",
+     "id": "d7b3de3a"
+    },
+    {
+     "q": "Which 1993 accords, named after a Norwegian capital, were an agreement between Israel and the PLO, shaken on at the White House?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Oslo Accords"
+      }
+     ],
+     "note": "Accept: Oslo",
+     "id": "982e5fcd"
+    }
+   ]
+  },
+  {
+   "title": "90s Pop Culture & Tech",
+   "emoji": "💾",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which virtual pet toy, launched in 1996, lived in a small egg-shaped keychain and needed constant feeding?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tamagotchi"
+      }
+     ],
+     "id": "e46e1cd5"
+    },
+    {
+     "q": "Which Microsoft operating system, launched in 1995, introduced the Start button?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Windows 95"
+      }
+     ],
+     "id": "a488fe49"
+    },
+    {
+     "q": "Which sitcom, which began in 1994, follows six friends living in New York City?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Friends"
+      }
+     ],
+     "id": "78e8d3b8"
+    },
+    {
+     "q": "Which furry, owl-like talking toy was the must-have Christmas gift of 1998?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Furby"
+      }
+     ],
+     "id": "45758393"
+    },
+    {
+     "q": "Which blue hedgehog made his debut for Sega in 1991?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sonic the Hedgehog"
+      }
+     ],
+     "note": "Accept: Sonic",
+     "id": "077ff96d"
+    },
+    {
+     "q": "Which Japanese franchise, launched on Game Boy in 1996, features Pikachu?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pokemon"
+      }
+     ],
+     "note": "Accept: Pokémon",
+     "id": "59e946a5"
+    },
+    {
+     "q": "Which search engine was founded in 1998 by Larry Page and Sergey Brin?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Google"
+      }
+     ],
+     "id": "40d0c5eb"
+    },
+    {
+     "q": "Which online store, founded by Jeff Bezos in 1994, began by selling books?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Amazon"
+      }
+     ],
+     "note": "Launched online 1995",
+     "id": "d3e90f16"
+    },
+    {
+     "q": "What was the name of the IBM chess computer that beat world champion Garry Kasparov in a match in 1997?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Deep Blue"
+      }
+     ],
+     "id": "3a6dd7e2"
+    },
+    {
+     "q": "Which Finnish student released the first version of the Linux kernel in 1991?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Linus Torvalds"
+      }
+     ],
+     "note": "Accept: Torvalds",
+     "id": "43154fe1"
+    }
+   ]
+  }
+ ]
+}
