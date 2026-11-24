@@ -1,0 +1,476 @@
+{
+ "title": "Science & Nature",
+ "categories": [
+  {
+   "title": "The Human Body",
+   "emoji": "🫀",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which organ pumps blood around the human body?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Heart"
+      }
+     ],
+     "id": "efd9c58b"
+    },
+    {
+     "q": "What is the name of the hard outer layer of your teeth, the hardest substance in the body?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Enamel"
+      }
+     ],
+     "id": "a297a2d5"
+    },
+    {
+     "q": "How many pairs of ribs does a typical human have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "12 (24 ribs in total)"
+      }
+     ],
+     "note": "Accept: 12 pairs, or 24 ribs",
+     "id": "a7b3bf02"
+    },
+    {
+     "q": "Which blood cells carry oxygen around the body?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Red blood cells"
+      }
+     ],
+     "note": "Accept: erythrocytes",
+     "id": "de537089"
+    },
+    {
+     "q": "What is the largest organ of the human body?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Skin"
+      }
+     ],
+     "id": "ddec8621"
+    },
+    {
+     "q": "What is the scientific name for the thigh bone, the longest bone in the body?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Femur"
+      }
+     ],
+     "id": "717a6c9b"
+    },
+    {
+     "q": "Which part of the eye controls how much light enters it by changing size?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Iris"
+      }
+     ],
+     "note": "Not the pupil: the pupil is the hole the iris adjusts",
+     "id": "0c7d0cf7"
+    },
+    {
+     "q": "Which vitamin does the skin make when it is exposed to sunlight?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Vitamin D"
+      }
+     ],
+     "id": "3db1e55d"
+    },
+    {
+     "q": "What is the name of the small flap of tissue that stops food from entering the windpipe when you swallow?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Epiglottis"
+      }
+     ],
+     "id": "e7453699"
+    },
+    {
+     "q": "Which gland, found at the base of the neck, produces hormones that control metabolism?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thyroid"
+      }
+     ],
+     "note": "Accept: thyroid gland",
+     "id": "d8410e0e"
+    }
+   ]
+  },
+  {
+   "title": "Chemistry & Physics",
+   "emoji": "⚗️",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the chemical formula for water?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "H2O"
+      }
+     ],
+     "note": "Accept: H₂O",
+     "id": "688fa64c"
+    },
+    {
+     "q": "What name is given to a material that lets electricity flow through it easily, such as copper?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Conductor"
+      }
+     ],
+     "note": "Accept: Electrical conductor",
+     "id": "6aeb5ef7"
+    },
+    {
+     "q": "What is the chemical symbol for gold?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Au"
+      }
+     ],
+     "id": "fdfd5d28"
+    },
+    {
+     "q": "Which metal is liquid at room temperature?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mercury"
+      }
+     ],
+     "note": "Accept: quicksilver",
+     "id": "117d5f70"
+    },
+    {
+     "q": "What is the boiling point of water at sea level in degrees Celsius?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "100"
+      }
+     ],
+     "note": "Accept: 100 °C",
+     "id": "f31a7ad5"
+    },
+    {
+     "q": "What is the lightest chemical element?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hydrogen"
+      }
+     ],
+     "id": "af74001e"
+    },
+    {
+     "q": "What is the name for a substance made of two or more elements chemically bonded together, such as table salt?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Compound"
+      }
+     ],
+     "id": "c1cdd3c9"
+    },
+    {
+     "q": "Which scientist developed the three laws of motion and the law of universal gravitation?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Isaac Newton"
+      }
+     ],
+     "note": "Accept: Newton",
+     "id": "ff5224ae"
+    },
+    {
+     "q": "On the pH scale, what number is neutral?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "7"
+      }
+     ],
+     "id": "f53a271d"
+    },
+    {
+     "q": "What is the chemical symbol for tungsten?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "W"
+      }
+     ],
+     "note": "W comes from its other name, wolfram",
+     "id": "34e25e6e"
+    }
+   ]
+  },
+  {
+   "title": "Plants & Animals",
+   "emoji": "🌿",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What do bees collect from flowers to make honey?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Nectar"
+      }
+     ],
+     "id": "727ea07a"
+    },
+    {
+     "q": "Which tree grows from an acorn?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Oak"
+      }
+     ],
+     "id": "199efbbe"
+    },
+    {
+     "q": "Which part of a plant grows underground, anchoring it and soaking up water?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Roots"
+      }
+     ],
+     "note": "Accept: root",
+     "id": "06dd3726"
+    },
+    {
+     "q": "What is an adult female deer called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Doe"
+      }
+     ],
+     "note": "Accept: hind",
+     "id": "c23ceb5a"
+    },
+    {
+     "q": "Which carnivorous plant snaps its leaves shut to trap insects?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Venus flytrap"
+      }
+     ],
+     "id": "4c330602"
+    },
+    {
+     "q": "What name is given to a tree that bears cones and usually keeps its needle-like leaves all year, such as a pine?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Conifer"
+      }
+     ],
+     "note": "Accept: coniferous",
+     "id": "e7afc053"
+    },
+    {
+     "q": "What is the hard outer skeleton of an insect or a crab called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Exoskeleton"
+      }
+     ],
+     "id": "5b7726f0"
+    },
+    {
+     "q": "What type of animal is a newt?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Amphibian"
+      }
+     ],
+     "id": "2672a7cf"
+    },
+    {
+     "q": "What green pigment in plants absorbs sunlight for photosynthesis?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Chlorophyll"
+      }
+     ],
+     "id": "9ace4ed4"
+    },
+    {
+     "q": "What is the scientific study of fungi called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mycology"
+      }
+     ],
+     "id": "ba82e58f"
+    }
+   ]
+  },
+  {
+   "title": "Inventions",
+   "emoji": "💡",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which American inventor gave his name to the dot-and-dash code used to send telegraph messages?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Samuel Morse"
+      }
+     ],
+     "note": "Accept: Morse",
+     "id": "dda44011"
+    },
+    {
+     "q": "Which Swedish chemist invented dynamite and left his fortune to fund a set of famous international prizes?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Alfred Nobel"
+      }
+     ],
+     "note": "Accept: Nobel",
+     "id": "26509ee1"
+    },
+    {
+     "q": "Which American inventor is best known for developing a practical electric light bulb and the phonograph?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thomas Edison"
+      }
+     ],
+     "note": "Accept: Edison",
+     "id": "7007f66e"
+    },
+    {
+     "q": "Which German engineer patented a petrol-powered motor car in 1886, widely regarded as the first practical automobile?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Karl Benz"
+      }
+     ],
+     "note": "Accept: Benz",
+     "id": "3e0c8685"
+    },
+    {
+     "q": "Which Scottish inventor demonstrated a working television system in London in 1926?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "John Logie Baird"
+      }
+     ],
+     "note": "Accept: Baird",
+     "id": "78b5582d"
+    },
+    {
+     "q": "Which Italian inventor is known for developing long-distance radio telegraphy and shared the 1909 Nobel Prize in Physics?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Guglielmo Marconi"
+      }
+     ],
+     "note": "Accept: Marconi",
+     "id": "96b5d1b1"
+    },
+    {
+     "q": "Which Scottish scientist discovered penicillin in 1928?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Alexander Fleming"
+      }
+     ],
+     "note": "Accept: Fleming",
+     "id": "ba695053"
+    },
+    {
+     "q": "Which French brothers held the first public film screening in Paris in 1895?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Lumière brothers"
+      }
+     ],
+     "note": "Accept: Lumiere, Auguste and Louis Lumière",
+     "id": "3dda2329"
+    },
+    {
+     "q": "Which English inventor designed the Analytical Engine, an early concept for a mechanical computer, in the 1830s?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Charles Babbage"
+      }
+     ],
+     "note": "Accept: Babbage",
+     "id": "4ae7841d"
+    },
+    {
+     "q": "Which Hungarian inventor patented the ballpoint pen in 1938?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "László Bíró"
+      }
+     ],
+     "note": "Accept: Laszlo Biro, Biro",
+     "id": "ac0c09ed"
+    }
+   ]
+  }
+ ]
+}
