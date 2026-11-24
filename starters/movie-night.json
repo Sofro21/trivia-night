@@ -1,0 +1,614 @@
+{
+ "title": "Movie Night",
+ "categories": [
+  {
+   "title": "Movie Clips",
+   "emoji": "🎞️",
+   "blurb": "Watch the clip. Name the film and the year it came out.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "Titanic"
+      },
+      {
+       "label": "Year",
+       "answer": "1997"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "jX-_bMFaYm4",
+       "oRl0BO0XTlY"
+      ],
+      "start": 5
+     },
+     "note": "Titanic (1997)",
+     "id": "221b8a63"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "Jurassic Park"
+      },
+      {
+       "label": "Year",
+       "answer": "1993"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "8hjB6UJ2kMU",
+       "_Y2CLPWTV1o"
+      ],
+      "start": 10
+     },
+     "note": "Jurassic Park (1993)",
+     "id": "be8912dc"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "The Lion King"
+      },
+      {
+       "label": "Year",
+       "answer": "1994"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "FvWapeNNphA",
+       "lvGNTstyAmE"
+      ],
+      "start": 20
+     },
+     "note": "The Lion King (1994)",
+     "id": "a1668c43"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "Forrest Gump"
+      },
+      {
+       "label": "Year",
+       "answer": "1994"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "bSMxl1V8FSg",
+       "st7Q7NyuBYA"
+      ],
+      "start": 10
+     },
+     "note": "Forrest Gump (1994)",
+     "id": "d7f4aeab"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "Back to the Future"
+      },
+      {
+       "label": "Year",
+       "answer": "1985"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "QyrV3UbSdDQ",
+       "BN9ztzaCjOs"
+      ],
+      "start": 10
+     },
+     "note": "Back to the Future (1985)",
+     "id": "6f55c22e"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "The Matrix"
+      },
+      {
+       "label": "Year",
+       "answer": "1999"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "zE7PKRjrid4",
+       "RK1vPUk8Xuo"
+      ],
+      "start": 20
+     },
+     "note": "The Matrix (1999)",
+     "id": "4b5565e5"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "Gladiator"
+      },
+      {
+       "label": "Year",
+       "answer": "2000"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "HmdpjkM3onk",
+       "YbBiXPVKuTA"
+      ],
+      "start": 10
+     },
+     "note": "Gladiator (2000)",
+     "id": "dddacb85"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "Raiders of the Lost Ark"
+      },
+      {
+       "label": "Year",
+       "answer": "1981"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "c6XHLe94SJA",
+       "aADExWV1bsM"
+      ],
+      "start": 15
+     },
+     "note": "Raiders of the Lost Ark (1981)",
+     "id": "5855ac19"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "The Empire Strikes Back"
+      },
+      {
+       "label": "Year",
+       "answer": "1980"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "m1q2lgZNc4U",
+       "or41XCSgv0E"
+      ],
+      "start": 20
+     },
+     "note": "The Empire Strikes Back (1980). Accept: Star Wars: Episode V",
+     "id": "30be4672"
+    },
+    {
+     "q": "Name the film and the year it came out",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Film",
+       "answer": "Casablanca"
+      },
+      {
+       "label": "Year",
+       "answer": "1942"
+      }
+     ],
+     "media": {
+      "type": "video",
+      "youtube": [
+       "rEWaqUVac3M",
+       "dlOcSWAh-jw"
+      ],
+      "start": 15
+     },
+     "note": "Casablanca (1942). Accept: 1943 (general release)",
+     "id": "4ae1965d"
+    }
+   ]
+  },
+  {
+   "title": "Famous Movie Quotes",
+   "emoji": "💬",
+   "blurb": "Name the film the quote comes from.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "\"Just keep swimming\" is the motto of Dory in which Pixar film?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Finding Nemo"
+      }
+     ],
+     "note": "2003",
+     "id": "0674670a"
+    },
+    {
+     "q": "Dorothy says \"There's no place like home\" in which 1939 film?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Wizard of Oz"
+      }
+     ],
+     "note": "1939",
+     "id": "7ed4d54f"
+    },
+    {
+     "q": "\"You're gonna need a bigger boat\" is a line from which 1975 shark thriller?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jaws"
+      }
+     ],
+     "note": "1975",
+     "id": "3a5fdacb"
+    },
+    {
+     "q": "\"Houston, we have a problem\" is a famous line from which 1995 film about a NASA space mission?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Apollo 13"
+      }
+     ],
+     "note": "1995",
+     "id": "99711ce0"
+    },
+    {
+     "q": "A boy whispers \"I see dead people\" in which 1999 film?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Sixth Sense"
+      }
+     ],
+     "note": "1999",
+     "id": "14bb7716"
+    },
+    {
+     "q": "\"There's no crying in baseball!\" is a famous line from which 1992 film about a women's baseball league?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A League of Their Own"
+      }
+     ],
+     "note": "1992",
+     "id": "11c17ca1"
+    },
+    {
+     "q": "The line \"Bond. James Bond.\" was first spoken on screen by Sean Connery in which 1962 film?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dr. No"
+      }
+     ],
+     "note": "1962",
+     "id": "75421d40"
+    },
+    {
+     "q": "\"Frankly, my dear, I don't give a damn\" is said by Rhett Butler in which 1939 epic?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gone with the Wind"
+      }
+     ],
+     "note": "1939",
+     "id": "2d9dd3a5"
+    },
+    {
+     "q": "\"Show me the money!\" is shouted in which 1996 film starring Tom Cruise as a sports agent?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jerry Maguire"
+      }
+     ],
+     "note": "1996",
+     "id": "852dd788"
+    },
+    {
+     "q": "The dying word \"Rosebud\" opens which 1941 film directed by and starring Orson Welles?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Citizen Kane"
+      }
+     ],
+     "note": "1941",
+     "id": "0e2e81a6"
+    }
+   ]
+  },
+  {
+   "title": "Directors & Actors",
+   "emoji": "🎬",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which British actor played Harry Potter in all eight films?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Daniel Radcliffe"
+      }
+     ],
+     "id": "4140d0b8"
+    },
+    {
+     "q": "Which actor played Captain Jack Sparrow in the Pirates of the Caribbean films?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Johnny Depp"
+      }
+     ],
+     "id": "d5cce220"
+    },
+    {
+     "q": "Which actor voiced Woody in Toy Story and played the title role in Forrest Gump?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tom Hanks"
+      }
+     ],
+     "id": "514a1313"
+    },
+    {
+     "q": "Which director made Jaws, E.T. and Jurassic Park?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Steven Spielberg"
+      }
+     ],
+     "id": "e25a2813"
+    },
+    {
+     "q": "Which director made Titanic and Avatar?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "James Cameron"
+      }
+     ],
+     "id": "3f9b815e"
+    },
+    {
+     "q": "Which British actor played Gandalf in The Lord of the Rings films?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ian McKellen"
+      }
+     ],
+     "note": "Accept: Sir Ian McKellen",
+     "id": "53ab1cc4"
+    },
+    {
+     "q": "Which director made Inception, Interstellar and The Dark Knight?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Christopher Nolan"
+      }
+     ],
+     "id": "de245d27"
+    },
+    {
+     "q": "Which British director, known as the \"Master of Suspense\", made Psycho, Vertigo and The Birds?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Alfred Hitchcock"
+      }
+     ],
+     "id": "f620461f"
+    },
+    {
+     "q": "Which director made 2001: A Space Odyssey and Dr. Strangelove?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Stanley Kubrick"
+      }
+     ],
+     "id": "49f8321c"
+    },
+    {
+     "q": "Which Japanese director made Seven Samurai and Rashomon?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Akira Kurosawa"
+      }
+     ],
+     "id": "1d00ea55"
+    }
+   ]
+  },
+  {
+   "title": "Oscar Winners",
+   "emoji": "🏆",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which 2001 film about a green ogre won the first-ever Oscar for Best Animated Feature?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Shrek"
+      }
+     ],
+     "note": "2001",
+     "id": "58a85efb"
+    },
+    {
+     "q": "Which 1965 musical starring Julie Andrews as Maria won Best Picture?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Sound of Music"
+      }
+     ],
+     "note": "1965",
+     "id": "dfc25cf9"
+    },
+    {
+     "q": "Which 1959 epic, famous for its chariot race and starring Charlton Heston, won 11 Oscars including Best Picture?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ben-Hur"
+      }
+     ],
+     "note": "1959",
+     "id": "85d4a152"
+    },
+    {
+     "q": "Which 1972 crime film directed by Francis Ford Coppola won Best Picture?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Godfather"
+      }
+     ],
+     "note": "1972",
+     "id": "65c72e94"
+    },
+    {
+     "q": "Which 2003 fantasy film won all 11 of the Oscars it was nominated for, including Best Picture?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Lord of the Rings: The Return of the King"
+      }
+     ],
+     "note": "2003. Accept: Return of the King",
+     "id": "a694d6a2"
+    },
+    {
+     "q": "Which actor finally won his first Best Actor Oscar for the 2015 film The Revenant?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Leonardo DiCaprio"
+      }
+     ],
+     "note": "Accept: DiCaprio",
+     "id": "e006f13b"
+    },
+    {
+     "q": "Which 1961 musical, a modern Romeo and Juliet set among New York street gangs, won Best Picture?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "West Side Story"
+      }
+     ],
+     "note": "1961",
+     "id": "f4982c29"
+    },
+    {
+     "q": "Which 2008 film, about a Mumbai teenager on a TV quiz show, won Best Picture?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Slumdog Millionaire"
+      }
+     ],
+     "note": "2008",
+     "id": "e68e458a"
+    },
+    {
+     "q": "Which actress won Best Actress for playing Margaret Thatcher in The Iron Lady?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Meryl Streep"
+      }
+     ],
+     "note": "2011",
+     "id": "63267ff7"
+    },
+    {
+     "q": "Who became the first woman to win the Best Director Oscar, for The Hurt Locker?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kathryn Bigelow"
+      }
+     ],
+     "note": "2009 film, won at the 2010 ceremony",
+     "id": "4c607107"
+    }
+   ]
+  }
+ ]
+}
