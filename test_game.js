@@ -176,6 +176,7 @@ const tests = {
     assert.strictEqual(fastestTeam(Q, { ticks: [[0, 2], [0, 2]] }, [9, null, 9]), 0); // same time: the lower team number
     assert.strictEqual(fastestTeam(Q, { ticks: [[0], [0]] }, [null]), null); // no lock time, no bonus
     assert.strictEqual(fastestTeam({ ...Q, mode: 'one' }, { ticks: [[0], [0]] }, [1]), null); // closest-number questions never get it
+    assert.strictEqual(fastestTeam({ ...Q, points: 0 }, { ticks: [[0], [0]] }, [1]), null); // nor the no-points practice question
   },
   'the bonus adds a point and shows in the results'() {
     const rounds = [{ questions: [{ id: 'q', points: 4, parts: [{}, {}] }] }];

@@ -343,8 +343,9 @@ function rQ({ r, q }) {
   const card = h('div', { class: 'card' + (res.rev ? ' rev' : '') });
   const fast = () => { // ⚡ the fastest fully correct team gets +1 (setup switch); never for closest-number or act-it-out
     const at = S.teams.map((_, t) => (((L && L.answers[key]) || {})[t] || {}).at ?? null);
-    res.bonus = S.fastBonus && res.rev && !R.charades ? fastestTeam(Q, res, at) : null;
-    if ($('fastnote')) $('fastnote').textContent = res.bonus != null ? `⚡ Fastest correct: ${S.teams[res.bonus]} +1` : '';
+    if (L || !res.rev) res.bonus = S.fastBonus && res.rev && !R.charades ? fastestTeam(Q, res, at) : null; // no lock times yet (page just reloaded): keep the bonus already worked out
+    const note = card.querySelector('#fastnote'); // the card isn't on the page yet on the first draw
+    if (note) note.textContent = res.bonus != null ? `⚡ Fastest correct: ${S.teams[res.bonus]} +1` : '';
   };
   const commit = () => { fast(); save(); updateBoard(); pushView(); };
   const teamChips = (isOn, onPick, isOff = () => false) => S.teams.map((n, t) => h('button', { class: 'chip' + (isOn(t) ? ' on' : '') + (isOff(t) ? ' off' : ''), style: `--c:${col(t)}`, onclick: e => { if (isOff(t)) return; onPick(t); e.currentTarget.parentNode.replaceWith(chipRow(isOn, onPick, isOff)); } }, n));

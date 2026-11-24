@@ -101,7 +101,7 @@ function questionResults(Q, res, teams) {
 // Fastest-correct bonus: among teams the host marked right on every answer part (Daily Double wagerers excluded), the one
 // whose locked answer was proposed first; at = each team's lock time from the server. Closest-number questions never get it.
 function fastestTeam(Q, res, at) {
-  if (Q.mode === 'one') return null;
+  if (Q.mode === 'one' || !Q.points) return null; // closest-number questions and the no-points practice question
   const dd = (res.dd && res.dd.entries) || {};
   let best = null;
   (at || []).forEach((t0, t) => {
