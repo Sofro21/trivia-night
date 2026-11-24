@@ -1,0 +1,465 @@
+{
+ "title": "Animal Kingdom",
+ "categories": [
+  {
+   "title": "Mammals",
+   "emoji": "🐘",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the largest animal living on land?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Elephant"
+      }
+     ],
+     "note": "Accept: African elephant",
+     "id": "77b71bb5"
+    },
+    {
+     "q": "Which African animal looks like a horse with black-and-white stripes?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Zebra"
+      }
+     ],
+     "id": "8e8cafce"
+    },
+    {
+     "q": "Which desert animal stores fat in the hump on its back?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Camel"
+      }
+     ],
+     "note": "Accept: Dromedary",
+     "id": "60298428"
+    },
+    {
+     "q": "What is a baby goat called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kid"
+      }
+     ],
+     "id": "5df1f215"
+    },
+    {
+     "q": "What plant do giant pandas mainly eat?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bamboo"
+      }
+     ],
+     "id": "5d7f87d1"
+    },
+    {
+     "q": "Which Australian marsupial eats eucalyptus leaves and sleeps up to 20 hours a day?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Koala"
+      }
+     ],
+     "id": "3e6bbcf0"
+    },
+    {
+     "q": "Which egg-laying Australian mammal has a bill like a duck?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Platypus"
+      }
+     ],
+     "id": "8d99a20f"
+    },
+    {
+     "q": "What is a group of lions called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pride"
+      }
+     ],
+     "id": "f65dd6ae"
+    },
+    {
+     "q": "What is the largest species of primate?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gorilla"
+      }
+     ],
+     "id": "ace99fa5"
+    },
+    {
+     "q": "What is the largest rodent in the world?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Capybara"
+      }
+     ],
+     "id": "a0166aeb"
+    }
+   ]
+  },
+  {
+   "title": "Birds",
+   "emoji": "🦜",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which farm bird lays the eggs people most often eat?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Chicken"
+      }
+     ],
+     "note": "Accept: Hen",
+     "id": "e6a59125"
+    },
+    {
+     "q": "Which nocturnal bird is famous for hooting and can turn its head almost all the way round?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Owl"
+      }
+     ],
+     "id": "9bd238f5"
+    },
+    {
+     "q": "Which colourful bird is famous for mimicking human speech?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Parrot"
+      }
+     ],
+     "id": "2298df14"
+    },
+    {
+     "q": "Which bird is the national bird of the United States?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bald eagle"
+      }
+     ],
+     "id": "83e7ef5c"
+    },
+    {
+     "q": "What is the largest living bird?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ostrich"
+      }
+     ],
+     "id": "9b16dc0e"
+    },
+    {
+     "q": "Which white bird is a traditional symbol of peace?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dove"
+      }
+     ],
+     "id": "bcaa1db9"
+    },
+    {
+     "q": "Which tiny bird, able to hover and fly backwards, beats its wings dozens of times per second?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hummingbird"
+      }
+     ],
+     "id": "c4707cf8"
+    },
+    {
+     "q": "Which flightless bird is a national symbol of New Zealand?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kiwi"
+      }
+     ],
+     "id": "3123f791"
+    },
+    {
+     "q": "What is a group of crows traditionally called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A murder"
+      }
+     ],
+     "id": "43a85704"
+    },
+    {
+     "q": "Which bird has the largest wingspan of any living bird?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Wandering albatross"
+      }
+     ],
+     "note": "Accept: Albatross",
+     "id": "a3d7832a"
+    }
+   ]
+  },
+  {
+   "title": "Sea Life",
+   "emoji": "🐙",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which sea creature has eight arms?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Octopus"
+      }
+     ],
+     "id": "d0ee741b"
+    },
+    {
+     "q": "What type of fish is Nemo in the film Finding Nemo?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Clownfish"
+      }
+     ],
+     "id": "472352a7"
+    },
+    {
+     "q": "Which intelligent sea mammal communicates with clicks and whistles?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dolphin"
+      }
+     ],
+     "id": "5427f28e"
+    },
+    {
+     "q": "What gas do fish take from the water through their gills?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Oxygen"
+      }
+     ],
+     "id": "f672a1ee"
+    },
+    {
+     "q": "What is a baby seal called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pup"
+      }
+     ],
+     "id": "10907a66"
+    },
+    {
+     "q": "What is a group of fish swimming together called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "School"
+      }
+     ],
+     "id": "da02c4d0",
+     "note": "Accept: Shoal"
+    },
+    {
+     "q": "Coral reefs are built by tiny animals called what?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Polyps"
+      }
+     ],
+     "note": "Accept: Coral polyps",
+     "id": "10e0ba15"
+    },
+    {
+     "q": "What is the largest species of fish in the world?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Whale shark"
+      }
+     ],
+     "id": "6c5eb35a"
+    },
+    {
+     "q": "Which Arctic whale has a long spiral tusk and is nicknamed the \"unicorn of the sea\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Narwhal"
+      }
+     ],
+     "id": "da7e411f"
+    },
+    {
+     "q": "In seahorses, which parent gives birth to the babies?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The father"
+      }
+     ],
+     "note": "Accept: Male",
+     "id": "0bae73c8"
+    }
+   ]
+  },
+  {
+   "title": "Insects & Reptiles",
+   "emoji": "🦎",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "How many legs does an adult insect have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Six"
+      }
+     ],
+     "id": "a1874586"
+    },
+    {
+     "q": "Which insect makes honey?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bee"
+      }
+     ],
+     "note": "Accept: Honeybee",
+     "id": "2ee55931"
+    },
+    {
+     "q": "What does a caterpillar turn into?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Butterfly"
+      }
+     ],
+     "note": "Accept: Moth",
+     "id": "1f010694"
+    },
+    {
+     "q": "Which reptile carries its shell on its back?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Turtle"
+      }
+     ],
+     "note": "Accept: Tortoise",
+     "id": "92b512c0"
+    },
+    {
+     "q": "Which lizard can change colour and has a long, sticky tongue?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Chameleon"
+      }
+     ],
+     "id": "468701e7"
+    },
+    {
+     "q": "What is the largest living species of lizard?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Komodo dragon"
+      }
+     ],
+     "id": "5f885823"
+    },
+    {
+     "q": "What is the name of the life stage between caterpillar and adult butterfly?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pupa"
+      }
+     ],
+     "note": "Accept: Chrysalis. Not cocoon (that is a moth's silk case)",
+     "id": "2f5bf6ea"
+    },
+    {
+     "q": "What is the largest living reptile?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Saltwater crocodile"
+      }
+     ],
+     "note": "Accept: Estuarine crocodile",
+     "id": "c8945d29"
+    },
+    {
+     "q": "How many wings does a true fly, such as a housefly, have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Two"
+      }
+     ],
+     "id": "827c8bb9"
+    },
+    {
+     "q": "Which snake species is the longest in the world?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Reticulated python"
+      }
+     ],
+     "id": "41794620"
+    }
+   ]
+  }
+ ]
+}
