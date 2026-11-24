@@ -1,6 +1,6 @@
 // Checks for game.js. Run: node test_game.js
 const assert = require('assert');
-const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId, screenView, parseSheet, sheetToQuestions, gameToSheet } = require('./game.js');
+const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId, screenView, parseSheet, sheetToQuestions, gameToSheet, questionResults, fastestTeam } = require('./game.js');
 
 const tests = {
   'points follow the category rule unless a question overrides them'() {
@@ -168,6 +168,29 @@ const tests = {
     assert.deepStrictEqual(order(tie), ['Blue', 'Gold', 'Red']);
     assert.strictEqual(tie.tied, true);
     assert.deepStrictEqual(tie.standings.map(s => s.rank), [3, 1, 1]); // tied teams share a rank number
+  },
+  'the fastest fully correct team gets the bonus'() {
+    const Q = { points: 4, parts: [{}, {}] };
+    const res = { ticks: [[0, 1, 2], [0, 1]], dd: { entries: { 1: { wager: 2 } } } }; // 0 and 1 got both parts, 1 wagered, 2 got one part
+    assert.strictEqual(fastestTeam(Q, res, [30, 10, 5]), 0); // 1 was quicker but wagered; 2 was quickest but only half right
+    assert.strictEqual(fastestTeam(Q, { ticks: [[0, 2], [0, 2]] }, [9, null, 9]), 0); // same time: the lower team number
+    assert.strictEqual(fastestTeam(Q, { ticks: [[0], [0]] }, [null]), null); // no lock time, no bonus
+    assert.strictEqual(fastestTeam({ ...Q, mode: 'one' }, { ticks: [[0], [0]] }, [1]), null); // closest-number questions never get it
+  },
+  'the bonus adds a point and shows in the results'() {
+    const rounds = [{ questions: [{ id: 'q', points: 4, parts: [{}, {}] }] }];
+    const res = { q: { ticks: [[0, 1], [0]], bonus: 0 } };
+    assert.deepStrictEqual(scoreResults(res, rounds, 2), [5, 2]);
+    assert.deepStrictEqual(questionResults(rounds[0].questions[0], res.q, 2)[0], { parts: [true, true], points: 5, bonus: true });
+  },
+  'pasted text with semicolons or stray quote marks is read as people mean it'() {
+    assert.deepStrictEqual(parseSheet('Question;Answer\nCapital of France?;Paris'), [['Question', 'Answer'], ['Capital of France?', 'Paris']]);
+    assert.deepStrictEqual(parseSheet('Question\tAnswer\n"May the Force be with you" - which film?\tStar Wars\n"\tditto'),
+      [['Question', 'Answer'], ['"May the Force be with you" - which film?', 'Star Wars'], ['"', 'ditto']]);
+  },
+  'the paste preview names the answer columns it found'() {
+    const { answerColumns } = sheetToQuestions(parseSheet('Question,Song,Notes,Points\nQ,S,N,1'), () => 'questions');
+    assert.deepStrictEqual(answerColumns, ['Song', 'Notes']);
   },
 };
 

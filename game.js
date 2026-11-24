@@ -46,6 +46,7 @@ function scoreResults(res, rounds, teams) {
   for (const [k, r] of Object.entries(res)) {
     const Q = byId[k];
     if (!Q) continue;
+    if (Number.isInteger(r.bonus) && r.bonus < teams) s[r.bonus] += 1; // fastest-correct bonus
     const dd = (r.dd && r.dd.entries) || {};
     for (const [t, e] of Object.entries(dd)) if (e.outcome) s[t] += (e.outcome === 'right' ? 1 : -1) * e.wager;
     (r.ticks || []).slice(0, Q.parts.length).forEach(ts => ts.forEach(t => { if (!(t in dd)) s[t] += Q.points / Q.parts.length; })); // teams that wagered are scored only by their wager
@@ -62,6 +63,10 @@ function migrateResults(res, rounds) {
   }
   return out;
 }
+
+// The warm-up before Round 1: the full phone flow, worth nothing
+const practiceRound = () => ({ practice: true, title: 'Practice', emoji: '🧪', blurb: 'A warm-up: try answering on your phone. No points.', scoring: 'No points',
+  questions: [{ id: 'practice', q: 'Practice: what colour is a ripe banana?', points: 0, parts: [{ label: 'Answer', answer: 'Yellow' }] }] });
 
 // Included categories with questions become the rounds index.html plays (same shape the old questions.js produced)
 function gameToRounds(game) {
@@ -88,8 +93,22 @@ function questionResults(Q, res, teams) {
   return Array.from({ length: teams }, (_, t) => {
     const parts = Q.parts.map((_, i) => ((res.ticks || [])[i] || []).includes(t)), e = dd[t];
     return e ? { parts, dd: { wager: e.wager, outcome: e.outcome }, points: e.outcome ? (e.outcome === 'right' ? 1 : -1) * e.wager : 0 }
+      : res.bonus === t ? { parts, points: parts.filter(Boolean).length * pp + 1, bonus: true }
       : { parts, points: parts.filter(Boolean).length * pp };
   });
+}
+
+// Fastest-correct bonus: among teams the host marked right on every answer part (Daily Double wagerers excluded), the one
+// whose locked answer was proposed first; at = each team's lock time from the server. Closest-number questions never get it.
+function fastestTeam(Q, res, at) {
+  if (Q.mode === 'one') return null;
+  const dd = (res.dd && res.dd.entries) || {};
+  let best = null;
+  (at || []).forEach((t0, t) => {
+    const right = Q.parts.every((_, i) => ((res.ticks || [])[i] || []).includes(t));
+    if (t0 != null && right && !(t in dd) && (best == null || t0 < at[best])) best = t;
+  });
+  return best;
 }
 
 // ---------- TV screen ----------
@@ -102,7 +121,9 @@ function screenView(st, x) {
   const v = { step: st.t, game: x.title, players: x.players || [], tied: order.length > 1 && s[order[0]] === s[order[1]] && w == null,
     standings: x.teams.map((name, t) => ({ team: t, name, score: s[t], rank: 1 + s.filter(y => y > s[t]).length, place: order.indexOf(t) })) };
   const R = x.rounds[st.r];
-  if (R && (st.t === 'intro' || st.t === 'q')) v.round = { title: R.title, emoji: R.emoji, blurb: R.blurb, scoring: R.scoring, n: st.r + 1, of: x.rounds.length, charades: !!R.charades };
+  const real = x.rounds.filter(r => !r.practice); // round numbers don't count the practice question
+  if (R && (st.t === 'intro' || st.t === 'q')) v.round = { title: R.title, emoji: R.emoji, blurb: R.blurb, scoring: R.scoring, n: real.indexOf(R) + 1, of: real.length, charades: !!R.charades, practice: !!R.practice };
+  v.scale = x.scale || 1; // TV text size, set with A- / A+ on the host
   if (st.t === 'q') {
     const Q = R.questions[st.q], res = x.res[Q.id] || {}, dd = (res.dd && res.dd.entries) || {};
     if (res.dd && !res.dd.started) return { ...v, step: 'dd', dd: Object.keys(dd).map(t => x.teams[t]) };
@@ -128,12 +149,17 @@ const MEDIA_WORDS = { song: 'audio', audio: 'audio', video: 'video', clip: 'vide
 
 // Text copied from Google Sheets / Excel (tabs) or a CSV file -> rows of trimmed cells; quoted cells may hold commas, tabs and line breaks
 function parseSheet(text) {
-  const s = String(text || '').replace(/\r\n?/g, '\n'), d = s.split('\n', 1)[0].includes('\t') ? '\t' : ',';
+  const s = String(text || '').replace(/\r\n?/g, '\n'), first = s.split('\n', 1)[0];
+  const d = first.includes('\t') ? '\t' : first.split(';').length > first.split(',').length ? ';' : ','; // European Excel saves CSV with ;
+  const closes = i => { // a quote opens a quoted cell only if a closing quote ends that cell; otherwise it's just text
+    for (let j = i + 1; j < s.length; j++) if (s[j] === '"') { if (s[j + 1] === '"') j++; else return j + 1 === s.length || s[j + 1] === d || s[j + 1] === '\n'; }
+    return false;
+  };
   const rows = []; let row = [], cell = '', quoted = false;
   for (let i = 0; i < s.length; i++) {
     const ch = s[i];
     if (quoted) { if (ch !== '"') cell += ch; else if (s[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
-    else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === '"' && cell === '' && closes(i)) quoted = true;
     else if (ch === d) { row.push(cell); cell = ''; }
     else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
     else cell += ch;
@@ -142,7 +168,7 @@ function parseSheet(text) {
   return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
 }
 
-// rows (first = header) -> { items: [{ category, question }], problems: ['Row 3: …'] }
+// rows (first = header) -> { items: [{ category, question }], problems: ['Row 3: …'], answerColumns: ['Song', …] }
 // kindOf(category title or null) -> 'questions' | 'closest' | 'act'; mediaOf(category) -> the media type to use when a row doesn't say
 function sheetToQuestions(rows, kindOf, mediaOf = () => 'video') {
   const [head = [], ...body] = rows, col = {}, answers = [], items = [], problems = [];
@@ -169,7 +195,7 @@ function sheetToQuestions(rows, kindOf, mediaOf = () => 'video') {
     }
     items.push({ category, question: q });
   });
-  return { items, problems };
+  return { items, problems, answerColumns: answers.map(([label]) => label) };
 }
 
 // The whole game as CSV text, in the same columns the paste understands (so an export can be pasted back in)
@@ -187,4 +213,4 @@ function gameToSheet(game) {
 }
 
 if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId,
-  questionResults, screenView, parseSheet, sheetToQuestions, gameToSheet };
+  questionResults, fastestTeam, practiceRound, screenView, parseSheet, sheetToQuestions, gameToSheet };
