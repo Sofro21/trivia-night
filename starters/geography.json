@@ -1,0 +1,467 @@
+{
+ "title": "Around the World",
+ "categories": [
+  {
+   "title": "Capital Cities",
+   "emoji": "🏛️",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the capital of France?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Paris"
+      }
+     ],
+     "id": "7b6dacfa"
+    },
+    {
+     "q": "What is the capital of Japan?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tokyo"
+      }
+     ],
+     "id": "5d3b1cbf"
+    },
+    {
+     "q": "What is the capital of Italy?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rome"
+      }
+     ],
+     "id": "a7b746db"
+    },
+    {
+     "q": "What is the capital of Egypt?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cairo"
+      }
+     ],
+     "id": "8289fd3b"
+    },
+    {
+     "q": "What is the capital of Canada?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ottawa"
+      }
+     ],
+     "id": "6cb6f575"
+    },
+    {
+     "q": "What is the capital of Australia?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Canberra"
+      }
+     ],
+     "id": "2750e68b"
+    },
+    {
+     "q": "What is the capital of Brazil?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Brasília"
+      }
+     ],
+     "note": "Accept: Brasilia",
+     "id": "81c8b2b7"
+    },
+    {
+     "q": "What is the capital of Turkey?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ankara"
+      }
+     ],
+     "id": "b6a06747"
+    },
+    {
+     "q": "What is the capital of Switzerland?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bern"
+      }
+     ],
+     "note": "Accept: Berne",
+     "id": "4dbf1224"
+    },
+    {
+     "q": "What is the capital of Mongolia?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ulaanbaatar"
+      }
+     ],
+     "note": "Accept: Ulan Bator, Ulaanbataar",
+     "id": "a4222056"
+    }
+   ]
+  },
+  {
+   "title": "Rivers, Mountains & Seas",
+   "emoji": "🏔️",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which is the highest mountain in the world above sea level?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mount Everest"
+      }
+     ],
+     "note": "Accept: Everest",
+     "id": "25a242cd"
+    },
+    {
+     "q": "Which ocean lies between Europe and North America?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Atlantic Ocean"
+      }
+     ],
+     "note": "Accept: Atlantic",
+     "id": "95a264e4"
+    },
+    {
+     "q": "Which famous river flows through Egypt, past Cairo, to the Mediterranean?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Nile"
+      }
+     ],
+     "note": "Accept: Nile",
+     "id": "9f9b9fff"
+    },
+    {
+     "q": "Which huge river flows through the rainforest of northern South America?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Amazon"
+      }
+     ],
+     "note": "Accept: Amazon",
+     "id": "a1bc5eea"
+    },
+    {
+     "q": "Which river flows through London?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The River Thames"
+      }
+     ],
+     "note": "Accept: Thames",
+     "id": "b73cc7a4"
+    },
+    {
+     "q": "Which sea lies between southern Europe and North Africa?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Mediterranean Sea"
+      }
+     ],
+     "note": "Accept: Mediterranean",
+     "id": "4ce23fb8"
+    },
+    {
+     "q": "What is the highest mountain in the Alps?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mont Blanc"
+      }
+     ],
+     "id": "ce0f86d5"
+    },
+    {
+     "q": "Which river flows through the capital cities Vienna, Budapest and Belgrade?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Danube"
+      }
+     ],
+     "note": "Accept: Danube",
+     "id": "6a7ca54e"
+    },
+    {
+     "q": "In which country is Mount Kilimanjaro, Africa's highest mountain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tanzania"
+      }
+     ],
+     "id": "2b4783e3"
+    },
+    {
+     "q": "Which lake in Russia is the deepest in the world?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lake Baikal"
+      }
+     ],
+     "note": "Accept: Baikal",
+     "id": "17054812"
+    }
+   ]
+  },
+  {
+   "title": "Countries & Borders",
+   "emoji": "🗺️",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which is the largest country in the world by area?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Russia"
+      }
+     ],
+     "id": "902aef28"
+    },
+    {
+     "q": "Which European country is shaped like a boot?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Italy"
+      }
+     ],
+     "id": "40ae3cbf"
+    },
+    {
+     "q": "Which country lies directly north of the United States?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Canada"
+      }
+     ],
+     "id": "11fae948"
+    },
+    {
+     "q": "Which country lies directly west of Spain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Portugal"
+      }
+     ],
+     "id": "1d1b2a70"
+    },
+    {
+     "q": "Which South American country has Portuguese as its official language?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Brazil"
+      }
+     ],
+     "id": "d24f608c"
+    },
+    {
+     "q": "Which country is made up mainly of two large islands called the North Island and the South Island?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "New Zealand"
+      }
+     ],
+     "id": "cd6cb37f"
+    },
+    {
+     "q": "Which Southeast Asian country was known as Siam until 1939?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thailand"
+      }
+     ],
+     "id": "be38ab7f"
+    },
+    {
+     "q": "Which country completely surrounds the small mountain kingdom of Lesotho?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "South Africa"
+      }
+     ],
+     "id": "a0692729"
+    },
+    {
+     "q": "Which is the largest landlocked country in the world by area?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kazakhstan"
+      }
+     ],
+     "id": "7eaa7dc7"
+    },
+    {
+     "q": "Which is the largest country in Africa by area?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Algeria"
+      }
+     ],
+     "id": "24864be0"
+    }
+   ]
+  },
+  {
+   "title": "Famous Landmarks",
+   "emoji": "🗽",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In which city is the Eiffel Tower?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Paris"
+      }
+     ],
+     "id": "4b72b01f"
+    },
+    {
+     "q": "In which US city is the Statue of Liberty?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "New York"
+      }
+     ],
+     "note": "Accept: New York City",
+     "id": "d29abcec"
+    },
+    {
+     "q": "In which country are the Great Pyramids of Giza?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Egypt"
+      }
+     ],
+     "id": "aa85942f"
+    },
+    {
+     "q": "In which Italian city is the Colosseum?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rome"
+      }
+     ],
+     "id": "ca809e3e"
+    },
+    {
+     "q": "In which country is the Taj Mahal?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "India"
+      }
+     ],
+     "id": "77783cab"
+    },
+    {
+     "q": "In which country is the ancient Inca citadel of Machu Picchu?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Peru"
+      }
+     ],
+     "id": "9f71b228"
+    },
+    {
+     "q": "In which Brazilian city does the statue of Christ the Redeemer overlook the bay?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rio de Janeiro"
+      }
+     ],
+     "note": "Accept: Rio",
+     "id": "41ca02b0"
+    },
+    {
+     "q": "In which country is the temple complex of Angkor Wat?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cambodia"
+      }
+     ],
+     "id": "883e2423"
+    },
+    {
+     "q": "In which country is the ancient rose-red rock-cut city of Petra?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jordan"
+      }
+     ],
+     "id": "f447e041"
+    },
+    {
+     "q": "In which country is the fairytale Neuschwanstein Castle?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Germany"
+      }
+     ],
+     "note": "Accept: Bavaria",
+     "id": "b7bb1f4d"
+    }
+   ]
+  }
+ ]
+}
