@@ -1,0 +1,611 @@
+{
+ "title": "Christmas & Holidays",
+ "categories": [
+  {
+   "title": "Christmas Songs",
+   "emoji": "🎄",
+   "blurb": "Listen to the clip. Name the song and the artist.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "All I Want for Christmas Is You"
+      },
+      {
+       "label": "Artist",
+       "answer": "Mariah Carey"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "yXQViqx6GMY",
+       "aAkMkVFwAoo"
+      ],
+      "start": 25
+     },
+     "note": "1994",
+     "id": "1c491e87"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Jingle Bell Rock"
+      },
+      {
+       "label": "Artist",
+       "answer": "Bobby Helms"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "ZnDmmiiFSUU",
+       "nIhs1T7OcZg"
+      ],
+      "start": 30
+     },
+     "note": "1957",
+     "id": "0242d7c8"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Last Christmas"
+      },
+      {
+       "label": "Artist",
+       "answer": "Wham!"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "E8gmARGvPlI",
+       "x1js8c-njcw"
+      ],
+      "start": 60
+     },
+     "note": "1984",
+     "id": "3cf5e7ba"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Rockin' Around the Christmas Tree"
+      },
+      {
+       "label": "Artist",
+       "answer": "Brenda Lee"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "TFsZy9t-qDc",
+       "1qYz7rfgLWE"
+      ],
+      "start": 20
+     },
+     "note": "1958",
+     "id": "5f1041eb"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Merry Christmas Everyone"
+      },
+      {
+       "label": "Artist",
+       "answer": "Shakin' Stevens"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "N-PyWfVkjZc",
+       "ZeyHl1tQeaQ"
+      ],
+      "start": 45
+     },
+     "note": "1985",
+     "id": "0bdfea74"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Do They Know It's Christmas?"
+      },
+      {
+       "label": "Artist",
+       "answer": "Band Aid"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "RH-xd5bPKTA",
+       "bjQzJAKxTrE"
+      ],
+      "start": 60
+     },
+     "note": "1984",
+     "id": "5715716a"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Fairytale of New York"
+      },
+      {
+       "label": "Artist",
+       "answer": "The Pogues"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "j9jbdgZidu8",
+       "3-m2nmCSpzU"
+      ],
+      "start": 100
+     },
+     "note": "1987. Accept: The Pogues and Kirsty MacColl",
+     "id": "12e8f7bc"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Wonderful Christmastime"
+      },
+      {
+       "label": "Artist",
+       "answer": "Paul McCartney"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "94Ye-3C1FC8",
+       "oMofD15zUus"
+      ],
+      "start": 60
+     },
+     "note": "1979",
+     "id": "51554789"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Run Rudolph Run"
+      },
+      {
+       "label": "Artist",
+       "answer": "Chuck Berry"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "YiadNVhaGwk",
+       "SqVtqbzTdVs"
+      ],
+      "start": 30
+     },
+     "note": "1958",
+     "id": "ec6bff80"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Santa Claus Is Comin' to Town"
+      },
+      {
+       "label": "Artist",
+       "answer": "Bruce Springsteen"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "76WFkKp8Tjs",
+       "iSgEDKjmT5o"
+      ],
+      "start": 40
+     },
+     "note": "Springsteen's live version, recorded 1975, first released 1981. Accept: Santa Claus Is Coming to Town",
+     "id": "034e5379"
+    }
+   ]
+  },
+  {
+   "title": "Christmas Movies",
+   "emoji": "🎅",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In The Polar Express (2004), where is the magical train headed on Christmas Eve?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The North Pole"
+      }
+     ],
+     "note": "Year: 2004",
+     "id": "509889ba"
+    },
+    {
+     "q": "In the 2003 film Elf, what is the name of the character played by Will Ferrell?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Buddy"
+      }
+     ],
+     "note": "Accept: Buddy the Elf",
+     "id": "00aea21a"
+    },
+    {
+     "q": "In How the Grinch Stole Christmas!, what is the name of the Grinch's dog?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Max"
+      }
+     ],
+     "id": "de6c3a81"
+    },
+    {
+     "q": "In The Nightmare Before Christmas, who is the Pumpkin King of Halloween Town?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jack Skellington"
+      }
+     ],
+     "note": "Accept: Jack",
+     "id": "5793f280"
+    },
+    {
+     "q": "In A Christmas Story (1983), what gift does Ralphie desperately want?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A Red Ryder BB gun"
+      }
+     ],
+     "note": "Accept: BB gun, air rifle",
+     "id": "404591cc"
+    },
+    {
+     "q": "In Miracle on 34th Street (1947), at which department store does Kris Kringle work as Santa?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Macy's"
+      }
+     ],
+     "id": "f77218d6"
+    },
+    {
+     "q": "In It's a Wonderful Life (1946), what is the name of the angel who is trying to earn his wings?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Clarence"
+      }
+     ],
+     "note": "Accept: Clarence Odbody",
+     "id": "2177fe59"
+    },
+    {
+     "q": "Which actor plays the Prime Minister who dances through 10 Downing Street in Love Actually (2003)?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hugh Grant"
+      }
+     ],
+     "id": "514f4dca"
+    },
+    {
+     "q": "In The Muppet Christmas Carol (1992), which Muppet plays Bob Cratchit?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kermit the Frog"
+      }
+     ],
+     "note": "Accept: Kermit",
+     "id": "e8a8fce4"
+    },
+    {
+     "q": "In the 1964 TV special Rudolph the Red-Nosed Reindeer, what does the elf Hermey want to become instead of making toys?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A dentist"
+      }
+     ],
+     "id": "ef659e9e"
+    }
+   ]
+  },
+  {
+   "title": "Traditions Around the World",
+   "emoji": "🌍",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What plant do people traditionally hang in a doorway at Christmas to kiss beneath?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mistletoe"
+      }
+     ],
+     "id": "9eb92945"
+    },
+    {
+     "q": "Which country is traditionally credited with starting the custom of the decorated Christmas tree?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Germany"
+      }
+     ],
+     "id": "cdfd1736"
+    },
+    {
+     "q": "What is 26 December called in the United Kingdom?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Boxing Day"
+      }
+     ],
+     "id": "0ac28ee3"
+    },
+    {
+     "q": "For how many days does the Jewish festival of Hanukkah last?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Eight"
+      }
+     ],
+     "note": "Accept: 8",
+     "id": "c85dfaff"
+    },
+    {
+     "q": "In Japan, a fast-food chain's fried chicken is a popular Christmas meal. Which chain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "KFC"
+      }
+     ],
+     "note": "Accept: Kentucky Fried Chicken",
+     "id": "fbb430b3"
+    },
+    {
+     "q": "In Italy, which kindly witch brings gifts to children on the eve of Epiphany?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "La Befana"
+      }
+     ],
+     "note": "Accept: Befana",
+     "id": "e21d363e"
+    },
+    {
+     "q": "What is the name of the Mexican nine-night celebration before Christmas that re-enacts Mary and Joseph's search for lodging?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Las Posadas"
+      }
+     ],
+     "note": "Accept: Posadas",
+     "id": "a2b5e72d"
+    },
+    {
+     "q": "On which date is St Lucia's Day celebrated in Sweden, with girls wearing candle crowns?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "13 December"
+      }
+     ],
+     "note": "Accept: December 13th",
+     "id": "95fcf349"
+    },
+    {
+     "q": "On which date does the week-long festival of Kwanzaa begin?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "26 December"
+      }
+     ],
+     "note": "Accept: December 26th",
+     "id": "9c9f373f"
+    },
+    {
+     "q": "What do people in Iceland traditionally give each other on Christmas Eve, in the tradition known as the Jólabókaflóð?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Books"
+      }
+     ],
+     "id": "dd5a910e"
+    }
+   ]
+  },
+  {
+   "title": "Winter & Holiday Trivia",
+   "emoji": "❄️",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the name of the reindeer with the famous red nose?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rudolph"
+      }
+     ],
+     "id": "645f3800"
+    },
+    {
+     "q": "In the poem 'A Visit from St. Nicholas', how many reindeer pull Santa's sleigh before Rudolph joins them?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Eight"
+      }
+     ],
+     "note": "Accept: 8",
+     "id": "d8431f5b"
+    },
+    {
+     "q": "In the song 'Frosty the Snowman', what are Frosty's eyes made of?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Coal"
+      }
+     ],
+     "id": "49b33921"
+    },
+    {
+     "q": "In 'The Twelve Days of Christmas', what did my true love give to me on the first day?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A partridge in a pear tree"
+      }
+     ],
+     "note": "Accept: A partridge",
+     "id": "a43a52b2"
+    },
+    {
+     "q": "In A Christmas Carol, what is the name of Scrooge's dead business partner, whose ghost visits him first?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jacob Marley"
+      }
+     ],
+     "note": "Accept: Marley",
+     "id": "e7e454c6"
+    },
+    {
+     "q": "Which red-leaved plant, native to Mexico, is the traditional Christmas flower?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Poinsettia"
+      }
+     ],
+     "id": "de67438b"
+    },
+    {
+     "q": "Which Russian composer wrote the ballet The Nutcracker?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tchaikovsky"
+      }
+     ],
+     "note": "Accept: Pyotr Ilyich Tchaikovsky",
+     "id": "8e7d242a"
+    },
+    {
+     "q": "Which three gifts did the Three Wise Men bring to the baby Jesus?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gold, frankincense and myrrh"
+      }
+     ],
+     "note": "Accept all three",
+     "id": "6f3e90b3"
+    },
+    {
+     "q": "Who is traditionally credited with writing 'A Visit from St. Nicholas', better known as 'Twas the Night Before Christmas'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Clement Clarke Moore"
+      }
+     ],
+     "note": "Accept: Clement Moore",
+     "id": "a18cf9cc"
+    },
+    {
+     "q": "In which country was the carol 'Silent Night' first performed, in 1818?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Austria"
+      }
+     ],
+     "id": "36b47dfe"
+    }
+   ]
+  }
+ ]
+}
