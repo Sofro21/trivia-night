@@ -1,0 +1,477 @@
+{
+ "title": "General Knowledge: Brain Busters",
+ "categories": [
+  {
+   "title": "Science",
+   "emoji": "🔬",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the chemical symbol for sodium?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Na"
+      }
+     ],
+     "id": "0d729204"
+    },
+    {
+     "q": "Which organ of the human body produces insulin?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pancreas"
+      }
+     ],
+     "id": "82770d09"
+    },
+    {
+     "q": "Which type of blood vessel carries blood away from the heart?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Arteries"
+      }
+     ],
+     "note": "Accept: Artery",
+     "id": "0a0543a6"
+    },
+    {
+     "q": "What is the SI unit of force?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Newton"
+      }
+     ],
+     "id": "d33b775f"
+    },
+    {
+     "q": "What is the chemical symbol for potassium?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "K"
+      }
+     ],
+     "id": "9f53b0d4"
+    },
+    {
+     "q": "What is the most abundant gas in Earth's atmosphere?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Nitrogen"
+      }
+     ],
+     "id": "c417d70a"
+    },
+    {
+     "q": "What is the name for the process in which a solid turns directly into a gas without becoming a liquid?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sublimation"
+      }
+     ],
+     "id": "90fd283e"
+    },
+    {
+     "q": "Which astronomer proposed three laws of planetary motion, showing that planets orbit the Sun in ellipses?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Johannes Kepler"
+      }
+     ],
+     "note": "Accept: Kepler",
+     "id": "41b466fe"
+    },
+    {
+     "q": "What is the SI unit of electrical capacitance?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Farad"
+      }
+     ],
+     "id": "0cb62dd1"
+    },
+    {
+     "q": "Which particle carries the electromagnetic force?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Photon"
+      }
+     ],
+     "id": "dc3281bc"
+    }
+   ]
+  },
+  {
+   "title": "History",
+   "emoji": "📜",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which ancient civilization built the mountain citadel of Machu Picchu?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Inca"
+      }
+     ],
+     "note": "Accept: Incas, Inca Empire",
+     "id": "45c94bce"
+    },
+    {
+     "q": "In which year did the Berlin Wall fall?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "1989"
+      }
+     ],
+     "id": "4662eb9c"
+    },
+    {
+     "q": "Which pharaoh's tomb was discovered by Howard Carter in 1922?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tutankhamun"
+      }
+     ],
+     "note": "Accept: King Tut",
+     "id": "dc8c241a"
+    },
+    {
+     "q": "At which 1066 battle did William the Conqueror defeat King Harold?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Battle of Hastings"
+      }
+     ],
+     "note": "Accept: Hastings",
+     "id": "450ce6c8"
+    },
+    {
+     "q": "Which English king was forced to seal the Magna Carta in 1215?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "King John"
+      }
+     ],
+     "note": "Accept: John",
+     "id": "ec8689c7"
+    },
+    {
+     "q": "Which Roman general famously crossed the Rubicon river in 49 BC?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Julius Caesar"
+      }
+     ],
+     "note": "Accept: Caesar",
+     "id": "62de741f"
+    },
+    {
+     "q": "Which leader united the Mongol tribes and founded the Mongol Empire in 1206?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Genghis Khan"
+      }
+     ],
+     "note": "Accept: Chinggis Khan",
+     "id": "20d21dcd"
+    },
+    {
+     "q": "At which 1415 battle did Henry V of England defeat a much larger French army?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Battle of Agincourt"
+      }
+     ],
+     "note": "Accept: Agincourt",
+     "id": "48c37bdf"
+    },
+    {
+     "q": "Which 1648 peace settlement ended the Thirty Years' War?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Peace of Westphalia"
+      }
+     ],
+     "note": "Accept: Treaty of Westphalia, Westphalia",
+     "id": "1cdf571f"
+    },
+    {
+     "q": "Which 1494 treaty divided newly discovered lands outside Europe between Spain and Portugal?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Treaty of Tordesillas"
+      }
+     ],
+     "note": "Accept: Tordesillas",
+     "id": "4bf58dea"
+    }
+   ]
+  },
+  {
+   "title": "Geography",
+   "emoji": "🗺️",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which is the smallest continent by land area?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Australia"
+      }
+     ],
+     "note": "Accept: Oceania, Australia/Oceania",
+     "id": "ffb1893f"
+    },
+    {
+     "q": "What is the capital city of Peru?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lima"
+      }
+     ],
+     "id": "b8d79d88"
+    },
+    {
+     "q": "Which narrow strait separates Spain from Morocco at the entrance to the Mediterranean?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Strait of Gibraltar"
+      }
+     ],
+     "note": "Accept: Gibraltar",
+     "id": "bf52e54c"
+    },
+    {
+     "q": "Which river flows through the Iraqi capital, Baghdad?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tigris"
+      }
+     ],
+     "note": "Accept: River Tigris",
+     "id": "e116ed60"
+    },
+    {
+     "q": "Mount Everest lies on the border of Nepal and which other country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "China"
+      }
+     ],
+     "note": "Accept: Tibet",
+     "id": "d7fae000"
+    },
+    {
+     "q": "Which desert covers much of southern Mongolia and northern China?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gobi Desert"
+      }
+     ],
+     "note": "Accept: Gobi",
+     "id": "638e2af2"
+    },
+    {
+     "q": "Which African country was once known as Abyssinia?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ethiopia"
+      }
+     ],
+     "id": "0156bc7e"
+    },
+    {
+     "q": "Lake Titicaca lies on the border of Peru and which other country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bolivia"
+      }
+     ],
+     "id": "9afa06ca"
+    },
+    {
+     "q": "Which country is completely surrounded by South Africa?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lesotho"
+      }
+     ],
+     "id": "54f4c88d"
+    },
+    {
+     "q": "What is the capital city of Bhutan?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thimphu"
+      }
+     ],
+     "id": "533b98e8"
+    }
+   ]
+  },
+  {
+   "title": "Art & Words",
+   "emoji": "🎨",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Who wrote the dystopian novel Nineteen Eighty-Four?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "George Orwell"
+      }
+     ],
+     "note": "Accept: Orwell (real name Eric Blair)",
+     "id": "308e7bc9"
+    },
+    {
+     "q": "What is the word for a word or phrase that reads the same forwards and backwards, such as 'level'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Palindrome"
+      }
+     ],
+     "id": "6c05862e"
+    },
+    {
+     "q": "Which Dutch artist painted The Starry Night?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Vincent van Gogh"
+      }
+     ],
+     "note": "Accept: Van Gogh",
+     "id": "656bfb37"
+    },
+    {
+     "q": "Which Spanish Surrealist painted The Persistence of Memory, with its melting clocks?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Salvador Dalí"
+      }
+     ],
+     "note": "Accept: Dali",
+     "id": "df6eb9ea"
+    },
+    {
+     "q": "What is the term for a word that imitates the sound it describes, such as 'buzz' or 'sizzle'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Onomatopoeia"
+      }
+     ],
+     "id": "61627d4b"
+    },
+    {
+     "q": "Which Norwegian painter created The Scream?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Edvard Munch"
+      }
+     ],
+     "note": "Accept: Munch",
+     "id": "a7fa7bc2"
+    },
+    {
+     "q": "Which Dutch painter created Girl with a Pearl Earring?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Johannes Vermeer"
+      }
+     ],
+     "note": "Accept: Vermeer",
+     "id": "b8236874"
+    },
+    {
+     "q": "Which Spanish author wrote the novel Don Quixote?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Miguel de Cervantes"
+      }
+     ],
+     "note": "Accept: Cervantes",
+     "id": "9b72e72e"
+    },
+    {
+     "q": "Which Italian Renaissance painter created The Birth of Venus?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sandro Botticelli"
+      }
+     ],
+     "note": "Accept: Botticelli",
+     "id": "880a2fc5"
+    },
+    {
+     "q": "Which Early Netherlandish painter created the triptych The Garden of Earthly Delights?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hieronymus Bosch"
+      }
+     ],
+     "note": "Accept: Bosch",
+     "id": "13d0608e"
+    }
+   ]
+  }
+ ]
+}
