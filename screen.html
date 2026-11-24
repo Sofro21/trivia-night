@@ -65,13 +65,14 @@ h2{margin:0}
 // Views arrive instantly over BroadcastChannel when this window is on the laptop, and from /api/screen twice a second otherwise.
 const $ = id => document.getElementById(id);
 let V = null, live = null, liveAt = 0, serverNow = 0, join = '', started = false;
-let shownKey = null, media = null, mediaSeq = 0, beeped = null, cornerFor = '';
+let shownKey = null, media = null, mediaSeq = 0, beeped = null, cornerFor = '', loadSeq = null; // loadSeq: the clip command already sent before this page loaded
 
 const qrBox = (text, cell) => { const c = qrcode(0, 'M'); c.addData(text); c.make(); const d = h('div', { class: 'qr' }); d.innerHTML = c.createSvgTag({ cellSize: cell, margin: 0 }); return d; }; // our own server's link
 
 function take(v) {
   if (!v || typeof v !== 'object' || (V && (v.seq || 0) < (V.seq || 0))) return; // an older view arriving late
   const same = V && JSON.stringify(v) === JSON.stringify(V);
+  if (loadSeq === null) loadSeq = (v.media && v.media.seq) || 0;
   V = v;
   if (!same) draw();
 }
@@ -91,6 +92,7 @@ async function poll() {
 function draw() {
   if (!V || !V.step) return;
   $('title').textContent = `✨ ${V.game || 'Trivia Night'} ✨`;
+  document.body.style.zoom = V.scale || 1; // A- / A+ on the host
   drawBoard(); drawCorner();
   if (V.step === 'q' && V.question) {
     if (shownKey !== V.question.key) buildQuestion(); // a new question: new media player; otherwise keep it playing
@@ -143,8 +145,8 @@ function fillQuestion() {
     loadMedia({ type: 'image', name: Q.media.name + '-reveal' }, el => $('qreveal').replaceChildren(el), () => {});
   }
   $('qhead').replaceChildren(...[ // (replaceChildren would print null/false as text, so they're filtered out)
-    h('div', {}, h('span', { class: 'chip-r' }, `${R.emoji || ''} ${R.title || ''}`), h('span', { class: 'chip-r' }, `Q ${Q.n}/${Q.of}`),
-      Q.tier && h('span', { class: 'badge ' + Q.tier }, Q.tier), h('span', { class: 'badge' }, `${fmt(Q.points)} pts`),
+    h('div', {}, h('span', { class: 'chip-r' }, `${R.emoji || ''} ${R.title || ''}`), !R.practice && h('span', { class: 'chip-r' }, `Q ${Q.n}/${Q.of}`),
+      Q.tier && h('span', { class: 'badge ' + Q.tier }, Q.tier), h('span', { class: 'badge' }, R.practice ? 'Practice: no points' : `${fmt(Q.points)} pts`),
       (V.ddTeams || []).length > 0 && h('span', { class: 'badge', style: 'background:var(--pink)' }, `💥 ${V.ddTeams.join(', ')}`)),
     h('div', { class: 'q' }, Q.q),
     Q.tag && h('div', { class: 'tag' }, Q.tag),
@@ -153,7 +155,7 @@ function fillQuestion() {
   $('qbody').replaceChildren(...(V.revealed ? revealed() : []));
   drawLive();
   const m = V.media;
-  if (media && started && m && m.key === Q.key && m.seq > mediaSeq) { mediaSeq = m.seq; media[m.cmd === 'pause' ? 'pause' : 'play'](); }
+  if (media && started && m && m.key === Q.key && m.seq > mediaSeq) { mediaSeq = m.seq; media[['pause', 'restart'].includes(m.cmd) ? m.cmd : 'play'](); }
 }
 
 function revealed() {
@@ -162,6 +164,8 @@ function revealed() {
     !(V.round || {}).charades && h('div', { class: 'lans' }, (V.standings || []).map((t, ti) => { const lk = (V.locked || [])[ti]; return tag(ti, `${t.name}: ${lk == null ? '…' : lk === 'none' ? '—' : lk[i] || '—'}`); })))));
   ((V.result || {}).teams || []).forEach((r, t) => { if (r.dd) out.push(h('div', { class: 'chip-r', style: `background:${col(t)};color:#1b0a45;margin-top:12px` },
     `💥 ${(V.standings[t] || {}).name}: ${r.dd.outcome === 'right' ? `✅ +${r.dd.wager}` : r.dd.outcome === 'wrong' ? `❌ −${r.dd.wager}` : `wagered ${r.dd.wager}`}`)); });
+  const fast = ((V.result || {}).teams || []).findIndex(r => r.bonus);
+  if (fast >= 0) out.push(h('div', { class: 'chip-r', style: 'background:var(--gold);color:#1b0a45;margin-top:12px' }, `⚡ Fastest correct: ${(V.standings[fast] || {}).name} +1`));
   if (V.note) out.push(h('p', { class: 'note' }, V.note));
   return out;
 }
@@ -182,11 +186,11 @@ setInterval(drawLive, 250);
 
 $('go').onclick = () => {
   started = true; $('start').remove();
-  try { new AudioContext().resume(); } catch {}
+  try { audioCtx().resume(); } catch {} // ui.js: the one sound player, now allowed to play
   if (!V) return;
   shownKey = null; draw(); // rebuild the media now that the browser allows sound
   const m = V.media;
-  if (media && m && m.key === shownKey && m.cmd === 'play') { mediaSeq = m.seq; media.play(); } // a Play pressed before the click starts now
+  if (media && m && m.key === shownKey && m.cmd !== 'pause' && m.seq > loadSeq) { mediaSeq = m.seq; media.play(); } // a Play pressed before the click starts now; one from before a reload doesn't
 };
 poll();
 </script>

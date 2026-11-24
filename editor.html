@@ -42,7 +42,10 @@ textarea{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:10px;bord
   <button class="btn ghost" id="dup">Duplicate</button>
   <button class="btn ghost" id="del">Delete</button>
   <button class="btn ghost" id="paste" title="Paste rows from Google Sheets, Excel or a CSV file">📋 Paste</button>
-  <button class="btn ghost" id="export" title="Download the whole game as a spreadsheet (CSV)">⬇ Export</button>
+  <button class="btn ghost" id="export" title="Download the whole game as a spreadsheet (CSV)">⬇ Spreadsheet</button>
+  <button class="btn ghost" id="import" title="Copy categories from your other games or the starter games into this one">📥 Import category</button>
+  <button class="btn ghost" id="zip" title="Download the game with its songs and pictures as one file, to share or keep">⬇ Export game</button>
+  <label class="btn ghost" title="Add a game someone shared with you (.zip)">⬆ Import game<input type="file" id="zipin" accept=".zip" hidden></label>
   <span class="sp"></span>
   <span class="dirty" id="dirty"></span>
   <button class="btn pink" id="save">💾 Save</button>
@@ -51,6 +54,7 @@ textarea{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:10px;bord
 <div id="msg" class="err"></div>
 <main id="main"></main>
 <dialog id="pdlg"></dialog>
+<dialog id="idlg"></dialog>
 <script src="ui.js"></script>
 <script src="game.js"></script>
 <script>
@@ -89,8 +93,9 @@ const tools = (arr, i, what) => [
 
 async function refreshList(select) {
   games = await api('/api/games');
+  const opt = g => h('option', { value: g.id, disabled: !!g.broken, selected: g.id === select }, g.title);
   $('pick').replaceChildren(h('option', { value: '', disabled: true, selected: !select }, G && !gid ? 'New game (not saved yet)' : 'Choose a game'),
-    ...games.map(g => h('option', { value: g.id, disabled: !!g.broken, selected: g.id === select }, g.title)));
+    ...games.filter(g => !g.starter).map(opt), h('optgroup', { label: 'Starter games' }, games.filter(g => g.starter).map(opt)));
 }
 async function open(id) {
   flash('');
@@ -100,12 +105,16 @@ async function open(id) {
   draw();
 }
 
+const starter = () => !!gid && gid.startsWith('starter-'); // starter games are read-only: Duplicate makes your own copy
 function draw() {
   mark();
-  $('dup').disabled = $('del').disabled = $('paste').disabled = $('export').disabled = !G;
-  $('save').disabled = !G || saving;
+  $('dup').disabled = $('paste').disabled = $('export').disabled = $('import').disabled = !G;
+  $('zip').disabled = !gid;
+  $('del').disabled = !G || starter();
+  $('save').disabled = !G || saving || starter();
   if (!G) return $('main').replaceChildren(h('div', { class: 'card' }, games.length ? 'Pick a game above, or press + New game.' : 'No games yet. Press + New game.'));
   $('main').replaceChildren(
+    starter() && h('div', { class: 'card note', style: 'border-color:var(--gold)' }, '⭐ Starter game: press Duplicate to make your own copy you can change. You can also import its categories into another game.'),
     h('div', { class: 'card row' }, h('b', {}, 'Game title'), field(G, 'title', { class: 'grow', maxLength: 80 })),
     ...G.categories.map(catCard),
     h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { const c = blankCat(); G.categories.push(c); shown.add(c); draw(); } }, '+ Category'));
@@ -221,6 +230,7 @@ function pasteDialog(cat) {
     found = sheetToQuestions(parseSheet(box.value), t => (cat || byTitle(t) || { kind: 'questions' }).kind, t => usual(cat || byTitle(t)));
     const n = found.items.length, where = cat ? cat.title : [...new Set(found.items.map(i => i.category || 'Pasted questions'))].join(', ');
     info.replaceChildren(n ? `${n} question${n === 1 ? '' : 's'} into ${where}` : 'Nothing to add yet.',
+      found.answerColumns.length ? h('div', {}, 'Answer columns: ' + found.answerColumns.join(', ')) : '',
       ...found.items.slice(0, 3).map(i => h('div', {}, `• ${i.question.q} → ${i.question.parts.map(p => p.answer).filter(Boolean).join(' · ')}`)));
     probs.replaceChildren(...found.problems.map(p => h('div', {}, p + ' (not added)')));
     add.disabled = !n;
@@ -230,6 +240,41 @@ function pasteDialog(cat) {
     box, info, probs, h('div', { class: 'row', style: 'margin-top:12px' }, add, h('button', { class: 'btn ghost', onclick: () => d.close() }, 'Cancel')));
   d.showModal(); box.focus();
 }
+// 📥 Import category: copy categories from any game (yours or a starter) into this one, as new questions
+async function importDialog() {
+  const d = $('idlg'), list = h('div'), picked = new Map(), others = games.filter(g => !g.broken && g.id !== gid);
+  const go = h('button', { class: 'btn pink', disabled: true, onclick: () => {
+    for (const c of picked.values()) {
+      const copy = JSON.parse(JSON.stringify(c));
+      copy.included = true;
+      copy.questions.forEach(q => { q.id = newQuestionId(); });
+      G.categories.push(copy); shown.delete(copy);
+    }
+    d.close(); draw();
+  } }, 'Import');
+  d.replaceChildren(h('h2', {}, '📥 Import categories'), h('p', { class: 'note' }, 'Tick the categories to copy into this game. They become your own copies: changing them never changes the game they came from.'),
+    list, h('div', { class: 'row', style: 'margin-top:12px' }, go, h('button', { class: 'btn ghost', onclick: () => d.close() }, 'Cancel')));
+  list.textContent = 'Loading…';
+  d.showModal();
+  const loaded = await Promise.all(others.map(g => api('/api/game?id=' + encodeURIComponent(g.id)).then(game => [g, game]).catch(() => null)));
+  list.replaceChildren(...loaded.filter(Boolean).map(([g, game]) => h('div', { style: 'margin-top:10px' }, h('b', {}, (g.starter ? '⭐ ' : '') + g.title),
+    game.categories.map((c, ci) => h('label', { class: 'row', style: 'margin:4px 0 0 12px' },
+      h('input', { type: 'checkbox', onchange: e => { const k = g.id + '/' + ci; if (e.target.checked) picked.set(k, c); else picked.delete(k); go.disabled = !picked.size; go.textContent = picked.size ? `Import ${picked.size}` : 'Import'; } }),
+      `${c.emoji || ''} ${c.title} · ${c.questions.length} question${c.questions.length === 1 ? '' : 's'} · ${scoringText(c)}`)))));
+}
+$('import').onclick = importDialog;
+$('zip').onclick = () => { location.href = '/api/game/zip?id=' + encodeURIComponent(gid); }; // the server sends it as a download
+$('zipin').onchange = async e => {
+  const f = e.target.files[0]; e.target.value = '';
+  if (!f || !leaveOk()) return;
+  flash('Importing…');
+  try {
+    const r = await fetch('/api/game/import', { method: 'POST', body: f }), d = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(d.error || 'Import failed');
+    await refreshList(d.id); await open(d.id);
+    flash(`Imported with ${d.media} media file${d.media === 1 ? '' : 's'}` + (d.skipped ? ` (${d.skipped} unsafe file${d.skipped === 1 ? '' : 's'} skipped)` : ''));
+  } catch (err) { flash(err.message); }
+};
 $('paste').onclick = () => pasteDialog(null);
 $('export').onclick = () => { // the whole game in the same columns 📋 Paste reads, so it can go out to a spreadsheet and come back
   const a = h('a', { href: URL.createObjectURL(new Blob([gameToSheet(G)], { type: 'text/csv' })), download: (gid || 'game') + '.csv' });

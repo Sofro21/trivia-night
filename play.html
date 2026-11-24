@@ -25,7 +25,7 @@ input:disabled{opacity:.5}
 #msg{color:var(--red);min-height:1.4em;text-align:center}
 .timer.low{color:var(--red)}
 .big{font-size:26px;font-weight:900;margin-bottom:6px}
-.hold{font:inherit;font-weight:800;border:0;border-radius:14px;padding:22px;width:100%;margin-top:10px;color:#1b0a45;background:var(--gold);user-select:none;-webkit-user-select:none;touch-action:none}
+.hold{font:inherit;font-weight:800;border:0;border-radius:14px;padding:22px;width:100%;margin-top:10px;color:#1b0a45;background:var(--gold);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
 .prompt{font-size:30px;font-weight:900;text-align:center;margin-top:12px;min-height:1.3em}
 .dim{color:var(--dim)}
 .hide{display:none}
@@ -126,6 +126,9 @@ function renderProps(q) {
 }
 
 // Charades: only the actor's phone gets the prompt, and only while the button is held
+let hidePrompt = () => {};
+document.addEventListener('visibilitychange', () => hidePrompt());
+addEventListener('blur', () => hidePrompt());
 function renderRole(q) {
   const r = q && q.oral && q.role, card = $('role'), k = JSON.stringify([q && q.key, r]);
   card.classList.toggle('hide', !r);
@@ -138,6 +141,7 @@ function renderRole(q) {
   hold.addEventListener('pointerdown', peek(true));
   for (const ev of ['pointerup', 'pointerleave', 'pointercancel']) hold.addEventListener(ev, peek(false));
   hold.addEventListener('contextmenu', e => e.preventDefault());
+  hidePrompt = () => { prompt.textContent = ''; }; // switching apps or locking the phone mid-hold hides it too
   card.replaceChildren(el('div', 'big', "🎭 You're acting!"), el('div', 'dim', "Don't let anyone see your screen."), hold, prompt);
 }
 
@@ -149,7 +153,8 @@ function renderResult(q) {
   const parts = r.parts.map((got, i) => `${q.parts[i]} ${got ? '✓' : '✗'}`).join(' · ');
   $('result').replaceChildren(r.dd
     ? el('div', 'big', `💥 Daily Double: ${r.dd.outcome === 'right' ? '+' + r.dd.wager : r.dd.outcome === 'wrong' ? '−' + r.dd.wager : 'waiting for the host'}`)
-    : el('div', 'big', r.points > 0 ? `✅ +${fmt(r.points)}` : '❌ No points this time'), r.dd ? '' : el('div', 'dim', parts));
+    : el('div', 'big', r.points > 0 ? `✅ +${fmt(r.points)}` : '❌ No points this time'), r.dd ? '' : el('div', 'dim', parts),
+    r.bonus ? el('div', 'dim', '⚡ +1 for the fastest correct answer') : '');
 }
 
 function renderJoin() {

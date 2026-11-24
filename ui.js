@@ -17,7 +17,11 @@ const h = (tag, props = {}, ...kids) => {
   return e;
 };
 
-function beep() { try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); o.stop(c.currentTime + .6); } catch {} }
+// one sound player for the whole page; a click calls audioCtx().resume() so browsers (Safari especially) let it play later
+let actx;
+const audioCtx = () => actx ??= new (window.AudioContext || window.webkitAudioContext)();
+addEventListener('pointerdown', () => { try { audioCtx().resume(); } catch {} }, { once: true });
+function beep() { try { const c = audioCtx(), o = c.createOscillator(); c.resume(); o.connect(c.destination); o.frequency.value = 880; o.start(); o.stop(c.currentTime + .6); } catch {} }
 
 // ---------- media ----------
 const EXTS = { audio: ['mp3', 'm4a', 'wav', 'ogg', 'mp4'], video: ['mp4', 'mov', 'webm', 'm4v'], image: ['jpg', 'jpeg', 'png', 'webp', 'gif'] };
@@ -31,16 +35,20 @@ function loadMedia(m, ok, fail) {
   next();
 }
 
-// YouTube embed hidden behind a black cover until Reveal; plays CLIP_SECONDS from m.start, falls back through m.ids. Returns {play, pause}.
+// YouTube embed hidden behind a black cover until Reveal; plays CLIP_SECONDS from m.start, falls back through m.ids. Returns {play, pause, restart}:
+// play resumes a clip paused part-way through, restart always goes back to m.start.
 let ytApi;
 const ytReady = () => ytApi ??= new Promise(res => { window.onYouTubeIframeAPIReady = res; document.head.append(h('script', { src: 'https://www.youtube.com/iframe_api' })); });
 function ytEl(m, box) {
   const t0 = m.start || 0, ids = [...m.ids], frame = h('div', { class: 'ytframe' });
   const watch = m.type === 'video', cover = h('div', { class: 'ytcover' }, watch ? '▶' : '🎧'); // watch = picture visible once playing; otherwise hidden until Reveal
   let p, ready = false, iv, ct, wanted = false; // ct: keeps the cover on for YouTube's first ~3s of on-screen title/UI, and whenever paused; wanted: play once ready
-  const play = () => {
+  const play = (fromStart = false) => {
     wanted = true; if (!ready) return;
-    clearInterval(iv); p.seekTo(t0, true); p.playVideo();
+    const at = p.getCurrentTime();
+    clearInterval(iv);
+    if (fromStart || !(at > t0 + .5 && at < t0 + CLIP_SECONDS - 1)) p.seekTo(t0, true);
+    p.playVideo();
     iv = setInterval(() => { if (!box.isConnected) clearInterval(iv); else if (p.getCurrentTime() >= Math.min(t0 + CLIP_SECONDS, p.getDuration() - 1.5)) { // stop before the end so YouTube's end screen never shows
       p.pauseVideo(); clearInterval(iv); } }, 250);
   };
@@ -55,21 +63,25 @@ function ytEl(m, box) {
   box.replaceChildren(h('div', { class: 'ytbox' + (watch ? ' ytwatch' : '') }, frame, cover));
   ytReady().then(make);
   setTimeout(() => { if (!p) { ids.length = 0; make(); } }, 8000);
-  return { play, pause };
+  return { play: () => play(), pause, restart: () => play(true) };
 }
 
-// The media for a question. Returns a box with play() / pause().
+const playLabel = onTv => `▶ Play ${CLIP_SECONDS}s clip` + (onTv ? ' on the TV' : ''); // the host refreshes it as the TV comes and goes
+
+// The media for a question. Returns a box with play() (resumes) / pause() / restart().
 // opts.controls === false: no buttons (the TV, driven by the host). opts.remote(): true when a TV is connected, then the buttons call opts.send('play' | 'pause') instead.
 function mediaEl(m, opts = {}) {
   const box = h('div', { class: 'media' }), out = h('div');
-  let player = { play() {}, pause() {} }, wanted = false;
+  let player = { play() {}, pause() {}, restart() {} }, wanted = false;
   box.play = () => { wanted = true; player.play(); };
   box.pause = () => { wanted = false; player.pause(); };
+  box.restart = () => { wanted = true; player.restart(); };
   const press = cmd => () => (opts.remote && opts.remote() ? opts.send(cmd) : box[cmd]());
   box.append(out);
   if (m.type !== 'image' && opts.controls !== false) box.append(h('div', { class: 'row', style: 'margin-top:10px' },
-    h('button', { class: 'btn', onclick: press('play') }, opts.remote && opts.remote() ? `▶ Play ${CLIP_SECONDS}s clip on the TV` : `▶ Play ${CLIP_SECONDS}s clip`),
-    h('button', { class: 'btn ghost', onclick: press('pause') }, '⏸ Pause')));
+    h('button', { class: 'btn playbtn', onclick: press('play') }, playLabel(opts.remote && opts.remote())),
+    h('button', { class: 'btn ghost', onclick: press('pause') }, '⏸ Pause'),
+    h('button', { class: 'btn ghost', onclick: press('restart') }, '⏮ Restart')));
   const fallback = () => {
     if (m.ids) { player = ytEl(m, out); if (wanted) player.play(); return; }
     out.replaceChildren(m.yt
@@ -83,7 +95,8 @@ function mediaEl(m, opts = {}) {
     const t0 = m.start || 0;
     el.currentTime = t0;
     el.addEventListener('timeupdate', () => { if (el.currentTime >= t0 + CLIP_SECONDS) { el.pause(); el.currentTime = t0; } });
-    player = { play() { el.currentTime = t0; el.play().catch(() => {}); }, pause() { el.pause(); } };
+    const go = fromStart => { if (fromStart || !(el.currentTime > t0 + .5 && el.currentTime < t0 + CLIP_SECONDS - 1)) el.currentTime = t0; el.play().catch(() => {}); };
+    player = { play: () => go(false), pause() { el.pause(); }, restart: () => go(true) };
     out.replaceChildren(m.type === 'audio' ? h('div', { class: 'blackscreen' }, h('div', { class: 'big' }, '🎧'), el) : el);
     if (wanted) player.play();
   }, fallback);

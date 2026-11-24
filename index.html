@@ -112,7 +112,7 @@ let timer = null, prev = [];
 let ROUNDS = [], STEPS = [], GAMES = [], GAME_ERROR = '';
 function buildSteps() {
   STEPS = [{ t: 'setup' }];
-  ROUNDS.forEach((r, ri) => { STEPS.push({ t: 'intro', r: ri }); r.questions.forEach((_, qi) => STEPS.push({ t: 'q', r: ri, q: qi })); });
+  ROUNDS.forEach((r, ri) => { if (!r.practice) STEPS.push({ t: 'intro', r: ri }); r.questions.forEach((_, qi) => STEPS.push({ t: 'q', r: ri, q: qi })); });
   STEPS.push({ t: 'tb' }, { t: 'final' });
   if (!ROUNDS.length && S.step) { S.last = S.step; S.lastQ = S.onQ; S.step = 0; } // no playable game right now: wait on setup, and resume here later
   else if (S.step >= STEPS.length) S.step = 0;
@@ -128,13 +128,14 @@ async function loadGame() {
     const all = await (await fetch('/api/games', { cache: 'no-store' })).json(), picked = all.find(g => g.id === S.game);
     GAMES = all.filter(g => !g.broken);
     if (!picked) { // first run (keeps scores from before saved games existed), or the picked game was deleted
-      if (S.game) { S.res = {}; S.tb = { q: '', a: '', winner: null }; S.step = S.last = 0; } // its scores don't fit another game
+      if (S.game) { S.res = {}; S.tb = { q: '', a: '', winner: null }; S.step = S.last = 0; S.resultsFile = null; } // its scores don't fit another game
       S.game = ((!S.game && GAMES.find(g => g.id === '2000s-trivia-night')) || GAMES[0] || {}).id; // scores saved before games existed belong to the 2000s night
     } else if (picked.broken) GAME_ERROR = `games/${S.game}.json can't be read (${picked.error}). The scores are kept: fix the file, or pick another game.`;
     const r = S.game && !GAME_ERROR ? await fetch('/api/game?id=' + encodeURIComponent(S.game), { cache: 'no-store' }) : null;
     const g = r ? await r.json() : {};
     if (r && !r.ok) GAME_ERROR = g.error;
     ROUNDS = g.categories ? gameToRounds(g) : [];
+    if (ROUNDS.length && S.practice !== false) ROUNDS.unshift(practiceRound()); // the warm-up question (game.js)
     if (ROUNDS.length) S.res = migrateResults(S.res, ROUNDS); // scores saved by position before questions had ids
     document.title = g.title || 'Trivia Night';
     document.querySelector('header h1').textContent = `✨ ${document.title} ✨`;
@@ -211,6 +212,7 @@ function liveDraw() {
   if (qr && qr.dataset.url !== L.join) { const c = qrcode(0, 'M'); c.addData(L.join); c.make(); qr.innerHTML = c.createSvgTag({ cellSize: 5, margin: 0 }); qr.dataset.url = L.join; $('joinurl').textContent = L.join; $('tvurl').textContent = L.join.replace(/play\.html$/, 'screen.html'); }
   if (pl && pl.dataset.seen !== seen) { pl.dataset.seen = seen; pl.replaceChildren(...playerRows()); }
   pushView();
+  document.querySelectorAll('.playbtn').forEach(b => { b.textContent = playLabel(tvOn()); });
   const st = STEPS[S.step]; if (st.t !== 'q') return;
   const key = qOf(st.r, st.q).id, A = L.answers[key] || {}, ph = livePhase(L.times[key], liveNow());
   const tag = (t, text) => h('span', { class: 'chip-r', style: `border-left:6px solid ${col(t)}` }, text);
@@ -240,7 +242,7 @@ function pushView() {
   const Q = st.t === 'q' && qOf(st.r, st.q), A = (L && Q && L.answers[Q.id]) || {}, act = L && Q && L.actor && L.actor.key === Q.id && L.players[L.actor.player];
   const v = screenView(st, { title: document.title, rounds: ROUNDS, res: S.res, teams: S.teams, scores: scores(), tb: S.tb,
     players: S.teams.map((_, t) => L ? Object.values(L.players).filter(p => p.team === t).map(p => p.name) : []),
-    actor: act ? { team: S.teams[act.team], name: act.name } : null,
+    actor: act ? { team: S.teams[act.team], name: act.name } : null, scale: S.tvScale || 1,
     locked: S.teams.map((_, t) => (A[t] || {}).locked ?? null),
     media: Q && S.media && S.media.key === Q.id ? S.media : null });
   const j = JSON.stringify(v); if (j === lastView) return; // nothing new for the TV
@@ -263,7 +265,13 @@ const joinCard = () => h('div', { class: 'card live', style: 'margin-top:16px' }
     h('div', { id: 'qr', style: 'background:#fff;padding:10px;border-radius:12px;line-height:0' }),
     h('div', { style: 'flex:1;min-width:220px' }, h('div', { class: 'tag', id: 'joinurl' }),
       h('p', { class: 'note' }, 'Scan, type your name, pick your team. 👑 makes captain, ↪ moves to the next team, ✕ removes a player.'), h('div', { id: 'players' }),
-      h('p', { class: 'note' }, '📺 TV screen: drag this window\'s ', h('a', { href: 'screen.html', target: 'trivia-tv', style: 'color:var(--cyan)' }, 'TV page'), ' onto the TV, or open ', h('b', { id: 'tvurl' }), ' on a smart TV or tablet.'))));
+      h('p', { class: 'note' }, '📺 TV screen: drag this window\'s ', h('a', { href: 'screen.html', target: 'trivia-tv', style: 'color:var(--cyan)' }, 'TV page'), ' onto the TV, or open ', h('b', { id: 'tvurl' }), ' on a smart TV or tablet. ', tvSize()))));
+// A- / A+: text size on the TV, for small TVs in big rooms (or the other way round)
+function tvSize() {
+  const show = h('span', { class: 'note' }, Math.round((S.tvScale || 1) * 100) + '%');
+  const step = d => () => { S.tvScale = Math.min(1.6, Math.max(.7, Math.round(((S.tvScale || 1) + d) * 10) / 10)); show.textContent = Math.round(S.tvScale * 100) + '%'; save(); pushView(); };
+  return h('span', { class: 'row', style: 'display:inline-flex;gap:6px' }, 'TV text', h('button', { class: 'btn ghost', style: 'padding:4px 10px', onclick: step(-.1) }, 'A−'), show, h('button', { class: 'btn ghost', style: 'padding:4px 10px', onclick: step(.1) }, 'A+'));
+}
 let beeped = null;
 setInterval(() => {
   const el = $('ltimer'), st = STEPS[S.step]; if (!el || !L || st.t !== 'q') return;
@@ -279,19 +287,21 @@ function rSetup() {
   const inputs = Array.from({ length: 6 }, (_, i) => h('input', { type: 'text', value: S.teams[i] || '', placeholder: 'Team ' + (i + 1) }));
   const mode = h('select', {}, [['live', 'Live vote: most votes when time runs out'], ['phase', 'Vote phase: 15s team vote after time runs out'], ['captain', 'Captain picks the answer']].map(([v, t]) => h('option', { value: v, selected: (S.mode || 'live') === v }, t)));
   const secs = h('input', { type: 'number', min: 10, max: 600, value: S.timer || 60 });
+  const practice = h('input', { type: 'checkbox', checked: S.practice !== false }), bonus = h('input', { type: 'checkbox', checked: !!S.fastBonus });
   const pick = h('select', { onchange: () => {
     if (Object.keys(S.res).length && !confirm('Changing the game resets the scores. Continue?')) { pick.value = S.game; return; }
     S.game = pick.value; S.res = {}; S.tb = { q: '', a: '', winner: null }; S.last = 0; S.resultsFile = null; save();
     loadGame().then(render);
   } }, GAMES.map(g => h('option', { value: g.id, selected: g.id === S.game }, `${g.title} (${g.questions} questions)`)));
-  const go = () => loadGame().then(() => { // picks up edits made in ✏️ Edit games since the page loaded
+  const go = () => { S.practice = practice.checked; return loadGame().then(() => { // picks up edits made in ✏️ Edit games since the page loaded
     if (!ROUNDS.length) return render();
     const fresh = !S.teams.length; // a new game: clear whatever an earlier run left on the server first
     S.teams = inputs.map((x, i) => x.value.trim() || 'Team ' + (i + 1));
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
+    S.fastBonus = bonus.checked;
     (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup).then(() => { lastView = ''; pushView(); }); // the reset clears the TV's view: send it again
     buildBoard(); S.step = stepOf(S.lastQ) > 0 ? stepOf(S.lastQ) : Math.min(S.last || 1, STEPS.length - 1); render();
-  });
+  }); };
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),
     h('div', { class: 'row' }, h('label', {}, 'Game ', pick), h('a', { class: 'btn ghost', href: 'editor.html' + (S.game ? '?id=' + encodeURIComponent(S.game) : '') }, '✏️ Edit games'),
@@ -300,7 +310,10 @@ function rSetup() {
     h('p', { class: 'note' }, 'Name your 6 teams (blank = "Team N"). You can also rename a team any time by clicking its name on the leaderboard.'),
     h('div', { class: 'setup-grid' }, inputs.map((inp, i) => h('label', { style: `--c:${col(i)}` }, h('span', { class: 'dot' }), inp))),
     h('h3', {}, 'Night rules'), h('ul', { class: 'rules' }, NIGHT_RULES.map(r => h('li', {}, r))),
-    h('div', { class: 'live' }, h('h3', {}, '📱 Phone answers'), h('div', { class: 'row' }, h('label', {}, 'Team agreement ', mode), h('label', {}, 'Timer (seconds) ', secs))),
+    h('div', { class: 'live' }, h('h3', {}, '📱 Phone answers'), h('div', { class: 'row' }, h('label', {}, 'Team agreement ', mode), h('label', {}, 'Timer (seconds) ', secs)),
+      h('div', { class: 'row', style: 'margin-top:10px' },
+        h('label', { class: 'row' }, practice, '🧪 Start with a practice question (no points)'),
+        h('label', { class: 'row' }, bonus, '⚡ Fastest correct team gets +1'))),
     h('div', { class: 'row' },
       h('button', { class: 'btn pink', onclick: go, disabled: !ROUNDS.length && !GAME_ERROR }, S.teams.length ? 'Save & continue →' : "Let's go →"),
       h('button', { class: 'btn ghost', onclick: checklist }, '📁 Check media files'),
@@ -314,11 +327,11 @@ function rSetup() {
 }
 
 function rIntro({ r }) {
-  const R = ROUNDS[r];
+  const R = ROUNDS[r], real = ROUNDS.filter(x => !x.practice); // round numbers don't count the practice question
   $('main').append(h('div', { class: 'card intro' },
-    h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${r + 1} of ${ROUNDS.length}`),
+    h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${real.indexOf(R) + 1} of ${real.length}`),
     h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, `${R.questions.length} questions · ${R.scoring}`)));
-  if (r === 0) $('main').append(joinCard());
+  if (R === real[0] && !ROUNDS[0].practice) $('main').append(joinCard()); // the first screen after setup shows how to join
 }
 
 function rQ({ r, q }) {
@@ -328,16 +341,21 @@ function rQ({ r, q }) {
   Q.parts.forEach((_, i) => { res.ticks[i] ??= []; }); // the question gained answer parts in the editor since it was scored
   const pp = Q.points / Q.parts.length;
   const card = h('div', { class: 'card' + (res.rev ? ' rev' : '') });
-  const commit = () => { save(); updateBoard(); pushView(); };
+  const fast = () => { // ⚡ the fastest fully correct team gets +1 (setup switch); never for closest-number or act-it-out
+    const at = S.teams.map((_, t) => (((L && L.answers[key]) || {})[t] || {}).at ?? null);
+    res.bonus = S.fastBonus && res.rev && !R.charades ? fastestTeam(Q, res, at) : null;
+    if ($('fastnote')) $('fastnote').textContent = res.bonus != null ? `⚡ Fastest correct: ${S.teams[res.bonus]} +1` : '';
+  };
+  const commit = () => { fast(); save(); updateBoard(); pushView(); };
   const teamChips = (isOn, onPick, isOff = () => false) => S.teams.map((n, t) => h('button', { class: 'chip' + (isOn(t) ? ' on' : '') + (isOff(t) ? ' off' : ''), style: `--c:${col(t)}`, onclick: e => { if (isOff(t)) return; onPick(t); e.currentTarget.parentNode.replaceWith(chipRow(isOn, onPick, isOff)); } }, n));
   const chipRow = (isOn, onPick, isOff) => h('div', { class: 'chips' }, teamChips(isOn, onPick, isOff));
   const ddE = res.dd ? res.dd.entries : {};
 
   card.append(h('div', { class: 'row' },
-    h('span', { class: 'chip-r' }, `${R.emoji} ${R.title}`), h('span', { class: 'chip-r' }, `Q ${q + 1}/${R.questions.length}`),
-    Q.tier && h('span', { class: 'badge ' + Q.tier }, Q.tier), h('span', { class: 'badge' }, Q.points + ' pts'),
+    h('span', { class: 'chip-r' }, `${R.emoji} ${R.title}`), !R.practice && h('span', { class: 'chip-r' }, `Q ${q + 1}/${R.questions.length}`),
+    Q.tier && h('span', { class: 'badge ' + Q.tier }, Q.tier), h('span', { class: 'badge' }, R.practice ? 'no points' : Q.points + ' pts'),
     h('span', { class: 'sp' }),
-    !res.dd && h('button', { class: 'btn ghost', onclick: () => { res.dd = { entries: {}, started: false }; save(); render(); } }, '💥 Make Daily Double')));
+    !res.dd && !R.practice && h('button', { class: 'btn ghost', onclick: () => { res.dd = { entries: {}, started: false }; save(); render(); } }, '💥 Make Daily Double')));
 
   // Daily Double: any number of teams wager before the question is shown
   if (res.dd && !res.dd.started) {
@@ -359,7 +377,7 @@ function rQ({ r, q }) {
   }
 
   card.append(h('div', { class: 'q' }, Q.q));
-  post('/api/question', { key, pos: [r, q], q: Q.q, parts: Q.parts.map(p => p.label), numeric: Q.mode === 'one', oral: !!R.charades, label: `${R.title} · Question ${q + 1} of ${R.questions.length}` });
+  post('/api/question', { key, pos: [r, q], q: Q.q, parts: Q.parts.map(p => p.label), numeric: Q.mode === 'one', oral: !!R.charades, label: R.practice ? '🧪 Practice: no points' : `${R.title} · Question ${q + 1} of ${R.questions.length}` });
   if (Q.tag) card.append(h('div', { class: 'tag' }, Q.tag));
   if (Q.media) card.append(mediaEl(Q.media, { remote: tvOn, send: cmd => sendMedia(key, cmd) }));
 
@@ -388,7 +406,7 @@ function rQ({ r, q }) {
     h('button', { class: 'btn', onclick: () => liveTimer('start') }, '▶ Start timer'),
     h('button', { class: 'btn ghost', onclick: () => liveTimer('add') }, '+30s'),
     h('button', { class: 'btn ghost', onclick: () => liveTimer('lock') }, '🔒 Lock now'),
-    h('div', { class: 'chips', id: 'lstatus' }), h('span', { class: 'note', id: 'lmsg', style: 'color:var(--red)' })));
+    h('div', { class: 'chips', id: 'lstatus' }), h('span', { class: 'note', id: 'lmsg', style: 'color:var(--red)' }), h('span', { class: 'sp' }), tvSize()));
 
   Q.parts.forEach((p, i) => card.append(h('div', { class: 'part' },
     h('div', { class: 'plabel' }, p.label, Q.parts.length > 1 && h('b', {}, `  +${pp}`)),
@@ -407,9 +425,12 @@ function rQ({ r, q }) {
     card.append(row);
   });
   if (Q.note) card.append(h('div', { class: 'note after' }, Q.note));
+  card.append(h('div', { class: 'note after', id: 'fastnote', style: 'color:var(--gold);font-weight:700' }));
+  if (R.practice) card.append(joinCard());
   if (res.dd) card.append(h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn ghost', onclick: () => { res.dd = null; res.rev = false; save(); render(); } }, 'Remove Daily Double')));
 
-  function reveal() { res.rev = true; card.classList.add('rev'); save(); pushView(); }
+  function reveal() { res.rev = true; card.classList.add('rev'); fast(); save(); pushView(); }
+  fast();
   $('main').append(card);
 }
 
@@ -437,13 +458,16 @@ function nightResults() {
   const s = scores();
   return { game: S.game, title: document.title, savedAt: new Date().toISOString(),
     teams: S.teams.map((name, t) => ({ name, score: s[t], rank: 1 + s.filter(x => x > s[t]).length, place: ranking().indexOf(t) + 1 })), // place follows the tiebreaker
-    questions: ROUNDS.flatMap(R => R.questions.map((Q, qi) => { const res = S.res[Q.id], A = (L && L.answers[Q.id]) || {};
+    questions: ROUNDS.filter(R => !R.practice).flatMap(R => R.questions.map((Q, qi) => { const res = S.res[Q.id], A = (L && L.answers[Q.id]) || {};
       return res && { key: Q.id, round: R.title, n: qi + 1, q: Q.q, points: Q.points, answers: Q.parts.map(p => p.answer), ticks: res.ticks, dd: res.dd,
         results: questionResults(Q, res, S.teams.length), locked: Object.fromEntries(Object.entries(A).map(([t, a]) => [t, a.locked])) }; })).filter(Boolean) };
 }
 // reaching Final saves the night on the laptop (results/<date>-<game>.json); the same night overwrites its own file
 async function saveResults() {
+  if (saveResults.busy) return; // Final drawn twice quickly: the first save names the file, the second would make another
+  saveResults.busy = true;
   const r = await post('/api/results', { game: S.game, file: S.resultsFile, results: nightResults() }), d = r && r.ok ? await r.json() : null;
+  saveResults.busy = false;
   if (d) { S.resultsFile = d.file; save(); }
   if ($('rmsg')) $('rmsg').textContent = d ? `Saved on the laptop as results/${d.file}.json` : "Couldn't save results on the laptop";
 }
