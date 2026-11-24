@@ -210,7 +210,7 @@ function pasteDialog(cat) {
   let found = { items: [], problems: [] };
   const add = h('button', { class: 'btn pink', disabled: true, onclick: () => {
     found.items.forEach(({ category, question }) => {
-      let c = cat || byTitle(category);
+      let c = cat || byTitle(category || 'Pasted questions'); // rows without a category share one
       if (!c) { c = { ...blankCat(), title: category || 'Pasted questions' }; G.categories.push(c); }
       if (c.points.rule === 'tiers') question.tier = question.tier || 'Easy';
       c.questions.push(question); shown.add(c);

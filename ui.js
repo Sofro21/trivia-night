@@ -74,7 +74,8 @@ function mediaEl(m, opts = {}) {
     if (m.ids) { player = ytEl(m, out); if (wanted) player.play(); return; }
     out.replaceChildren(m.yt
       ? h('a', { class: 'btn pink', href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.yt), target: '_blank' }, '▶ Open on YouTube')
-      : h('div', { class: 'missing' }, m.name ? `📁 media missing: media/${m.name}.(${EXTS[m.type].join('/')})` : '📁 No song, video or picture set for this question (✏️ Edit games)'));
+      : h('div', { class: 'missing' }, opts.controls === false ? '📁 Media missing' // the TV: a file name could give the answer away
+        : m.name ? `📁 media missing: media/${m.name}.(${EXTS[m.type].join('/')})` : '📁 No song, video or picture set for this question (✏️ Edit games)'));
   };
   if (!m.name) { fallback(); return box; }
   loadMedia(m, el => {

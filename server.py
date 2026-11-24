@@ -559,7 +559,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_response(302)
                 self.send_header('Location', '/play.html')
                 return self.end_headers()
-            if path.startswith('/games'):  # saved games hold every answer
+            if path.startswith(('/games', '/results')):  # saved games and results hold every answer
                 return self.send_error(403)
         if os.path.basename(self.translate_path(self.path)).lower().startswith('live.json'):  # holds every player id
             return self.send_error(404)

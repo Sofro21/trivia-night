@@ -83,6 +83,7 @@ select{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--
 body:not(.live-on) .live{display:none!important}
 .rev .lans{display:flex;gap:8px;flex-wrap:wrap}
 .timer.low{color:var(--red)}
+.peek .ans{visibility:visible}
 </style>
 </head>
 <body>
@@ -168,7 +169,7 @@ function rename(i) {
 }
 function resetAll() {
   try { localStorage.removeItem(KEY); } catch {}
-  post('/api/reset', {});
+  post('/api/reset', {}).then(() => { lastView = ''; pushView(); });
   S = { teams: [], res: {}, step: 0, tb: { q: '', a: '', winner: null }, game: S.game };
   buildBoard(); render();
 }
@@ -223,7 +224,7 @@ function liveDraw() {
       const team = Object.entries(L.players).filter(([, p]) => p.team === t);
       ac.replaceChildren(...(team.length ? team.map(([id, p]) => h('button', { class: 'chip' + (cur === id ? ' on' : ''), style: `--c:${col(t)}`,
         onclick: () => post('/api/actor', cur === id ? { player: null } : { key, player: id, prompt: qOf(st.r, st.q).parts[0].answer }).then(livePoll) }, p.name))
-        : [h('span', { class: 'note' }, 'Nobody on this team has joined on a phone: use "Show prompt" below.')]));
+        : [h('span', { class: 'note' }, 'Nobody on this team has joined on a phone: use "👀 Show on the laptop only" below.')]));
     }
   }
 }
@@ -245,7 +246,7 @@ function pushView() {
   const j = JSON.stringify(v); if (j === lastView) return; // nothing new for the TV
   lastView = j; v.seq = Date.now(); // lets the TV ignore an older view that arrives late
   if (tvChan) tvChan.postMessage(v);
-  post('/api/screen', { view: v });
+  post('/api/screen', { view: v }).then(r => { if (!r || !r.ok) lastView = ''; }); // not stored (server restarting?): send again on the next draw
 }
 const sendMedia = (key, cmd) => { S.media = { key, cmd, seq: ((S.media && S.media.seq) || 0) + 1 }; save(); pushView(); };
 function playerRows() {
@@ -288,7 +289,7 @@ function rSetup() {
     const fresh = !S.teams.length; // a new game: clear whatever an earlier run left on the server first
     S.teams = inputs.map((x, i) => x.value.trim() || 'Team ' + (i + 1));
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
-    (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup);
+    (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup).then(() => { lastView = ''; pushView(); }); // the reset clears the TV's view: send it again
     buildBoard(); S.step = stepOf(S.lastQ) > 0 ? stepOf(S.lastQ) : Math.min(S.last || 1, STEPS.length - 1); render();
   });
   $('main').append(h('div', { class: 'card' },
@@ -379,7 +380,8 @@ function rQ({ r, q }) {
     card.append(rv);
   }
   card.append(h('div', { class: 'row', style: 'margin:14px 0' },
-    h('button', { class: 'btn pink', id: 'revbtn', onclick: reveal }, R.charades && tvOn() ? '👁 Reveal the prompt to everyone' : R.revealLabel || '👁 Reveal answer'),
+    R.charades && h('button', { class: 'btn ghost', onclick: () => card.classList.toggle('peek') }, '👀 Show on the laptop only'), // for an actor without a phone: never reaches the TV
+    h('button', { class: 'btn pink', id: 'revbtn', onclick: reveal }, R.revealLabel || '👁 Reveal answer'),
     Object.entries(ddE).map(([t, e]) => h('span', { class: 'chip-r', style: `background:${col(t)};color:#1b0a45` }, `💥 ${S.teams[t]} wagered ${e.wager}`))));
   if (!R.charades) card.append(h('div', { class: 'row live', style: 'margin:0 0 14px' },
     h('div', { class: 'timer', id: 'ltimer' }),
@@ -416,7 +418,7 @@ function rTb() {
   const row = () => h('div', { class: 'chips' }, S.teams.map((n, t) => h('button', { class: 'chip' + (S.tb.winner === t ? ' on' : ''), style: `--c:${col(t)}`, onclick: e => { S.tb.winner = S.tb.winner === t ? null : t; save(); updateBoard(); e.currentTarget.parentNode.replaceWith(row()); } }, n)));
   $('main').append(h('div', { class: 'card' }, h('h2', {}, '⚔️ Tiebreaker'),
     h('p', { class: 'note' }, 'Only needed if teams are tied at the top. Ask your friend-group question and pick the winner.'),
-    mk('q', 'Tiebreaker question (optional notes)'), h('div', { style: 'height:10px' }), mk('a', 'Answer'), h('h3', {}, 'Winner'), row()));
+    mk('q', 'Tiebreaker question (shown on the TV as you type)'), h('div', { style: 'height:10px' }), mk('a', 'Answer'), h('h3', {}, 'Winner'), row()));
 }
 
 function rFinal() {
@@ -434,7 +436,7 @@ function rFinal() {
 function nightResults() {
   const s = scores();
   return { game: S.game, title: document.title, savedAt: new Date().toISOString(),
-    teams: S.teams.map((name, t) => ({ name, score: s[t], rank: 1 + s.filter(x => x > s[t]).length })),
+    teams: S.teams.map((name, t) => ({ name, score: s[t], rank: 1 + s.filter(x => x > s[t]).length, place: ranking().indexOf(t) + 1 })), // place follows the tiebreaker
     questions: ROUNDS.flatMap(R => R.questions.map((Q, qi) => { const res = S.res[Q.id], A = (L && L.answers[Q.id]) || {};
       return res && { key: Q.id, round: R.title, n: qi + 1, q: Q.q, points: Q.points, answers: Q.parts.map(p => p.answer), ticks: res.ticks, dd: res.dd,
         results: questionResults(Q, res, S.teams.length), locked: Object.fromEntries(Object.entries(A).map(([t, a]) => [t, a.locked])) }; })).filter(Boolean) };

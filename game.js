@@ -67,7 +67,7 @@ function migrateResults(res, rounds) {
 function gameToRounds(game) {
   return (game.categories || []).map((c, ci) => [c, ci]).filter(([c]) => c.included !== false && (c.questions || []).length).map(([c, ci]) => ({
     title: c.title, emoji: c.emoji || '❓', blurb: c.blurb || '', scoring: scoringText(c),
-    ...(c.kind === 'act' ? { charades: true, revealLabel: 'Show prompt (actor only!)' } : {}),
+    ...(c.kind === 'act' ? { charades: true, revealLabel: '👁 Reveal the prompt to everyone' } : {}),
     questions: c.questions.map((q, i) => ({
       id: q.id || `p${ci}-${i}`, // hand-written files may lack ids; editor saves always have them
       q: q.q, points: pointsFor(c, q, i),
@@ -97,8 +97,10 @@ function questionResults(Q, res, teams) {
 // only go in once the question is revealed: the TV page may be open on any device, so it must never get them earlier.
 // x = { title, rounds, res, teams, scores, tb, players: [[name..] per team], actor: {team, name} | null, locked: [parts | 'none' | null per team], media: {cmd, seq} }
 function screenView(st, x) {
-  const v = { step: st.t, game: x.title, players: x.players || [],
-    standings: x.teams.map((name, t) => ({ team: t, name, score: x.scores[t], rank: 1 + x.scores.filter(s => s > x.scores[t]).length })) };
+  const s = x.scores, w = x.tb && x.tb.winner != null ? x.tb.winner : null;
+  const order = x.teams.map((_, i) => i).sort((a, b) => s[b] - s[a] || (w === b) - (w === a) || a - b); // same order as the host's leaderboard
+  const v = { step: st.t, game: x.title, players: x.players || [], tied: order.length > 1 && s[order[0]] === s[order[1]] && w == null,
+    standings: x.teams.map((name, t) => ({ team: t, name, score: s[t], rank: 1 + s.filter(y => y > s[t]).length, place: order.indexOf(t) })) };
   const R = x.rounds[st.r];
   if (R && (st.t === 'intro' || st.t === 'q')) v.round = { title: R.title, emoji: R.emoji, blurb: R.blurb, scoring: R.scoring, n: st.r + 1, of: x.rounds.length, charades: !!R.charades };
   if (st.t === 'q') {

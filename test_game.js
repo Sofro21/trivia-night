@@ -158,6 +158,17 @@ const tests = {
     const strip = ({ id, ...q }) => q;
     assert.deepStrictEqual(items.map(i => [i.category, strip(i.question)]), game.categories.flatMap(c => c.questions.map(q => [c.title, strip(q)])));
   },
+  'the TV ranks ties like the host: the tiebreaker winner first, else a tie'() {
+    const x = winner => ({ title: 'T', rounds: [], res: {}, teams: ['Red', 'Blue', 'Gold'], scores: [10, 12, 12], tb: { q: '', winner } });
+    const order = v => [...v.standings].sort((a, b) => a.place - b.place).map(s => s.name);
+    const won = screenView({ t: 'final' }, x(2));
+    assert.deepStrictEqual(order(won), ['Gold', 'Blue', 'Red']);
+    assert.strictEqual(won.tied, false);
+    const tie = screenView({ t: 'final' }, x(null));
+    assert.deepStrictEqual(order(tie), ['Blue', 'Gold', 'Red']);
+    assert.strictEqual(tie.tied, true);
+    assert.deepStrictEqual(tie.standings.map(s => s.rank), [3, 1, 1]); // tied teams share a rank number
+  },
 };
 
 let n = 0;

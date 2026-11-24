@@ -109,7 +109,7 @@ function drawCorner() {
 }
 
 function drawBoard() {
-  const s = [...(V.standings || [])].sort((a, b) => a.rank - b.rank || a.team - b.team);
+  const s = [...(V.standings || [])].sort((a, b) => a.place - b.place);
   $('board').replaceChildren(h('h2', { style: 'margin-bottom:12px' }, '🏆 Leaderboard'),
     ...s.map(t => h('div', { class: 'team', style: `--c:${col(t.team)}` }, h('span', { class: 'rk' }, t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score)))));
 }
@@ -121,8 +121,8 @@ const vIntro = () => { const R = V.round; return [h('div', { class: 'intro' }, h
 const vDD = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' }, '💥'), h('h2', { style: 'font-size:80px;color:var(--gold)' }, 'DAILY DOUBLE'),
   h('p', { class: 'note', style: 'font-size:32px' }, (V.dd || []).length ? `Wagering: ${V.dd.join(', ')}` : 'Teams are placing their wagers…'))];
 const vTb = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' }, '⚔️'), h('h2', { style: 'font-size:64px' }, 'Tiebreaker'), V.tb && V.tb.q && h('p', { class: 'q' }, V.tb.q))];
-const vFinal = () => { const s = [...(V.standings || [])].sort((a, b) => a.rank - b.rank || a.team - b.team);
-  return [h('div', { class: 'big-center', style: 'margin-top:2vh' }, h('div', { class: 'huge' }, '🏆'), h('h2', { style: 'font-size:64px;margin-bottom:24px' }, s[0] ? `${s[0].name} wins!` : ''),
+const vFinal = () => { const s = [...(V.standings || [])].sort((a, b) => a.place - b.place); // place follows the tiebreaker, like the host
+  return [h('div', { class: 'big-center', style: 'margin-top:2vh' }, h('div', { class: 'huge' }, '🏆'), h('h2', { style: 'font-size:64px;margin-bottom:24px' }, V.tied ? "It's a tie!" : s[0] ? `${s[0].name} wins!` : ''),
     h('div', { class: 'podium', style: 'text-align:left;max-width:900px;margin:auto' }, s.map((t, i) => h('div', { class: 'team' + (i === 0 ? ' first' : ''), style: `--c:${col(t.team)}` },
       h('span', {}, ['🥇', '🥈', '🥉'][i] || t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score))))))]; };
 
@@ -132,13 +132,16 @@ function buildQuestion() {
   media = Q.media ? mediaEl(Q.media, { controls: false }) : null;
   mediaSeq = started && V.media && V.media.key === Q.key ? V.media.seq : 0; // a TV opened mid-question doesn't replay an old Play
   $('main').replaceChildren(h('div', { id: 'qhead' }), h('div', { id: 'qmedia' }, media, h('div', { id: 'qreveal', class: 'media' })), h('div', { id: 'qbody' }));
-  if (Q.media && Q.media.type === 'audio' && Q.media.name) loadMedia({ type: 'image', name: Q.media.name + '-reveal' }, el => { $('qreveal').dataset.img = 1; $('qreveal').replaceChildren(el); }, () => {});
 }
 
 function fillQuestion() {
   const Q = V.question, R = V.round || {};
   $('main').className = 'card' + (V.revealed ? ' rev' : '');
   $('qreveal').hidden = !V.revealed;
+  if (V.revealed && Q.media && Q.media.type === 'audio' && Q.media.name && !$('qreveal').dataset.tried) { // the reveal picture is only fetched after Reveal
+    $('qreveal').dataset.tried = 1;
+    loadMedia({ type: 'image', name: Q.media.name + '-reveal' }, el => $('qreveal').replaceChildren(el), () => {});
+  }
   $('qhead').replaceChildren(...[ // (replaceChildren would print null/false as text, so they're filtered out)
     h('div', {}, h('span', { class: 'chip-r' }, `${R.emoji || ''} ${R.title || ''}`), h('span', { class: 'chip-r' }, `Q ${Q.n}/${Q.of}`),
       Q.tier && h('span', { class: 'badge ' + Q.tier }, Q.tier), h('span', { class: 'badge' }, `${fmt(Q.points)} pts`),
