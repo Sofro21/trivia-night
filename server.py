@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Trivia night server: serves the game files plus a small JSON API so phones can answer.
 Run: python3 server.py   (standard library only)"""
-import io, json, os, re, secrets, socket, threading, time, traceback, zipfile
+import io, json, os, random, re, secrets, socket, threading, time, traceback, zipfile
 from collections import Counter
 from functools import partial
 from http.server import SimpleHTTPRequestHandler, ThreadingHTTPServer
@@ -323,6 +323,7 @@ MAX_RESULTS = 2 * 1024 * 1024
 MAX_VIEW = 200 * 1024
 KINDS = ('questions', 'closest', 'act')
 RULES = ('same', 'ascending', 'tiers')
+LEVELS = ('Easy', 'Medium', 'Hard')  # a game's optional difficulty, shown on its card in the game picker
 MEDIA_TYPES = ('audio', 'video', 'image')
 UPLOAD_EXTS = ('mp3', 'm4a', 'wav', 'ogg', 'mp4', 'mov', 'webm', 'm4v', 'jpg', 'jpeg', 'png', 'webp', 'gif')
 MAX_GAME = 2 * 1024 * 1024
@@ -338,6 +339,8 @@ def check_game(g):
         raise Nope(msg, 400)
     if not isinstance(g, dict) or not isinstance(g.get('title'), str) or not g['title'].strip() or len(g['title']) > 80:
         bad('The game needs a title (at most 80 characters)')
+    if g.get('level') not in (None, *LEVELS):
+        bad('The difficulty must be Easy, Medium or Hard')
     if not isinstance(g.get('categories'), list):
         bad('The game has no category list')
     ids = set()
@@ -421,8 +424,12 @@ def list_games(folder=GAMES, starters=None):
                 with open(os.path.join(where, name)) as f:
                     g = json.load(f)
                 check_game(g)  # a file edited by hand into a shape the host can't play counts as broken too
+                played = [c for c in g['categories'] if c.get('included') is not False and c['questions']]  # what the card shows
                 out.append({'id': gid, 'title': g['title'], 'categories': len(g['categories']),
-                            'questions': sum(len(c['questions']) for c in g['categories']), **({'starter': True} if prefix else {})})
+                            'questions': sum(len(c['questions']) for c in g['categories']), 'level': g.get('level'),
+                            'emojis': [c.get('emoji') or '❓' for c in played],
+                            'media': sorted({q['media']['type'] for c in played for q in c['questions'] if isinstance(q.get('media'), dict) and q['media'].get('type')}),
+                            **({'starter': True} if prefix else {})})
             except (OSError, ValueError, Nope) as e:
                 out.append({'id': gid, 'title': f'⚠ {gid} (can\'t be read)', 'broken': True, 'error': str(e)})
         return sorted(out, key=lambda g: str(g['title']).lower())
@@ -473,6 +480,27 @@ def delete_game(d, folder=GAMES):
     if os.path.isfile(path):
         os.remove(path)
     return {}
+
+
+def mix_night(d, folder=GAMES, starters=STARTERS, rng=random):
+    """🎲 A ready night of 4 rounds, each from a different starter game, with at most one clip round (YouTube needs internet).
+    It's saved as an ordinary game, games/mixed-night.json, so each new mix replaces the last; Duplicate one to keep it."""
+    picks = [read_game(g['id'], folder, starters) for g in list_games(None, starters) if not g.get('broken')]
+    if len(picks) < 4:
+        raise Nope('Mixing a night needs at least 4 starter games', 400)
+    rng.shuffle(picks)
+    clip = lambda c: any(q.get('media') for q in c['questions'])
+    rounds = []
+    for g in picks:
+        options = [c for c in g['categories'] if not (clip(c) and any(map(clip, rounds)))]
+        if options:
+            rounds.append(rng.choice(options))
+        if len(rounds) == 4:
+            break
+    for c in rounds:
+        for q in c['questions']:
+            q.pop('id', None)  # fresh ids: two starter games could (rarely) share one
+    return write_game({'id': 'mixed-night', 'game': {'title': 'Mixed Night', 'categories': rounds}}, folder)
 
 
 def safe_media_path(p):
@@ -649,7 +677,7 @@ JOIN_URL = f'http://{lan_ip()}:{PORT}/play.html'
 
 FILE_GETS = {'/api/games': lambda d: list_games(GAMES, STARTERS), '/api/game': lambda d: read_game(str(d.get('id'))),
              '/api/game/zip': lambda d: (game_zip(str(d.get('id'))), str(d.get('id')) + '.zip')}
-FILE_POSTS = {'/api/game': write_game, '/api/game/delete': delete_game, '/api/results': save_results}
+FILE_POSTS = {'/api/game': write_game, '/api/game/delete': delete_game, '/api/game/mix': mix_night, '/api/results': save_results}
 HOST_PAGES = ('/', '/index.html', '/editor.html')
 GUEST_BLOCKED = ('/games', '/results', '/starters')
 

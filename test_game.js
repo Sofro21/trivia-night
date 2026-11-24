@@ -1,6 +1,6 @@
 // Checks for game.js. Run: node test_game.js
 const assert = require('assert');
-const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId, screenView, parseSheet, sheetToQuestions, gameToSheet, questionResults, fastestTeam, looksRight, suggestTicks } = require('./game.js');
+const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId, screenView, parseSheet, sheetToQuestions, gameToSheet, questionResults, fastestTeam, looksRight, suggestTicks, nightRules } = require('./game.js');
 
 const tests = {
   'points follow the category rule unless a question overrides them'() {
@@ -215,6 +215,15 @@ const tests = {
     const f = screenView({ t: 'final' }, x);
     assert.deepStrictEqual(f.standings[0].rounds, [{ title: 'One', emoji: '1️⃣', points: 0 }, { title: 'Two', emoji: '2️⃣', points: 5 }]);
     assert.strictEqual(screenView({ t: 'q', r: 2, q: 0 }, x).standings[0].rounds, undefined); // only at the end
+  },
+  'the night rules follow the host\'s settings and reach the TV\'s join screen'() {
+    const live = nightRules('live', false), captain = nightRules('captain', true), phase = nightRules('phase', false);
+    assert.ok(live.some(r => /most votes/.test(r)) && !live.some(r => /fastest/i.test(r)));
+    assert.ok(captain.some(r => /captain/.test(r)) && captain.some(r => /fastest/i.test(r)));
+    assert.ok(phase.some(r => /15 seconds/.test(r)));
+    const v = screenView({ t: 'setup' }, { title: 'T', rounds: [], res: {}, teams: ['Red'], scores: [0], mode: 'captain', bonus: true });
+    assert.deepStrictEqual(v.rules, captain);
+    assert.strictEqual(screenView({ t: 'q', r: 0, q: 0 }, { title: 'T', rounds: [{ title: 'R', questions: [{ id: 'q', q: '?', points: 1, parts: [{ label: 'A', answer: 'x' }] }] }], res: {}, teams: ['Red'], scores: [0] }).rules, undefined);
   },
   'the bonus adds a point and shows in the results'() {
     const rounds = [{ questions: [{ id: 'q', points: 4, parts: [{}, {}] }] }];

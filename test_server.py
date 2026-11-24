@@ -1,6 +1,6 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
 import io, json, os, re, tempfile, zipfile
-from server import Handler, MAX_UPLOAD, STARTERS, Nope, check_game, game_zip, import_zip, save_results, screen_view, set_actor, set_view, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+from server import Handler, MAX_UPLOAD, STARTERS, Nope, check_game, game_zip, give_ids, import_zip, mix_night, save_results, screen_view, set_actor, set_view, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
 def game(mode='live', teams=('Red', 'Blue')):
@@ -476,6 +476,41 @@ def test_starter_games_are_listed_after_your_own_and_are_read_only():
     assert nope(lambda: write_game({'id': 'starter-80s-night', 'game': good_game()}, games)) == "Starter games can't be changed. Duplicate it to make your own copy."
     assert nope(lambda: delete_game({'id': 'starter-80s-night'}, games)) == "Starter games can't be deleted."
     assert write_game({'game': {**good_game(), 'title': 'Starter quiz'}}, games)['id'] == 'my-starter-quiz'
+
+
+def test_the_game_list_tells_the_picker_each_games_rounds_media_and_level():
+    games, starters = starter_folders()
+    write_game({'game': {**good_game(), 'title': 'Hard Quiz', 'level': 'Hard'}}, games)
+    listed = {g['id']: g for g in list_games(games, starters)}
+    assert listed['hard-quiz']['level'] == 'Hard' and listed['zebra-quiz']['level'] is None
+    assert listed['starter-80s-night']['emojis'] == ['🎬', '❓'] and listed['starter-80s-night']['media'] == ['video']
+    assert refused({**good_game(), 'level': 'Impossible'}) == 'The difficulty must be Easy, Medium or Hard'
+
+
+def mix_starters(n):
+    """n small starter games of 2 rounds each; the first round of every game is a clip round."""
+    starters = tempfile.mkdtemp()
+    for i in range(n):
+        clip, text = good_game()['categories']
+        g = {'title': f'Game {i}', 'categories': [{**clip, 'title': f'Clips {i}'}, {**text, 'title': f'Words {i}'}]}
+        give_ids(g)
+        with open(os.path.join(starters, f'game-{i}.json'), 'w') as f:
+            json.dump(g, f)
+    return starters
+
+
+def test_mix_a_night_takes_four_rounds_from_different_starter_games_with_at_most_one_clip_round():
+    import random
+    games, starters = tempfile.mkdtemp(), mix_starters(6)
+    for seed in range(20):
+        out = mix_night({}, games, starters, random.Random(seed))
+        assert out == {'id': 'mixed-night'}
+        g = read_game('mixed-night', games, starters)
+        titles = [c['title'] for c in g['categories']]
+        assert len(titles) == 4 and len({t.split()[-1] for t in titles}) == 4, titles  # 4 rounds, 4 different games
+        assert sum(t.startswith('Clips') for t in titles) <= 1, titles
+    assert [x['id'] for x in list_games(games)] == ['mixed-night']  # each mix replaces the last
+    assert nope(lambda: mix_night({}, games, mix_starters(3))) == 'Mixing a night needs at least 4 starter games'
 
 
 def test_a_game_zip_carries_its_media_and_imports_as_a_new_game():

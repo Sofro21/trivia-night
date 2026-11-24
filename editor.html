@@ -115,7 +115,9 @@ function draw() {
   if (!G) return $('main').replaceChildren(h('div', { class: 'card' }, games.length ? 'Pick a game above, or press + New game.' : 'No games yet. Press + New game.'));
   $('main').replaceChildren(
     starter() && h('div', { class: 'card note', style: 'border-color:var(--gold)' }, '⭐ Starter game: press Duplicate to make your own copy you can change. You can also import its categories into another game.'),
-    h('div', { class: 'card row' }, h('b', {}, 'Game title'), field(G, 'title', { class: 'grow', maxLength: 80 })),
+    h('div', { class: 'card row' }, h('b', {}, 'Game title'), field(G, 'title', { class: 'grow', maxLength: 80 }),
+      h('label', { title: 'Shown on the game\'s card in the game picker' }, 'Difficulty ', h('select', { onchange: e => { if (e.target.value) G.level = e.target.value; else delete G.level; mark(); } },
+        ['', 'Easy', 'Medium', 'Hard'].map(l => h('option', { value: l, selected: (G.level || '') === l }, l || '—'))))),
     ...G.categories.map(catCard),
     h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { const c = blankCat(); G.categories.push(c); shown.add(c); draw(); } }, '+ Category'));
 }

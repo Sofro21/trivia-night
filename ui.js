@@ -22,6 +22,16 @@ let actx;
 const audioCtx = () => actx ??= new (window.AudioContext || window.webkitAudioContext)();
 addEventListener('pointerdown', () => { try { audioCtx().resume(); } catch {} }, { once: true });
 function beep() { try { const c = audioCtx(), o = c.createOscillator(); c.resume(); o.connect(c.destination); o.frequency.value = 880; o.start(); o.stop(c.currentTime + .6); } catch {} }
+// The TV's sound effects: a soft click each second of the last 10, and a rising chime on Reveal
+function tone(freq, at, dur, vol) {
+  try {
+    const c = audioCtx(), o = c.createOscillator(), g = c.createGain(), t = c.currentTime + at;
+    o.frequency.value = freq; g.gain.setValueAtTime(vol, t); g.gain.exponentialRampToValueAtTime(.001, t + dur);
+    o.connect(g).connect(c.destination); o.start(t); o.stop(t + dur);
+  } catch {}
+}
+const sfxTick = () => tone(1400, 0, .05, .12);
+const sfxReveal = () => [523, 659, 784, 1047].forEach((f, i) => tone(f, i * .09, .45, .18));
 
 // ---------- media ----------
 const EXTS = { audio: ['mp3', 'm4a', 'wav', 'ogg', 'mp4'], video: ['mp4', 'mov', 'webm', 'm4v'], image: ['jpg', 'jpeg', 'png', 'webp', 'gif'] };

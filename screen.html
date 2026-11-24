@@ -40,9 +40,13 @@ h2{margin:0}
 .ans{font-size:40px;font-weight:800;color:var(--green)}
 .lans{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
 .intro{text-align:center;padding-top:5vh}.intro .big{font-size:120px}.intro h2{font-size:72px;margin:8px 0}.intro p{color:var(--dim);font-size:30px;max-width:900px;margin:10px auto}
-.joinbig{display:flex;gap:48px;align-items:center;justify-content:center;min-height:100%;flex-wrap:wrap}
+.joinbig{display:flex;gap:48px;align-items:center;justify-content:center;flex-wrap:wrap;padding-top:2vh}
 .joinbig .qr{padding:16px;border-radius:16px}
 .joinbig h2{font-size:56px}
+.rules{max-width:1100px;margin:3vh auto 0;font-size:22px}
+.rules h2{font-size:32px}
+.rules ul{list-style:none;padding:0;margin:8px 0}
+.rules li{margin:6px 0}
 .team{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-left:10px solid var(--c);margin-bottom:10px;font-size:26px;font-weight:800}
 .team .rk{color:var(--dim);width:30px}.team .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .podium .team{font-size:40px}.podium .team.first{font-size:56px;background:#ffd23f22;border-color:var(--gold)}
@@ -66,6 +70,8 @@ h2{margin:0}
 const $ = id => document.getElementById(id);
 let V = null, live = null, liveAt = 0, serverNow = 0, join = '', started = false;
 let shownKey = null, media = null, mediaSeq = 0, beeped = null, cornerFor = '', loadSeq = null; // loadSeq: the clip command already sent before this page loaded
+let revealedFor = null, ticked = ''; // the question whose Reveal chime played; the last countdown second that clicked
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches; // no sliding for people who turned animations off
 
 const qrBox = (text, cell) => { const c = qrcode(0, 'M'); c.addData(text); c.make(); const d = h('div', { class: 'qr' }); d.innerHTML = c.createSvgTag({ cellSize: cell, margin: 0 }); return d; }; // our own server's link
 
@@ -111,14 +117,23 @@ function drawCorner() {
 }
 
 function drawBoard() {
-  const s = [...(V.standings || [])].sort((a, b) => a.place - b.place);
+  const s = [...(V.standings || [])].sort((a, b) => a.place - b.place), was = {};
+  $('board').querySelectorAll('.team').forEach(e => { was[e.dataset.team] = { y: e.getBoundingClientRect().top, score: e.dataset.score }; });
   $('board').replaceChildren(h('h2', { style: 'margin-bottom:12px' }, '🏆 Leaderboard'),
-    ...s.map(t => h('div', { class: 'team', style: `--c:${col(t.team)}` }, h('span', { class: 'rk' }, t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score)))));
+    ...s.map(t => h('div', { class: 'team', style: `--c:${col(t.team)}`, 'data-team': t.team, 'data-score': t.score }, h('span', { class: 'rk' }, t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score)))));
+  if (calm) return;
+  $('board').querySelectorAll('.team').forEach(e => { // teams that moved slide to their new place; a team that scored glows gold
+    const w = was[e.dataset.team]; if (!w) return;
+    const dy = w.y - e.getBoundingClientRect().top;
+    if (dy) e.animate([{ transform: `translateY(${dy}px)` }, { transform: 'none' }], { duration: 700, easing: 'cubic-bezier(.2,.8,.2,1)' });
+    if (+e.dataset.score > +w.score) e.animate([{ boxShadow: '0 0 0 4px var(--gold)' }, { boxShadow: '0 0 0 0 transparent' }], { duration: 1500 });
+  });
 }
 
 const vSetup = () => [h('div', { class: 'joinbig' }, join && qrBox(join, 10),
   h('div', {}, h('h2', {}, '📱 Scan to join'), h('div', { class: 'tag', style: 'margin:10px 0 24px' }, join),
-    ...(V.standings || []).map((t, i) => h('div', { style: 'margin:6px 0' }, h('b', { style: `color:${col(i)}` }, t.name), ' ', h('span', { class: 'note' }, ((V.players || [])[i] || []).join(', ') || '…')))))];
+    ...(V.standings || []).map((t, i) => h('div', { style: 'margin:6px 0' }, h('b', { style: `color:${col(i)}` }, t.name), ' ', h('span', { class: 'note' }, ((V.players || [])[i] || []).join(', ') || '…'))))),
+  (V.rules || []).length > 0 && h('div', { class: 'rules' }, h('h2', {}, '📜 How to play'), h('ul', {}, V.rules.map(r => h('li', {}, r))))];
 const vIntro = () => { const R = V.round, got = (V.standings || []).filter(s => s.gained).sort((a, b) => b.gained - a.gained); // "After Round 1": who scored what in it
   return [h('div', { class: 'intro' }, h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${R.n} of ${R.of}`), h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, R.scoring),
     V.recap && got.length > 0 && h('div', { style: 'margin-top:4vh' }, h('div', { class: 'tag' }, `📊 After Round ${V.recap.n}: ${V.recap.title}`),
@@ -136,6 +151,7 @@ function buildQuestion() {
   shownKey = Q.key; beeped = null;
   media = Q.media ? mediaEl(Q.media, { controls: false }) : null;
   mediaSeq = started && V.media && V.media.key === Q.key ? V.media.seq : 0; // a TV opened mid-question doesn't replay an old Play
+  revealedFor = V.revealed ? Q.key : null; // nor chime for a reveal it didn't see happen
   $('main').replaceChildren(h('div', { id: 'qhead' }), h('div', { id: 'qmedia' }, media, h('div', { id: 'qreveal', class: 'media' })), h('div', { id: 'qbody' }));
 }
 
@@ -143,6 +159,7 @@ function fillQuestion() {
   const Q = V.question, R = V.round || {};
   $('main').className = 'card' + (V.revealed ? ' rev' : '');
   $('qreveal').hidden = !V.revealed;
+  if (V.revealed && revealedFor !== Q.key) { revealedFor = Q.key; if (started && V.sounds) sfxReveal(); }
   if (V.revealed && Q.media && Q.media.type === 'audio' && Q.media.name && !$('qreveal').dataset.tried) { // the reveal picture is only fetched after Reveal
     $('qreveal').dataset.tried = 1;
     loadMedia({ type: 'image', name: Q.media.name + '-reveal' }, el => $('qreveal').replaceChildren(el), () => {});
@@ -181,6 +198,8 @@ function drawLive() {
   el.textContent = left == null ? '' : left > 0 ? Math.ceil(left) + 's' : voting ? '🗳 ' + Math.ceil(t.voteDeadline - now) + 's' : '🔒';
   el.classList.toggle('low', left != null && left > 0 && left <= 10);
   if (left != null && left <= 0 && left > -2 && beeped !== V.question.key && started) { beeped = V.question.key; beep(); }
+  const sec = V.question.key + ':' + Math.ceil(left); // the last 10 seconds tick
+  if (left != null && left > 0 && left <= 10 && ticked !== sec && started && V.sounds) { ticked = sec; sfxTick(); }
   const st = $('status');
   if (st) st.replaceChildren(...(V.standings || []).map((tm, i) => { const a = (t.teams || [])[i] || {};
     return h('span', { class: 'chip-r', style: `border-left:6px solid ${col(i)}` }, (a.locked ? '🔒 ' : voting ? '🗳 ' : a.n ? '✍️ ' : '— ') + tm.name); }));

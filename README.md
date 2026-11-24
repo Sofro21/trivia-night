@@ -1,10 +1,10 @@
-# Trivia Night: free, self-hosted trivia and pub quiz game you run from your laptop
+# Trivia Night: free, self-hosted trivia & pub quiz game with phone answers and 20 ready-made quizzes
 
 **Host a trivia night, pub quiz or family quiz game where everyone answers on their phone, the questions play on your TV, and you run the whole thing from a laptop.** No accounts, no subscriptions, no app to install. Start one small Python program, players scan a QR code, and the game begins.
 
 ![Trivia Night demo: a phone answers, the TV shows the question and the reveal, the host scores](docs/images/demo.gif)
 
-Trivia Night is an open-source quiz game host for parties, bars, classrooms, team building and family game nights. It comes with **20 ready-to-play starter games** (800 fact-checked questions on music, movies, TV, history, science, geography, sports, food and more, several with music or movie clip rounds), a **2000s trivia night** (84 questions with music clips, movie clips, Price Is Right and charades), and a built-in **question editor** so you can create your own quiz games, reuse rounds from other games, paste questions in from a spreadsheet, and add YouTube clips or your own pictures and songs.
+Trivia Night is an open-source quiz game host for parties, bars, classrooms, team building and family game nights. It comes with **20 ready-to-play starter games** (800 fact-checked questions on music, movies, TV, history, science, geography, sports, food and more, several with music or movie clip rounds), a **2000s trivia night** (84 questions with music clips, movie clips, Price Is Right and charades), and a built-in **question editor** so you can create your own quiz games, reuse rounds from other games, paste questions in from a spreadsheet, and add YouTube clips or your own pictures and songs. Pick a quiz from the **game cards** (each shows its rounds, difficulty and how long it takes), or press **🎲 Mix a night** for a random one.
 
 ---
 
@@ -17,6 +17,7 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - [How to host a trivia night, step by step](#how-to-host-a-trivia-night-step-by-step)
 - [Putting the quiz on a TV](#putting-the-quiz-on-a-tv)
 - [How players answer on their phones](#how-players-answer-on-their-phones)
+- [Trivia night rules](#trivia-night-rules)
 - [Creating your own trivia games](#creating-your-own-trivia-games)
 - [Scoring, Daily Doubles and tiebreakers](#scoring-daily-doubles-and-tiebreakers)
 - [Troubleshooting](#troubleshooting)
@@ -32,6 +33,8 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - 🎤 **One laptop runs everything.** Step through rounds and questions, start the answer timer, reveal answers and tick who got them right. The leaderboard updates live.
 - ✨ **Suggested ticks.** After the reveal, teams whose answer looks right are outlined (typos, capitals and "the" don't matter, and the question's accepted alternatives count). One click ticks them all, and you can still change any tick.
 - ⭐ **20 starter games, ready to play.** Pick one and go, or copy its rounds into your own game (see [Starter games](#starter-games)).
+- 🎮 **Game picker with cards.** Each game shows its rounds, whether it has 🎵 music or 🎬 film clips, its difficulty, and roughly how long it takes with your timer ("about 1 h").
+- 🎲 **Mix a night.** One click builds a random quiz from 4 rounds of different ready-made games.
 - ✏️ **Question editor.** Build as many quiz games as you like: categories, questions, multi-part answers (song, artist, year), points and media.
 - 📥 **Reuse rounds.** Import any category from your other games or the starter games into the one you're building.
 - 📦 **Share games as one file.** **⬇ Export game** saves a game with its songs and pictures as a .zip, and **⬆ Import game** adds one a friend sent you.
@@ -43,7 +46,8 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - 💾 **Results are saved** at the end of the night, with a spreadsheet download of every team's points.
 
 **For the room**
-- 📺 **TV screen (audience view).** Shows the question, the countdown, which teams have answered, the leaderboard and a join QR code, but never the answer until you reveal it. Plug the laptop into the TV, or open the TV page on a smart TV or tablet over Wi-Fi. **A− / A+** on the laptop makes the TV's text smaller or bigger to suit the room.
+- 📺 **TV screen (audience view).** Shows the question, the countdown, which teams have answered, the leaderboard and a join QR code, but never the answer until you reveal it. Plug the laptop into the TV, or open the TV page on a smart TV or tablet over Wi-Fi. **A− / A+** on the laptop makes the TV's text smaller or bigger to suit the room. While players join, the TV shows the QR code and the rules of the night.
+- 🔊 **A TV that feels like a show.** A chime on every reveal, a soft tick in the last 10 seconds, and a leaderboard that slides when teams swap places and glows when a team scores. Sounds can be switched off in setup.
 - 📱 **Answer on your phone.** Scan the QR code, pick a team, type answers. Teammates see each other's suggestions and **vote**, or let a **team captain** decide. Answers **lock when the timer runs out**.
 - ✅ **Instant feedback.** After each reveal, every phone shows its team's result ("✅ +4: Song ✓ · Artist ✓ · Year ✗") and its place on the leaderboard.
 - 📊 **Round recaps.** Each new round opens with "After Round 1": what every team scored in it, on the TV and on each phone. At the end, every phone shows its team's place and points per round.
@@ -59,30 +63,32 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 
 ## Starter games
 
-Twenty ready-made trivia nights come with the game: pick one from the **Game** list on the setup screen and press **Let's go →**. Each has 4 rounds of 10 questions, ordered from easy to hard, and every answer has been fact-checked. Clip rounds play songs, TV themes or movie scenes from YouTube, so they need internet.
+Twenty ready-made trivia nights come with the game, free: click a game card on the setup screen and press **Let's go →**. Each has **4 rounds of 10 questions** (about an hour with a 60-second timer), ordered from easy to hard, and every answer has been fact-checked. Clip rounds play songs, TV themes or movie scenes from YouTube, so they need internet.
 
-| Game | Rounds | Clip round |
-|---|---|---|
-| General Knowledge: Family Edition | 🏠 Around the House · 🌳 Animals & Nature · 🍎 Food · 🎉 Fun Facts | — |
-| General Knowledge: Brain Busters | 🔬 Science · 📜 History · 🗺️ Geography · 🎨 Art & Words | — |
-| Kids & Family Night | 📺 Cartoons · 📚 Fairy Tales & Books · 🐶 Animals for Kids · 🔭 Easy Science | — |
-| 80s Night | 🎵 80s Hits · 🎬 80s Movies · 🌍 80s World Events · 📼 80s Pop Culture | 🎵 songs |
-| 90s Night | 🎵 90s Hits · 🎬 90s Movies · 🌍 90s World Events · 💾 90s Pop Culture & Tech | 🎵 songs |
-| 2010s Night | 🎵 2010s Hits · 🎬 2010s Movies & TV · 🌍 2010s World Events · 📱 2010s Internet & Tech | 🎵 songs |
-| Music Legends (60s–70s) | 🎸 Name That Tune · 🇬🇧 The Beatles & the British Invasion · 🕺 Soul, Funk & Disco · 🤘 Rock Legends | 🎵 songs |
-| Movie Night | 🎞️ Movie Clips · 💬 Famous Movie Quotes · 🎬 Directors & Actors · 🏆 Oscar Winners | 🎬 film clips |
-| TV Theme Tunes | 📺 Theme Tunes · 😂 Sitcoms · 🧑‍🤝‍🧑 TV Characters · 🐭 Cartoons on TV | 🎵 TV themes |
-| Disney & Pixar | 🎶 Disney Songs · 🤖 Pixar · 🏰 Disney Characters · ✨ Disney Classics | 🎵 songs |
-| Christmas & Holidays | 🎄 Christmas Songs · 🎅 Christmas Movies · 🌍 Traditions Around the World · ❄️ Winter & Holiday Trivia | 🎵 songs |
-| Around the World | 🏛️ Capital Cities · 🏔️ Rivers, Mountains & Seas · 🗺️ Countries & Borders · 🗽 Famous Landmarks | — |
-| Through the Ages | 🏺 The Ancient World · 🏰 Middle Ages & Renaissance · 🚂 The 1800s · 📻 The 20th Century | — |
-| Science & Nature | 🫀 The Human Body · ⚗️ Chemistry & Physics · 🌿 Plants & Animals · 💡 Inventions | — |
-| Space & Astronomy | 🪐 The Planets · 🌌 Stars & Galaxies · 🚀 Space Missions · 👩‍🚀 Astronauts & Firsts | — |
-| Animal Kingdom | 🐘 Mammals · 🦜 Birds · 🐙 Sea Life · 🦎 Insects & Reptiles | — |
-| Sports Night | ⚽ Football (Soccer) · 🥇 The Olympics · 🎾 Tennis, Golf & More · 📏 Rules & Records | — |
-| Food & Drink | 🍜 World Cuisines · 🧄 Ingredients · 🥤 Drinks · 🧪 Food Science & Fun Facts | — |
-| Video Games | 🕹️ Arcade & Classic Consoles · 🍄 Nintendo · 🎮 Modern Hits · 👾 Game Characters | — |
-| Myths & Books | ⚡ Greek & Roman Myths · 🐉 Norse & World Myths · 📖 Classic Novels · 🎭 Poets & Playwrights | — |
+Can't choose? **🎲 Mix a night** builds a random quiz from 4 rounds of different games below (at most one clip round). Each new mix replaces the last one; Duplicate it in ✏️ Edit games to keep it.
+
+| Game | Difficulty | Rounds | Clip round |
+|---|---|---|---|
+| General Knowledge: Family Edition | Easy | 🏠 Around the House · 🌳 Animals & Nature · 🍎 Food · 🎉 Fun Facts | — |
+| General Knowledge: Brain Busters | Hard | 🔬 Science · 📜 History · 🗺️ Geography · 🎨 Art & Words | — |
+| Kids & Family Night | Easy | 📺 Cartoons · 📚 Fairy Tales & Books · 🐶 Animals for Kids · 🔭 Easy Science | — |
+| 80s Night | Medium | 🎵 80s Hits · 🎬 80s Movies · 🌍 80s World Events · 📼 80s Pop Culture | 🎵 songs |
+| 90s Night | Medium | 🎵 90s Hits · 🎬 90s Movies · 🌍 90s World Events · 💾 90s Pop Culture & Tech | 🎵 songs |
+| 2010s Night | Medium | 🎵 2010s Hits · 🎬 2010s Movies & TV · 🌍 2010s World Events · 📱 2010s Internet & Tech | 🎵 songs |
+| Music Legends (60s–70s) | Medium | 🎸 Name That Tune · 🇬🇧 The Beatles & the British Invasion · 🕺 Soul, Funk & Disco · 🤘 Rock Legends | 🎵 songs |
+| Movie Night | Medium | 🎞️ Movie Clips · 💬 Famous Movie Quotes · 🎬 Directors & Actors · 🏆 Oscar Winners | 🎬 film clips |
+| TV Theme Tunes | Medium | 📺 Theme Tunes · 😂 Sitcoms · 🧑‍🤝‍🧑 TV Characters · 🐭 Cartoons on TV | 🎵 TV themes |
+| Disney & Pixar | Easy | 🎶 Disney Songs · 🤖 Pixar · 🏰 Disney Characters · ✨ Disney Classics | 🎵 songs |
+| Christmas & Holidays | Easy | 🎄 Christmas Songs · 🎅 Christmas Movies · 🌍 Traditions Around the World · ❄️ Winter & Holiday Trivia | 🎵 songs |
+| Around the World | Medium | 🏛️ Capital Cities · 🏔️ Rivers, Mountains & Seas · 🗺️ Countries & Borders · 🗽 Famous Landmarks | — |
+| Through the Ages | Medium | 🏺 The Ancient World · 🏰 Middle Ages & Renaissance · 🚂 The 1800s · 📻 The 20th Century | — |
+| Science & Nature | Medium | 🫀 The Human Body · ⚗️ Chemistry & Physics · 🌿 Plants & Animals · 💡 Inventions | — |
+| Space & Astronomy | Medium | 🪐 The Planets · 🌌 Stars & Galaxies · 🚀 Space Missions · 👩‍🚀 Astronauts & Firsts | — |
+| Animal Kingdom | Easy | 🐘 Mammals · 🦜 Birds · 🐙 Sea Life · 🦎 Insects & Reptiles | — |
+| Sports Night | Medium | ⚽ Football (Soccer) · 🥇 The Olympics · 🎾 Tennis, Golf & More · 📏 Rules & Records | — |
+| Food & Drink | Medium | 🍜 World Cuisines · 🧄 Ingredients · 🥤 Drinks · 🧪 Food Science & Fun Facts | — |
+| Video Games | Medium | 🕹️ Arcade & Classic Consoles · 🍄 Nintendo · 🎮 Modern Hits · 👾 Game Characters | — |
+| Myths & Books | Medium | ⚡ Greek & Roman Myths · 🐉 Norse & World Myths · 📖 Classic Novels · 🎭 Poets & Playwrights | — |
 
 Starter games are read-only. Press **Duplicate** in ✏️ Edit games to make your own copy, or **📥 Import category** to reuse their rounds in your own games.
 
@@ -101,6 +107,10 @@ Starter games are read-only. Press **Duplicate** in ✏️ Edit games to make yo
 | TV after the reveal | Phone after the reveal |
 |---|---|
 | ![Trivia TV screen after the reveal: the answer, every team's locked answer and the fastest-correct bonus](docs/images/tv-reveal.jpg) | ![Phone showing the team's points for the question and the fastest-correct bonus](docs/images/phone-result.jpg) |
+
+| Game picker | TV join screen with the rules |
+|---|---|
+| ![Trivia game picker: cards for each ready-made quiz with rounds, music and film clip tags, difficulty and length, plus Mix a night](docs/images/game-picker.jpg) | ![TV join screen with a QR code and the trivia night rules for players](docs/images/tv-join-rules.jpg) |
 
 ---
 
@@ -131,7 +141,7 @@ Phones join: http://192.168.1.20:8765/play.html
 
 **3. Open the host screen** at **http://localhost:8765** on the laptop (on a Mac, `start.command` opens it for you). If your computer asks whether Python may accept incoming network connections, click **Allow**. Otherwise phones can't connect.
 
-That's it. Name your teams and press **Let's go →**.
+That's it. Click a game card (or **🎲 Mix a night**), name your teams and press **Let's go →**.
 
 > The host screen must be opened on the laptop itself (`localhost`). Anyone opening the main address from another device is sent to the player page instead.
 
@@ -140,21 +150,24 @@ That's it. Name your teams and press **Let's go →**.
 ## How to host a trivia night, step by step
 
 ### Before the night
-1. **Pick or build a game.** On the setup screen, choose a game from the **Game** list (it includes the [starter games](#starter-games)), or press **✏️ Edit games** to make your own (see [Creating your own trivia games](#creating-your-own-trivia-games)).
+1. **Pick or build a game.** On the setup screen, click a game card (your games first, then the [starter games](#starter-games)), press **🎲 Mix a night** for a random quiz, or press **✏️ Edit games** to make your own (see [Creating your own trivia games](#creating-your-own-trivia-games)).
 2. **Check your media.** Press **📁 Check media files** to see which songs and pictures were found. Clips with a YouTube link play from YouTube if no file is present, which needs internet.
 3. **Do a quick test** with one phone, so you've seen the flow once.
 
 ### Setting up
-1. **Name up to 6 teams.** You can rename a team later by clicking its name on the leaderboard.
-2. **Choose how teams agree on an answer** (under 📱 Phone answers):
+1. **Pick a game.** The card at the top (**🎮 Game: …**) shows the one you picked; click it to see all the cards. Each card shows the game's rounds as emojis, 🎵 music or 🎬 film clips, its difficulty, and how long it takes with your timer (about a minute and a half per question).
+2. **Name up to 6 teams.** You can rename a team later by clicking its name on the leaderboard.
+3. **Choose how teams agree on an answer** (under 📱 Phone answers):
    - **Live vote:** the most-voted suggestion when time runs out.
    - **Vote phase:** suggestions close, then teams get 15 seconds to vote.
    - **Captain:** the team captain picks the answer.
-3. **Set the answer timer.** The default is 60 seconds.
-4. **Choose the two extras** (also under 📱 Phone answers):
+4. **Set the answer timer.** The default is 60 seconds.
+5. **Choose the extras** (also under 📱 Phone answers):
    - **🧪 Start with a practice question (no points):** on by default. A warm-up question ("what colour is a ripe banana?") so everyone tries the phone flow once.
    - **⚡ Fastest correct team gets +1:** off by default. After you tick the answers, the team that locked in a fully correct answer first gets a bonus point. Closest-number, act-it-out and Daily Double answers don't count.
-5. **Press Let's go →.** The first screen (the practice question, or the first round's intro) shows a **QR code**. Everyone scans it, types their name and taps their team.
+   - **🔊 Sound effects on the TV:** on by default. A chime on each reveal and a tick in the last 10 seconds. Turn it off for a quiet room (the beep at zero stays).
+6. **Read the rules out loud.** The **📜 How to play** list on the setup screen follows your settings, and the TV shows the same list next to the QR code while people join. See [Trivia night rules](#trivia-night-rules).
+7. **Press Let's go →.** The first screen (the practice question, or the first round's intro) shows a **QR code**. Everyone scans it, types their name and taps their team.
 
 The join card lists who's on each team: **👑** makes someone captain, **↪** moves them to another team, and **✕** removes them.
 
@@ -210,6 +223,26 @@ When a TV is connected, **▶ Play** on the laptop plays the clip **on the TV**,
 5. **See the result:** after the reveal, the phone shows the team's points and its place on the leaderboard.
 
 Phones show where you are in the game ("Music · Question 4 of 12"). If a phone sleeps or refreshes, it rejoins automatically.
+
+---
+
+## Trivia night rules
+
+Simple rules for a fair, fun trivia night or pub quiz. The game shows them on the setup screen and on the TV while players join, worded for the settings you picked, so you can just read them out before the first question.
+
+1. 📱 **Join your team.** Scan the QR code, type your name and tap your team.
+2. ✍️ **One answer per team.** Anyone on your team can suggest an answer on their phone. Then, depending on the host's setting:
+   - **Live vote:** tap a suggestion to vote for it. The one with the most votes when time runs out is your team's answer.
+   - **Vote phase:** when time runs out, your team gets 15 seconds to vote.
+   - **Captain:** your captain 👑 picks the team's answer.
+3. ⏱️ **Beat the clock.** When the timer hits zero, answers lock. Late answers don't count.
+4. 🤫 **Talk quietly.** The other teams can hear you!
+5. 🚫 **No looking answers up.** Phones are for answering only.
+6. 🏆 **Scoring.** Right answers score points, and harder questions score more. If a question asks for two things (like song and artist), each one scores.
+7. ⚡ **Speed bonus** (only if the host switched it on). The fastest team to lock in a fully correct answer gets 1 extra point.
+8. ⚖️ **The host has the final say.**
+
+**Tips for hosts:** start with the practice question so everyone learns the phone flow, take a short break between rounds 2 and 3 (the round intro shows each team's score from the round before), and keep a tiebreaker question ready in case two teams finish level.
 
 ---
 
@@ -284,7 +317,7 @@ Put files in the `media/` folder and refer to them by name without the extension
 - **Guest networks** and some office or hotel Wi-Fi block devices from seeing each other ("AP isolation"). Use a home network, or turn the laptop into a hotspot.
 - **Allow Python through the firewall.** On macOS: System Settings → Network → Firewall. On Windows, allow `python.exe` on private networks.
 
-**The TV doesn't play sound or clips:** click **▶ Start TV screen** on the TV page. Browsers block sound until someone clicks.
+**The TV doesn't play sound or clips:** click **▶ Start TV screen** on the TV page. Browsers block sound until someone clicks. For the reveal chime and the countdown ticks, also check that **🔊 Sound effects on the TV** is on in setup.
 
 **YouTube clips don't play:** YouTube needs internet, and some videos don't allow embedding. Add a backup link in the editor, or upload the file instead.
 
@@ -299,6 +332,18 @@ Put files in the `media/` folder and refer to them by name without the extension
 ---
 
 ## FAQ
+
+**How long does a trivia night take?**
+About an hour for 40 questions with a 60-second timer: roughly a minute and a half per question, including reading it out and revealing the answer. Every game card shows its own estimate for your timer.
+
+**How many questions do you need for a trivia night?**
+Forty is the classic pub quiz length: 4 rounds of 10 questions, which fills about an hour. All 20 starter games are built that way. For a longer night, play two games, or add your own rounds in the editor.
+
+**What are the rules of a pub quiz or trivia night?**
+One answer per team, no looking answers up, answers lock when time runs out, and the host has the final say. The full list, ready to read out, is in [Trivia night rules](#trivia-night-rules), and the game shows it on the TV while players join.
+
+**Can it make a random quiz for me?**
+Yes. Press **🎲 Mix a night** on the setup screen: it builds a 40-question quiz from 4 rounds of different ready-made games.
 
 **Is Trivia Night free?**
 Yes. There are no accounts, subscriptions, ads or player limits.
@@ -340,7 +385,7 @@ On your laptop: games in `games/`, uploads in `media/uploads/`, and results in `
 | `play.html` | Player page for phones |
 | `editor.html` | Question editor (laptop only) |
 | `game.js`, `ui.js`, `qrcode.js` | Shared game logic, page helpers, QR codes |
-| `games/` | Your saved trivia games (JSON) |
+| `games/` | Your saved trivia games (JSON); `mixed-night.json` is the latest 🎲 mix (not tracked by git) |
 | `starters/` | The 20 starter games (read-only in the editor) |
 | `tools/` | `check_clips.py` checks every YouTube clip; `finish_starter.py` tidies a new starter game |
 | `media/` | Songs, clips and pictures; `media/uploads/` holds files uploaded in the editor |
@@ -369,4 +414,4 @@ No license has been chosen yet, so all rights are reserved by the author until o
 
 ---
 
-*Keywords: trivia night app, pub quiz software, ready-made trivia questions, 80s trivia, 90s trivia, kids trivia, Christmas quiz, host a trivia game, quiz night host, trivia game with phones, family game night quiz, party quiz game, music trivia, movie trivia, charades game, self-hosted quiz, offline quiz app, free trivia software, team trivia, quiz buzzer alternative.*
+*Keywords: trivia night app, pub quiz software, trivia night rules, pub quiz rules, ready-made trivia questions, random quiz generator, trivia night ideas, 80s trivia, 90s trivia, kids trivia, Christmas quiz, host a trivia game, quiz night host, trivia game with phones, family game night quiz, party quiz game, music trivia, movie trivia, charades game, self-hosted quiz, offline quiz app, free trivia software, team trivia, quiz buzzer alternative.*

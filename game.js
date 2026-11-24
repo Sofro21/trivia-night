@@ -143,6 +143,19 @@ function looksRight(given, answer, note) {
 const suggestTicks = (Q, locked) => Q.parts.map((p, i) => Q.mode === 'one' ? []
   : (locked || []).flatMap((lk, t) => Array.isArray(lk) && looksRight(lk[i], p.answer, Q.note) ? [t] : []));
 
+// ---------- night rules ----------
+// The rules read out at the start, in plain words, for the host's team-agreement mode and bonus switch (host and TV show them)
+const AGREE = {
+  live: 'Anyone on your team can suggest an answer on their phone. Tap a suggestion to vote for it: the one with the most votes when time runs out is your team\'s answer.',
+  phase: 'Anyone on your team can suggest an answer on their phone. When time runs out, you get 15 seconds to vote for your team\'s answer.',
+  captain: 'Anyone on your team can suggest an answer on their phone, and your captain 👑 picks the team\'s answer.',
+};
+const nightRules = (mode, bonus) => ['📱 Scan the QR code, type your name and tap your team.', '✍️ ' + (AGREE[mode] || AGREE.live),
+  '⏱️ When the timer hits zero, answers lock. Late answers don\'t count.', '🤫 Talk quietly: the other teams can hear you!',
+  '🚫 No looking answers up: phones are for answering only.',
+  '🏆 Right answers score points, and harder questions score more. If a question asks for two things (like song and artist), each one scores.',
+  ...(bonus ? ['⚡ The fastest team to lock in a fully correct answer gets 1 extra point.'] : []), '⚖️ The host has the final say.'];
+
 // ---------- TV screen ----------
 // What the TV shows for host step `st` ({t, r, q}). Answers, notes, Daily Double outcomes, locked answers and results
 // only go in once the question is revealed: the TV page may be open on any device, so it must never get them earlier.
@@ -156,6 +169,8 @@ function screenView(st, x) {
   const real = x.rounds.filter(r => !r.practice); // round numbers don't count the practice question
   if (R && (st.t === 'intro' || st.t === 'q')) v.round = { title: R.title, emoji: R.emoji, blurb: R.blurb, scoring: R.scoring, n: real.indexOf(R) + 1, of: real.length, charades: !!R.charades, practice: !!R.practice };
   v.scale = x.scale || 1; // TV text size, set with A- / A+ on the host
+  v.sounds = x.sounds !== false; // TV sound effects (setup switch)
+  if (st.t === 'setup') v.rules = nightRules(x.mode, x.bonus); // shown under the join QR code
   const i = real.indexOf(R), perRound = r => scoreResults(x.res, [r], x.teams.length);
   if (st.t === 'intro' && i > 0) { // "After Round 1": what each team scored in the round before this one
     const got = perRound(real[i - 1]);
@@ -255,4 +270,4 @@ function gameToSheet(game) {
 }
 
 if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId,
-  questionResults, fastestTeam, looksRight, suggestTicks, practiceRound, screenView, parseSheet, sheetToQuestions, gameToSheet };
+  questionResults, fastestTeam, looksRight, suggestTicks, nightRules, practiceRound, screenView, parseSheet, sheetToQuestions, gameToSheet };
