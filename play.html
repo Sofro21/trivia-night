@@ -84,7 +84,10 @@ function render() {
   $('me').style.borderLeft = `10px solid ${c}`;
   const done = !!q && !q.oral && q.locked != null, live = !!q && !q.oral && !done;
   show('wait', !live && !done && !(q && q.role)); show('locked', done); show('qcard', live); show('props', live && q.proposals.length > 0);
-  $('wait').textContent = q && q.oral ? 'Answer out loud 🎭' : 'Waiting for the next question…';
+  $('wait').replaceChildren(...(q && q.oral ? ['Answer out loud 🎭'] // the end of the night: this team's place and every round's points
+    : sd && sd.rounds ? [el('div', 'big', `🏁 ${nth(sd.place + 1)} place · ${fmt(sd.score)} pts`), ...sd.rounds.map(r => el('div', 'dim', `${r.emoji} ${r.title}: ${fmt(r.points)}`))]
+    : sd && sd.gained != null ? [el('div', 'big', `📊 Last round: +${fmt(sd.gained)} pts`), el('div', 'dim', `You're ${nth(sd.rank)} with ${fmt(sd.score)} pts. Next round coming up…`)] // a round intro
+    : ['Waiting for the next question…']));
   renderRole(q); renderResult(q);
   if (done) $('locked').textContent = q.locked === 'none' ? '🔒 No answer from your team' : '🔒 Locked: ' + q.locked.filter(Boolean).join(' · ');
   if (!live) return;

@@ -30,6 +30,7 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 
 **For the host**
 - 🎤 **One laptop runs everything.** Step through rounds and questions, start the answer timer, reveal answers and tick who got them right. The leaderboard updates live.
+- ✨ **Suggested ticks.** After the reveal, teams whose answer looks right are outlined (typos, capitals and "the" don't matter, and the question's accepted alternatives count). One click ticks them all, and you can still change any tick.
 - ⭐ **20 starter games, ready to play.** Pick one and go, or copy its rounds into your own game (see [Starter games](#starter-games)).
 - ✏️ **Question editor.** Build as many quiz games as you like: categories, questions, multi-part answers (song, artist, year), points and media.
 - 📥 **Reuse rounds.** Import any category from your other games or the starter games into the one you're building.
@@ -45,6 +46,7 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - 📺 **TV screen (audience view).** Shows the question, the countdown, which teams have answered, the leaderboard and a join QR code, but never the answer until you reveal it. Plug the laptop into the TV, or open the TV page on a smart TV or tablet over Wi-Fi. **A− / A+** on the laptop makes the TV's text smaller or bigger to suit the room.
 - 📱 **Answer on your phone.** Scan the QR code, pick a team, type answers. Teammates see each other's suggestions and **vote**, or let a **team captain** decide. Answers **lock when the timer runs out**.
 - ✅ **Instant feedback.** After each reveal, every phone shows its team's result ("✅ +4: Song ✓ · Artist ✓ · Year ✗") and its place on the leaderboard.
+- 📊 **Round recaps.** Each new round opens with "After Round 1": what every team scored in it, on the TV and on each phone. At the end, every phone shows its team's place and points per round.
 - 🎭 **Charades / act-it-out rounds.** Only the actor's phone shows the secret prompt (hold to peek). Their team sees "Your team is guessing!", and other teams see who is acting.
 - ⏱️ **A countdown you can't miss.** It turns red for the last 10 seconds, phones buzz (where supported), and the TV beeps at zero.
 
@@ -160,7 +162,7 @@ The join card lists who's on each team: **👑** makes someone captain, **↪** 
 1. **Read the question,** and play the clip if there is one: **▶ Play**, **⏸ Pause** (Play then carries on from there), or **⏮ Restart** to hear it again from the start.
 2. **Press ▶ Start timer.** Phones can answer until it hits zero, and you can add **+30s** or **🔒 Lock now**. The chips show each team's status: ✍️ typing, 🗳 voting, 🔒 locked.
 3. **Press 👁 Reveal answer.** The answer appears, with each team's locked answer underneath.
-4. **Tick the teams that got it right** for each answer part. Points are added automatically, and phones show each team its result.
+4. **Tick the teams that got it right** for each answer part. Teams whose locked answer looks right have a dashed gold outline: check them and press **✨ Tick N suggested** to tick them all at once. Points are added automatically, and phones show each team its result.
 5. **Press Next →.**
 
 **Keyboard shortcuts:** `→` next, `←` back, `Space` reveal, then next.

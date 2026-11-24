@@ -263,7 +263,10 @@ async function importDialog() {
       `${c.emoji || ''} ${c.title} · ${c.questions.length} question${c.questions.length === 1 ? '' : 's'} · ${scoringText(c)}`)))));
 }
 $('import').onclick = importDialog;
-$('zip').onclick = () => { location.href = '/api/game/zip?id=' + encodeURIComponent(gid); }; // the server sends it as a download
+$('zip').onclick = () => { // the server sends the saved file as a download
+  if (dirty() && !confirm('You have unsaved changes. The exported game is the last saved version, without them. Export anyway?')) return;
+  location.href = '/api/game/zip?id=' + encodeURIComponent(gid);
+};
 $('zipin').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
   if (!f || !leaveOk()) return;

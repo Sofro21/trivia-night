@@ -46,8 +46,8 @@ function scoreResults(res, rounds, teams) {
   for (const [k, r] of Object.entries(res)) {
     const Q = byId[k];
     if (!Q) continue;
-    if (Number.isInteger(r.bonus) && r.bonus < teams) s[r.bonus] += 1; // fastest-correct bonus
     const dd = (r.dd && r.dd.entries) || {};
+    if (Number.isInteger(r.bonus) && r.bonus >= 0 && r.bonus < teams && !(r.bonus in dd)) s[r.bonus] += 1; // fastest-correct bonus (never on top of a wager)
     for (const [t, e] of Object.entries(dd)) if (e.outcome) s[t] += (e.outcome === 'right' ? 1 : -1) * e.wager;
     (r.ticks || []).slice(0, Q.parts.length).forEach(ts => ts.forEach(t => { if (!(t in dd)) s[t] += Q.points / Q.parts.length; })); // teams that wagered are scored only by their wager
   }
@@ -111,6 +111,38 @@ function fastestTeam(Q, res, at) {
   return best;
 }
 
+// ---------- suggested ticks ----------
+// The host's hint after Reveal: does a team's answer look like the right one? Case, accents, spacing, punctuation, a leading
+// "The", "&" vs "and", number words up to twelve and a small typo don't matter; numbers (years, counts) must match exactly.
+// The answer's own (brackets) are optional, and the note's "Accept: X, Y or Z" alternatives count too. The host still decides.
+const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
+function squash(s) {
+  const t = String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').trim()
+    .replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
+  return NUMBER_WORDS.includes(t) ? String(NUMBER_WORDS.indexOf(t)) : t;
+}
+function rightAnswers(answer, note) {
+  const accept = /accept:?\s*(.*)$/i.exec(note || ''); // "...Accept: Colt, Filly" or "Accept: T. rex, Tyrannosaurus. 2003"
+  const alts = accept ? accept[1].split(/,|;|\bor\b/).map(a => a.split(/\.\s+(?=[A-Z0-9])/)[0]) : []; // a sentence after an alternative isn't one
+  return [answer, ...alts].flatMap(a => [a, String(a).replace(/\([^)]*\)/g, '')]).map(squash).filter(Boolean);
+}
+function typos(a, b) { // edit distance
+  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+  for (let i = 1; i <= a.length; i++) {
+    const next = [i];
+    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
+    row = next;
+  }
+  return row[b.length];
+}
+function looksRight(given, answer, note) {
+  const g = squash(given), digits = s => (s.match(/\d+/g) || []).join(' '); // "13 December" is never a typo of "26 December"
+  return !!g && rightAnswers(answer, note).some(a => a === g || (digits(a) === digits(g) && a.length > 3 && typos(a, g) <= (a.length > 7 ? 2 : 1)));
+}
+// Per answer part, the teams whose locked answer (locked[t]: parts | 'none' | null) looks right. Closest-number: the host picks.
+const suggestTicks = (Q, locked) => Q.parts.map((p, i) => Q.mode === 'one' ? []
+  : (locked || []).flatMap((lk, t) => Array.isArray(lk) && looksRight(lk[i], p.answer, Q.note) ? [t] : []));
+
 // ---------- TV screen ----------
 // What the TV shows for host step `st` ({t, r, q}). Answers, notes, Daily Double outcomes, locked answers and results
 // only go in once the question is revealed: the TV page may be open on any device, so it must never get them earlier.
@@ -124,6 +156,16 @@ function screenView(st, x) {
   const real = x.rounds.filter(r => !r.practice); // round numbers don't count the practice question
   if (R && (st.t === 'intro' || st.t === 'q')) v.round = { title: R.title, emoji: R.emoji, blurb: R.blurb, scoring: R.scoring, n: real.indexOf(R) + 1, of: real.length, charades: !!R.charades, practice: !!R.practice };
   v.scale = x.scale || 1; // TV text size, set with A- / A+ on the host
+  const i = real.indexOf(R), perRound = r => scoreResults(x.res, [r], x.teams.length);
+  if (st.t === 'intro' && i > 0) { // "After Round 1": what each team scored in the round before this one
+    const got = perRound(real[i - 1]);
+    v.recap = { n: i, title: real[i - 1].title };
+    v.standings.forEach((s, t) => { s.gained = got[t]; });
+  }
+  if (st.t === 'final') { // every round's points, for each team's recap on its phone
+    const per = real.map(perRound);
+    v.standings.forEach((s, t) => { s.rounds = real.map((r, ri) => ({ title: r.title, emoji: r.emoji, points: per[ri][t] })); });
+  }
   if (st.t === 'q') {
     const Q = R.questions[st.q], res = x.res[Q.id] || {}, dd = (res.dd && res.dd.entries) || {};
     if (res.dd && !res.dd.started) return { ...v, step: 'dd', dd: Object.keys(dd).map(t => x.teams[t]) };
@@ -213,4 +255,4 @@ function gameToSheet(game) {
 }
 
 if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId,
-  questionResults, fastestTeam, practiceRound, screenView, parseSheet, sheetToQuestions, gameToSheet };
+  questionResults, fastestTeam, looksRight, suggestTicks, practiceRound, screenView, parseSheet, sheetToQuestions, gameToSheet };

@@ -119,7 +119,10 @@ function drawBoard() {
 const vSetup = () => [h('div', { class: 'joinbig' }, join && qrBox(join, 10),
   h('div', {}, h('h2', {}, '📱 Scan to join'), h('div', { class: 'tag', style: 'margin:10px 0 24px' }, join),
     ...(V.standings || []).map((t, i) => h('div', { style: 'margin:6px 0' }, h('b', { style: `color:${col(i)}` }, t.name), ' ', h('span', { class: 'note' }, ((V.players || [])[i] || []).join(', ') || '…')))))];
-const vIntro = () => { const R = V.round; return [h('div', { class: 'intro' }, h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${R.n} of ${R.of}`), h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, R.scoring))]; };
+const vIntro = () => { const R = V.round, got = (V.standings || []).filter(s => s.gained).sort((a, b) => b.gained - a.gained); // "After Round 1": who scored what in it
+  return [h('div', { class: 'intro' }, h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${R.n} of ${R.of}`), h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, R.scoring),
+    V.recap && got.length > 0 && h('div', { style: 'margin-top:4vh' }, h('div', { class: 'tag' }, `📊 After Round ${V.recap.n}: ${V.recap.title}`),
+      h('div', { class: 'row', style: 'justify-content:center;margin-top:12px' }, got.map(s => h('span', { class: 'chip-r', style: `border-left:8px solid ${col(s.team)};font-size:28px` }, `${s.name} +${fmt(s.gained)}`)))))]; };
 const vDD = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' }, '💥'), h('h2', { style: 'font-size:80px;color:var(--gold)' }, 'DAILY DOUBLE'),
   h('p', { class: 'note', style: 'font-size:32px' }, (V.dd || []).length ? `Wagering: ${V.dd.join(', ')}` : 'Teams are placing their wagers…'))];
 const vTb = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' }, '⚔️'), h('h2', { style: 'font-size:64px' }, 'Tiebreaker'), V.tb && V.tb.q && h('p', { class: 'q' }, V.tb.q))];

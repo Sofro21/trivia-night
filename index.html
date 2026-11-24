@@ -46,6 +46,7 @@ h2{margin:0}
 .chip{font:inherit;font-weight:800;cursor:pointer;border-radius:99px;padding:8px 16px;border:2px solid var(--c);color:#fff;background:transparent}
 .chip.off{opacity:.25;pointer-events:none;text-decoration:line-through}
 .chip.on{background:var(--c);color:#1b0a45}
+.chip.sug{outline:3px dashed var(--gold);outline-offset:3px}
 .note{color:var(--dim);margin-top:8px;font-size:16px}
 .dd{border:2px solid var(--gold);border-radius:18px;padding:20px;margin-top:18px;background:#ffd23f18}
 .dd h3{margin:0 0 10px;color:var(--gold);font-size:30px}
@@ -211,7 +212,7 @@ function liveDraw() {
   const qr = $('qr'), pl = $('players'), seen = JSON.stringify([L.teams, L.players]);
   if (qr && qr.dataset.url !== L.join) { const c = qrcode(0, 'M'); c.addData(L.join); c.make(); qr.innerHTML = c.createSvgTag({ cellSize: 5, margin: 0 }); qr.dataset.url = L.join; $('joinurl').textContent = L.join; $('tvurl').textContent = L.join.replace(/play\.html$/, 'screen.html'); }
   if (pl && pl.dataset.seen !== seen) { pl.dataset.seen = seen; pl.replaceChildren(...playerRows()); }
-  pushView();
+  pushView(); markSuggested(); // lock times and answers arrive with each poll
   document.querySelectorAll('.playbtn').forEach(b => { b.textContent = playLabel(tvOn()); });
   const st = STEPS[S.step]; if (st.t !== 'q') return;
   const key = qOf(st.r, st.q).id, A = L.answers[key] || {}, ph = livePhase(L.times[key], liveNow());
@@ -332,6 +333,9 @@ function rIntro({ r }) {
     h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${real.indexOf(R) + 1} of ${real.length}`),
     h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, `${R.questions.length} questions · ${R.scoring}`)));
   if (R === real[0] && !ROUNDS[0].practice) $('main').append(joinCard()); // the first screen after setup shows how to join
+  const i = real.indexOf(R), got = i > 0 ? scoreResults(S.res, [real[i - 1]], S.teams.length) : [], best = S.teams.map((_, t) => t).filter(t => got[t]).sort((a, b) => got[b] - got[a]);
+  if (best.length) $('main').append(h('div', { class: 'card' }, h('h3', {}, `📊 After Round ${i}: ${real[i - 1].title}`), // the TV shows the same
+    h('div', { class: 'chips' }, best.map(t => h('span', { class: 'chip-r', style: `border-left:6px solid ${col(t)}` }, `${S.teams[t]} +${fmt(got[t])}`)))));
 }
 
 function rQ({ r, q }) {
@@ -347,8 +351,8 @@ function rQ({ r, q }) {
     const note = card.querySelector('#fastnote'); // the card isn't on the page yet on the first draw
     if (note) note.textContent = res.bonus != null ? `⚡ Fastest correct: ${S.teams[res.bonus]} +1` : '';
   };
-  const commit = () => { fast(); save(); updateBoard(); pushView(); };
-  const teamChips = (isOn, onPick, isOff = () => false) => S.teams.map((n, t) => h('button', { class: 'chip' + (isOn(t) ? ' on' : '') + (isOff(t) ? ' off' : ''), style: `--c:${col(t)}`, onclick: e => { if (isOff(t)) return; onPick(t); e.currentTarget.parentNode.replaceWith(chipRow(isOn, onPick, isOff)); } }, n));
+  const commit = () => { fast(); save(); updateBoard(); pushView(); setTimeout(markSuggested); }; // (after the clicked chip row is redrawn)
+  const teamChips = (isOn, onPick, isOff = () => false) => S.teams.map((n, t) => h('button', { class: 'chip' + (isOn(t) ? ' on' : '') + (isOff(t) ? ' off' : ''), style: `--c:${col(t)}`, 'data-team': t, onclick: e => { if (isOff(t)) return; onPick(t); e.currentTarget.parentNode.replaceWith(chipRow(isOn, onPick, isOff)); } }, n));
   const chipRow = (isOn, onPick, isOff) => h('div', { class: 'chips' }, teamChips(isOn, onPick, isOff));
   const ddE = res.dd ? res.dd.entries : {};
 
@@ -401,6 +405,10 @@ function rQ({ r, q }) {
   card.append(h('div', { class: 'row', style: 'margin:14px 0' },
     R.charades && h('button', { class: 'btn ghost', onclick: () => card.classList.toggle('peek') }, '👀 Show on the laptop only'), // for an actor without a phone: never reaches the TV
     h('button', { class: 'btn pink', id: 'revbtn', onclick: reveal }, R.revealLabel || '👁 Reveal answer'),
+    !R.charades && h('button', { class: 'btn', id: 'sugbtn', style: 'display:none', title: 'Teams whose answer looks right have a dashed outline: check them, then tick them all at once', onclick: () => {
+      suggested(Q, res).forEach((ts, i) => { res.ticks[i].push(...ts); });
+      commit(); card.querySelectorAll('.chips-wrap').forEach(w => w.replaceChildren(tickRow(+w.dataset.part)));
+    } }, '✨ Tick suggested'),
     Object.entries(ddE).map(([t, e]) => h('span', { class: 'chip-r', style: `background:${col(t)};color:#1b0a45` }, `💥 ${S.teams[t]} wagered ${e.wager}`))));
   if (!R.charades) card.append(h('div', { class: 'row live', style: 'margin:0 0 14px' },
     h('div', { class: 'timer', id: 'ltimer' }),
@@ -409,15 +417,16 @@ function rQ({ r, q }) {
     h('button', { class: 'btn ghost', onclick: () => liveTimer('lock') }, '🔒 Lock now'),
     h('div', { class: 'chips', id: 'lstatus' }), h('span', { class: 'note', id: 'lmsg', style: 'color:var(--red)' }), h('span', { class: 'sp' }), tvSize()));
 
+  const tickRow = i => chipRow(t => res.ticks[i].includes(t), t => {
+    const on = res.ticks[i].includes(t);
+    res.ticks[i] = Q.mode === 'one' ? (on ? [] : [t]) : (on ? res.ticks[i].filter(x => x !== t) : [...res.ticks[i], t]);
+    commit();
+  }, t => t in ddE);
   Q.parts.forEach((p, i) => card.append(h('div', { class: 'part' },
     h('div', { class: 'plabel' }, p.label, Q.parts.length > 1 && h('b', {}, `  +${pp}`)),
     h('div', { class: 'ans' }, p.answer),
     !R.charades && h('div', { class: 'after lans live', 'data-part': i, style: 'grid-column:1/-1' }),
-    h('div', { class: 'after chips-wrap', style: 'grid-column:1/-1' }, chipRow(t => res.ticks[i].includes(t), t => {
-      const on = res.ticks[i].includes(t);
-      res.ticks[i] = Q.mode === 'one' ? (on ? [] : [t]) : (on ? res.ticks[i].filter(x => x !== t) : [...res.ticks[i], t]);
-      commit();
-    }, t => t in ddE)))));
+    h('div', { class: 'after chips-wrap', 'data-part': i, style: 'grid-column:1/-1' }, tickRow(i)))));
 
   Object.entries(ddE).forEach(([t, e]) => {
     const set = o => { e.outcome = e.outcome === o ? null : o; save(); updateBoard(); pushView(); row.querySelectorAll('.ddo').forEach(b => b.classList.toggle('on', b.dataset.o === e.outcome)); };
@@ -430,9 +439,23 @@ function rQ({ r, q }) {
   if (R.practice) card.append(joinCard());
   if (res.dd) card.append(h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn ghost', onclick: () => { res.dd = null; res.rev = false; save(); render(); } }, 'Remove Daily Double')));
 
-  function reveal() { res.rev = true; card.classList.add('rev'); fast(); save(); pushView(); }
+  function reveal() { res.rev = true; card.classList.add('rev'); fast(); save(); pushView(); markSuggested(); }
   fast();
   $('main').append(card);
+  markSuggested();
+}
+// ✨ After Reveal: per answer part, the teams whose locked answer looks right (game.js suggestTicks) and aren't ticked yet.
+// Daily Double teams are left out: they're scored by their wager. Only a hint: the host ticks.
+function suggested(Q, res) {
+  if (!L || !res || !res.rev) return Q.parts.map(() => []);
+  const dd = (res.dd && res.dd.entries) || {}, A = L.answers[Q.id] || {};
+  return suggestTicks(Q, S.teams.map((_, t) => (A[t] || {}).locked)).map((ts, i) => ts.filter(t => !(t in dd) && !(res.ticks[i] || []).includes(t)));
+}
+function markSuggested() { // dashed outline on suggested chips; the ✨ button says how many
+  const st = STEPS[S.step], b = $('sugbtn'); if (!b || st.t !== 'q') return;
+  const Q = qOf(st.r, st.q), sug = suggested(Q, S.res[Q.id]), n = sug.flat().length;
+  document.querySelectorAll('.chips-wrap[data-part] .chip').forEach(c => c.classList.toggle('sug', sug[+c.closest('.chips-wrap').dataset.part].includes(+c.dataset.team)));
+  b.style.display = n ? '' : 'none'; b.textContent = `✨ Tick ${n} suggested`;
 }
 
 function rTb() {

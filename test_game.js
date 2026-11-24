@@ -1,6 +1,6 @@
 // Checks for game.js. Run: node test_game.js
 const assert = require('assert');
-const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId, screenView, parseSheet, sheetToQuestions, gameToSheet, questionResults, fastestTeam } = require('./game.js');
+const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId, screenView, parseSheet, sheetToQuestions, gameToSheet, questionResults, fastestTeam, looksRight, suggestTicks } = require('./game.js');
 
 const tests = {
   'points follow the category rule unless a question overrides them'() {
@@ -177,6 +177,44 @@ const tests = {
     assert.strictEqual(fastestTeam(Q, { ticks: [[0], [0]] }, [null]), null); // no lock time, no bonus
     assert.strictEqual(fastestTeam({ ...Q, mode: 'one' }, { ticks: [[0], [0]] }, [1]), null); // closest-number questions never get it
     assert.strictEqual(fastestTeam({ ...Q, points: 0 }, { ticks: [[0], [0]] }, [1]), null); // nor the no-points practice question
+  },
+  'a Daily Double team never gets the bonus point'() {
+    const rounds = [{ questions: [{ id: 'q', points: 4, parts: [{}] }] }];
+    assert.deepStrictEqual(scoreResults({ q: { ticks: [[0]], bonus: 0, dd: { entries: { 0: { wager: 2, outcome: 'right' } } } } }, rounds, 1), [2]);
+    assert.deepStrictEqual(scoreResults({ q: { ticks: [[0]], bonus: -1 } }, rounds, 1), [4]); // a broken bonus is ignored
+  },
+  'a team answer that looks right is spotted despite case, spaces, accents, articles and small typos'() {
+    const yes = [['ghost busters', 'Ghostbusters'], ['Tchaikovski', 'Tchaikovsky'], ['7', 'Seven'], ['seven', '7'], ['the berlin wall', 'The Berlin Wall'],
+      ['Berlin Wall', 'The Berlin Wall'], ['Pokémon GO', 'Pokemon Go'], ['Gotye', 'Gotye (ft. Kimbra)'], ['1440', '1,440'], ['Simon and Garfunkel', 'Simon & Garfunkel']];
+    for (const [given, answer] of yes) assert.ok(looksRight(given, answer, ''), `${given} ~ ${answer}`);
+    const no = [['1996', '1997'], ['26 December', '13 December'], ['Apollo 11', 'Apollo 13'], ['Berlin', 'The Berlin Wall'], ['Max', 'Mac'], ['Kimbra', 'Gotye (ft. Kimbra)'], ['', 'Paris'], ['Paris', '']];
+    for (const [given, answer] of no) assert.ok(!looksRight(given, answer, ''), `${given} !~ ${answer}`);
+  },
+  'the note\'s "Accept:" alternatives count as right answers'() {
+    assert.ok(looksRight('colt', 'Foal', 'Accept: Colt, Filly'));
+    assert.ok(looksRight('T rex', 'Dinosaur', 'Accept: T. rex, Tyrannosaurus'));
+    assert.ok(looksRight('blue surgeonfish', 'Blue tang', 'Accept: Regal blue tang, Blue surgeonfish. 2003'));
+    assert.ok(looksRight('1943', '1942', 'Casablanca (1942). Accept: 1943 (general release)'));
+    assert.ok(looksRight('24 ribs', '12 (24 ribs in total)', 'Accept: 12 pairs, or 24 ribs'));
+    assert.ok(!looksRight('2003', 'Blue tang', 'Accept: Regal blue tang, Blue surgeonfish. 2003') && !looksRight('1985', 'Take On Me', '1985'));
+  },
+  'suggested ticks list the teams whose locked answer looks right, per answer part'() {
+    const Q = { parts: [{ answer: 'Toxic' }, { answer: 'Britney Spears' }], note: 'Accept: Britney' };
+    assert.deepStrictEqual(suggestTicks(Q, [['toxic', 'britney'], 'none', null, ['Toxik', 'Madonna']]), [[0, 3], [0]]);
+    assert.deepStrictEqual(suggestTicks({ mode: 'one', parts: [{ answer: '500' }] }, [['500']]), [[]]); // closest-number: the host picks
+  },
+  'round intros carry each team\'s points from the round before, and the final carries every round'() {
+    const rounds = [{ practice: true, title: 'P', questions: [{ id: 'p', points: 0, parts: [{}] }] },
+      { title: 'One', emoji: '1️⃣', questions: [{ id: 'a', points: 3, parts: [{}] }] }, { title: 'Two', emoji: '2️⃣', questions: [{ id: 'b', points: 5, parts: [{}] }] }];
+    const res = { p: { ticks: [[0, 1]] }, a: { ticks: [[1]] }, b: { ticks: [[0]] } };
+    const x = { title: 'T', rounds, res, teams: ['Red', 'Blue'], scores: scoreResults(res, rounds, 2) };
+    assert.strictEqual(screenView({ t: 'intro', r: 1 }, x).recap, undefined); // nothing before round one (the practice question doesn't count)
+    const v = screenView({ t: 'intro', r: 2 }, x);
+    assert.deepStrictEqual(v.recap, { n: 1, title: 'One' });
+    assert.deepStrictEqual(v.standings.map(s => s.gained), [0, 3]);
+    const f = screenView({ t: 'final' }, x);
+    assert.deepStrictEqual(f.standings[0].rounds, [{ title: 'One', emoji: '1️⃣', points: 0 }, { title: 'Two', emoji: '2️⃣', points: 5 }]);
+    assert.strictEqual(screenView({ t: 'q', r: 2, q: 0 }, x).standings[0].rounds, undefined); // only at the end
   },
   'the bonus adds a point and shows in the results'() {
     const rounds = [{ questions: [{ id: 'q', points: 4, parts: [{}, {}] }] }];
