@@ -1,0 +1,470 @@
+{
+ "id": "starter-general-knowledge-family",
+ "title": "General Knowledge: Family Edition",
+ "categories": [
+  {
+   "title": "Around the House",
+   "emoji": "🏠",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which kitchen appliance keeps your food cold?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Refrigerator"
+      }
+     ],
+     "note": "Accept: Fridge",
+     "id": "5afd7dfd"
+    },
+    {
+     "q": "What device wakes you up in the morning with a ringing or beeping sound?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Alarm clock"
+      }
+     ],
+     "id": "ad4fa5ef"
+    },
+    {
+     "q": "What is the name for the covering on top of a house that keeps out the rain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Roof"
+      }
+     ],
+     "id": "f7ca96e1"
+    },
+    {
+     "q": "What cleaning tool, with a long handle and bristles, is used to sweep the floor?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Broom"
+      }
+     ],
+     "id": "352d3869"
+    },
+    {
+     "q": "What small device on the ceiling beeps to warn you if there is a fire?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Smoke alarm"
+      }
+     ],
+     "note": "Accept: Smoke detector",
+     "id": "e2b87f69"
+    },
+    {
+     "q": "What device on a wall controls the temperature of the heating or cooling in a house?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thermostat"
+      }
+     ],
+     "id": "97726b4f"
+    },
+    {
+     "q": "Which kitchen appliance was invented after an engineer noticed a chocolate bar melting in his pocket near radar equipment?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Microwave oven"
+      }
+     ],
+     "note": "Accept: Microwave",
+     "id": "e8604f95"
+    },
+    {
+     "q": "What is the name of the space directly under a pitched roof, often used for storage?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Attic"
+      }
+     ],
+     "note": "Accept: Loft",
+     "id": "6b4706d8"
+    },
+    {
+     "q": "What U-shaped bend in the pipe under a sink holds a little water to block bad smells?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Trap"
+      }
+     ],
+     "note": "Accept: P-trap, U-bend, S-trap",
+     "id": "90e6f131"
+    },
+    {
+     "q": "What is the name of the horizontal beam above a door or window that supports the wall above it?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lintel"
+      }
+     ],
+     "id": "34e12129"
+    }
+   ]
+  },
+  {
+   "title": "Animals & Nature",
+   "emoji": "🌳",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is a baby cat called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kitten"
+      }
+     ],
+     "id": "ad1e5f40"
+    },
+    {
+     "q": "What is a baby sheep called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lamb"
+      }
+     ],
+     "id": "49b2012c"
+    },
+    {
+     "q": "What is a group of wolves called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pack"
+      }
+     ],
+     "id": "617a4fc8"
+    },
+    {
+     "q": "How many arms does a starfish usually have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Five"
+      }
+     ],
+     "note": "Accept: 5",
+     "id": "e553ce35"
+    },
+    {
+     "q": "What is the name of the process in which a caterpillar changes into a butterfly?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Metamorphosis"
+      }
+     ],
+     "id": "e3518984"
+    },
+    {
+     "q": "What word describes animals that are mostly active at night and sleep during the day?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Nocturnal"
+      }
+     ],
+     "id": "8a569fa1"
+    },
+    {
+     "q": "Which large flightless bird appears with the kangaroo on Australia's coat of arms?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Emu"
+      }
+     ],
+     "id": "6c6c1939"
+    },
+    {
+     "q": "What name is given to trees that lose all their leaves every autumn?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Deciduous"
+      }
+     ],
+     "id": "14f8983e"
+    },
+    {
+     "q": "What is the largest species of penguin?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Emperor penguin"
+      }
+     ],
+     "note": "Accept: Emperor",
+     "id": "486f1fca"
+    },
+    {
+     "q": "How many hearts does an octopus have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Three"
+      }
+     ],
+     "note": "Accept: 3",
+     "id": "85d696d8"
+    }
+   ]
+  },
+  {
+   "title": "Food",
+   "emoji": "🍎",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which yellow, curved fruit are monkeys famously said to love?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Banana"
+      }
+     ],
+     "id": "8abb0c63"
+    },
+    {
+     "q": "Which red fruit is the main ingredient of ketchup?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tomato"
+      }
+     ],
+     "note": "Accept: Tomatoes",
+     "id": "aa058322"
+    },
+    {
+     "q": "What is the yellow part in the middle of an egg called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Yolk"
+      }
+     ],
+     "id": "bcc188f8"
+    },
+    {
+     "q": "Which vegetable are French fries (chips) made from?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Potato"
+      }
+     ],
+     "note": "Accept: Potatoes",
+     "id": "bead5801"
+    },
+    {
+     "q": "What do we call dried grapes?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Raisins"
+      }
+     ],
+     "note": "Accept: Raisin, Sultanas, Currants",
+     "id": "53e0648a"
+    },
+    {
+     "q": "What is the Japanese dish of vinegared rice served with fish or other toppings?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sushi"
+      }
+     ],
+     "id": "4764ab71"
+    },
+    {
+     "q": "Which Italian cheese is traditionally used on a Margherita pizza?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mozzarella"
+      }
+     ],
+     "id": "80b5e39c"
+    },
+    {
+     "q": "Which nut gives the chocolate spread Nutella its flavour?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hazelnut"
+      }
+     ],
+     "note": "Accept: Hazelnuts",
+     "id": "0c793901"
+    },
+    {
+     "q": "Which bright yellow spice, made from a root, gives many curries their golden colour?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Turmeric"
+      }
+     ],
+     "id": "68bf862f"
+    },
+    {
+     "q": "Caviar is the salted eggs of which type of fish?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sturgeon"
+      }
+     ],
+     "id": "70834c71"
+    }
+   ]
+  },
+  {
+   "title": "Fun Facts",
+   "emoji": "🎉",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "How many colours are there in a rainbow?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Seven"
+      }
+     ],
+     "note": "Accept: 7",
+     "id": "8f7b7df4"
+    },
+    {
+     "q": "Which season comes straight after summer?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Autumn"
+      }
+     ],
+     "note": "Accept: Fall",
+     "id": "e419f5f8"
+    },
+    {
+     "q": "How many days are there in a leap year?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "366"
+      }
+     ],
+     "id": "2a172949"
+    },
+    {
+     "q": "How many sides does a hexagon have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Six"
+      }
+     ],
+     "note": "Accept: 6",
+     "id": "e7149174"
+    },
+    {
+     "q": "How many keys does a standard piano have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "88"
+      }
+     ],
+     "id": "633b1503"
+    },
+    {
+     "q": "On which continent is the Sahara Desert?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Africa"
+      }
+     ],
+     "id": "e02c6f42"
+    },
+    {
+     "q": "What is the hardest natural substance on Earth?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Diamond"
+      }
+     ],
+     "id": "ec8176e6"
+    },
+    {
+     "q": "How many minutes are there in a day?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "1,440"
+      }
+     ],
+     "note": "Accept: 1440",
+     "id": "67e4bc9a"
+    },
+    {
+     "q": "Which is the only letter of the alphabet that does not appear in the name of any US state?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Q"
+      }
+     ],
+     "id": "3c67e2e9"
+    },
+    {
+     "q": "How many bones are there in an adult human body?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "206"
+      }
+     ],
+     "id": "3b25aa19"
+    }
+   ]
+  }
+ ]
+}
