@@ -1,0 +1,477 @@
+{
+ "id": "starter-video-games",
+ "title": "Video Games",
+ "categories": [
+  {
+   "title": "Arcade & Classic Consoles",
+   "emoji": "🕹️",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which 1979 Atari arcade game has you piloting a triangular ship and blasting space rocks?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Asteroids"
+      }
+     ],
+     "note": "1979",
+     "id": "41a0a024"
+    },
+    {
+     "q": "Which puzzle game has you rotating falling blocks made of four squares to complete lines?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tetris"
+      }
+     ],
+     "id": "f8871e4f"
+    },
+    {
+     "q": "Which 1972 Atari game, a simple table-tennis simulation, was one of the first commercially successful video games?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pong"
+      }
+     ],
+     "id": "a0d8677b"
+    },
+    {
+     "q": "Which 1978 arcade game has rows of descending aliens that you shoot with a laser cannon?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Space Invaders"
+      }
+     ],
+     "id": "3ca65ed1"
+    },
+    {
+     "q": "Which company released the original PlayStation in 1994?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sony"
+      }
+     ],
+     "id": "4d9488c6"
+    },
+    {
+     "q": "In which 1981 arcade game does Jumpman climb girders to rescue a damsel from a giant ape?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Donkey Kong"
+      }
+     ],
+     "id": "d355b790"
+    },
+    {
+     "q": "In which 1976 Atari game do you bounce a ball off a paddle to knock out rows of bricks?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Breakout"
+      }
+     ],
+     "id": "6ab5a395"
+    },
+    {
+     "q": "Sega's 16-bit console was called the Mega Drive in Europe. What was it called in North America?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Genesis"
+      }
+     ],
+     "note": "Sega Genesis, 1989 in North America",
+     "id": "61de2483"
+    },
+    {
+     "q": "Which Atari home console, released in 1977, was originally named the Video Computer System?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Atari 2600"
+      }
+     ],
+     "note": "Accept: Atari VCS",
+     "id": "e33226a2"
+    },
+    {
+     "q": "What was the name of Sega's last home console, released in Japan in 1998?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dreamcast"
+      }
+     ],
+     "note": "Sega Dreamcast",
+     "id": "d71138c9"
+    }
+   ]
+  },
+  {
+   "title": "Nintendo",
+   "emoji": "🍄",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the name of Mario's taller brother, who dresses in green?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Luigi"
+      }
+     ],
+     "id": "f0dc819d"
+    },
+    {
+     "q": "Which princess rules the Mushroom Kingdom in the Mario games?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Princess Peach"
+      }
+     ],
+     "note": "Accept: Peach",
+     "id": "3f48f174"
+    },
+    {
+     "q": "What is the name of the green-clad hero of The Legend of Zelda?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Link"
+      }
+     ],
+     "id": "7513608f"
+    },
+    {
+     "q": "Which Nintendo console, released in 2006, was controlled by waving a motion-sensing remote?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Wii"
+      }
+     ],
+     "note": "Nintendo Wii",
+     "id": "e13116e5"
+    },
+    {
+     "q": "Which electric Pokémon is number 25 in the Pokédex?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pikachu"
+      }
+     ],
+     "id": "33b9af93"
+    },
+    {
+     "q": "Which Nintendo handheld, released in 2004, had two screens, one of them a touchscreen?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Nintendo DS"
+      }
+     ],
+     "note": "Accept: DS",
+     "id": "10d50161"
+    },
+    {
+     "q": "What is the name of the kingdom where The Legend of Zelda is set?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hyrule"
+      }
+     ],
+     "id": "77311e76"
+    },
+    {
+     "q": "Bounty hunter Samus Aran stars in which Nintendo series?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Metroid"
+      }
+     ],
+     "id": "d5622235"
+    },
+    {
+     "q": "Which Japanese designer created Mario and The Legend of Zelda?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Shigeru Miyamoto"
+      }
+     ],
+     "note": "Accept: Miyamoto",
+     "id": "9f3d114b"
+    },
+    {
+     "q": "Nintendo was founded in 1889. What did it originally make?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Playing cards"
+      }
+     ],
+     "note": "Accept: Hanafuda cards, Japanese playing cards",
+     "id": "490e2204"
+    }
+   ]
+  },
+  {
+   "title": "Modern Hits",
+   "emoji": "🎮",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In which block-building game do you have to watch out for Creepers?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Minecraft"
+      }
+     ],
+     "id": "0cedebe4"
+    },
+    {
+     "q": "Which Epic Games battle royale features a Battle Bus and building structures?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Fortnite"
+      }
+     ],
+     "note": "2017",
+     "id": "d6bfdf61"
+    },
+    {
+     "q": "In which 2018 game do crewmates try to find the impostors on a spaceship?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Among Us"
+      }
+     ],
+     "note": "Released 2018, hugely popular in 2020",
+     "id": "db1c4fce"
+    },
+    {
+     "q": "Master Chief is the hero of which Xbox game series?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Halo"
+      }
+     ],
+     "note": "First game 2001",
+     "id": "446cc176"
+    },
+    {
+     "q": "Which 2007 puzzle game from Valve has you solving rooms with a portal gun?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Portal"
+      }
+     ],
+     "note": "2007",
+     "id": "760dab99"
+    },
+    {
+     "q": "Which 2015 game is soccer played with rocket-powered cars?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rocket League"
+      }
+     ],
+     "note": "2015",
+     "id": "f8de1cd7"
+    },
+    {
+     "q": "Which 2022 FromSoftware action RPG, set in the Lands Between, had worldbuilding by author George R. R. Martin?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Elden Ring"
+      }
+     ],
+     "note": "2022",
+     "id": "3bcee58f"
+    },
+    {
+     "q": "Which 2016 farming game was created almost entirely by one developer, Eric Barone?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Stardew Valley"
+      }
+     ],
+     "note": "2016",
+     "id": "1d303b66"
+    },
+    {
+     "q": "Which Polish studio developed The Witcher 3: Wild Hunt?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "CD Projekt Red"
+      }
+     ],
+     "note": "Accept: CD Projekt",
+     "id": "38ee0a72"
+    },
+    {
+     "q": "In the 2020 game Hades by Supergiant Games, what is the name of the protagonist who tries to escape the Underworld?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Zagreus"
+      }
+     ],
+     "note": "Prince of the Underworld",
+     "id": "1d9ad316"
+    }
+   ]
+  },
+  {
+   "title": "Game Characters",
+   "emoji": "👾",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the name of Mario's green dinosaur friend, who gobbles enemies with his long tongue?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Yoshi"
+      }
+     ],
+     "id": "0483bc19"
+    },
+    {
+     "q": "Which fire-breathing, spiky-shelled king of the Koopas is Mario's archenemy?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bowser"
+      }
+     ],
+     "note": "Accept: King Koopa",
+     "id": "670c5a92"
+    },
+    {
+     "q": "Which archaeologist heroine stars in the Tomb Raider series?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lara Croft"
+      }
+     ],
+     "id": "3d9bf476"
+    },
+    {
+     "q": "What is the name of Sonic's two-tailed fox sidekick?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tails"
+      }
+     ],
+     "note": "Accept: Miles Prower",
+     "id": "eae61033"
+    },
+    {
+     "q": "What is the name of the pink puffball hero who inhales enemies to copy their powers?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kirby"
+      }
+     ],
+     "id": "2e5b5da9"
+    },
+    {
+     "q": "Which Street Fighter character wears a white gi and red headband and throws a Hadouken?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ryu"
+      }
+     ],
+     "id": "b4800cc0"
+    },
+    {
+     "q": "What is the name of the fairy who guides the hero in The Legend of Zelda: Ocarina of Time?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Navi"
+      }
+     ],
+     "id": "9888b116"
+    },
+    {
+     "q": "Which spiky-haired soldier with an enormous Buster Sword is the hero of Final Fantasy VII?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cloud Strife"
+      }
+     ],
+     "note": "Accept: Cloud",
+     "id": "6be18eca"
+    },
+    {
+     "q": "In which stealth series does the hero Solid Snake appear?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Metal Gear"
+      }
+     ],
+     "note": "Accept: Metal Gear Solid",
+     "id": "87166344"
+    },
+    {
+     "q": "What is the name of the orange ghost in the original Pac-Man?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Clyde"
+      }
+     ],
+     "note": "The others are Blinky, Pinky and Inky",
+     "id": "f8d5d24f"
+    }
+   ]
+  }
+ ]
+}
