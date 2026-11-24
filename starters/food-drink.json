@@ -1,0 +1,469 @@
+{
+ "title": "Food & Drink",
+ "categories": [
+  {
+   "title": "World Cuisines",
+   "emoji": "🍜",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "The long, thin loaf called a baguette is a classic bread of which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "France"
+      }
+     ],
+     "id": "76f94c46"
+    },
+    {
+     "q": "Dim sum and Peking duck are classic dishes of which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "China"
+      }
+     ],
+     "id": "c3e5101d"
+    },
+    {
+     "q": "Tacos are a classic dish of which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mexico"
+      }
+     ],
+     "id": "3d70727e"
+    },
+    {
+     "q": "Paella, the rice dish cooked in a wide shallow pan, comes from which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Spain"
+      }
+     ],
+     "id": "db97f500"
+    },
+    {
+     "q": "What is the name of the spicy Korean side dish of fermented cabbage?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kimchi"
+      }
+     ],
+     "id": "b4c33168"
+    },
+    {
+     "q": "Pad thai is a famous noodle dish from which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thailand"
+      }
+     ],
+     "id": "4e7f0a15"
+    },
+    {
+     "q": "Haggis is the national dish of which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Scotland"
+      }
+     ],
+     "id": "1b859925"
+    },
+    {
+     "q": "Pho is a noodle soup from which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Vietnam"
+      }
+     ],
+     "id": "afe8dc1c"
+    },
+    {
+     "q": "Goulash, a paprika-spiced stew, is the national dish of which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hungary"
+      }
+     ],
+     "id": "2935309b"
+    },
+    {
+     "q": "Which Moroccan stew takes its name from the conical clay pot it is cooked in?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tagine"
+      }
+     ],
+     "note": "Also spelled tajine",
+     "id": "74ca0db2"
+    }
+   ]
+  },
+  {
+   "title": "Ingredients",
+   "emoji": "🧄",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the main ingredient of an omelette?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Eggs"
+      }
+     ],
+     "note": "Accept: egg",
+     "id": "85eed0b4"
+    },
+    {
+     "q": "Popcorn is made from which grain?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Corn"
+      }
+     ],
+     "note": "Accept: maize",
+     "id": "79f92262"
+    },
+    {
+     "q": "Which legume is the main ingredient of hummus?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Chickpeas"
+      }
+     ],
+     "note": "Accept: garbanzo beans",
+     "id": "a19cb43c"
+    },
+    {
+     "q": "Which green herb is the key ingredient in pesto?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Basil"
+      }
+     ],
+     "id": "c6c46803"
+    },
+    {
+     "q": "What is the green, hot paste served with sushi, often called Japanese horseradish?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Wasabi"
+      }
+     ],
+     "id": "5899d4e7"
+    },
+    {
+     "q": "Tofu is made from which bean?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Soybeans"
+      }
+     ],
+     "note": "Accept: soya beans, soy",
+     "id": "24ad83f7"
+    },
+    {
+     "q": "Which spice is made from the dried, unopened flower buds of a tree and is often stuck into a ham or an orange?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cloves"
+      }
+     ],
+     "note": "Accept: clove",
+     "id": "939dd688"
+    },
+    {
+     "q": "Which seeds are ground to make tahini?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sesame seeds"
+      }
+     ],
+     "note": "Accept: sesame",
+     "id": "864d4535"
+    },
+    {
+     "q": "Chipotle chillies are dried and smoked versions of which chilli?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jalapeño"
+      }
+     ],
+     "note": "Accept: jalapeno",
+     "id": "545e2c04"
+    },
+    {
+     "q": "Which spice comes from the red lacy covering around the nutmeg seed?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mace"
+      }
+     ],
+     "id": "50414bc2"
+    }
+   ]
+  },
+  {
+   "title": "Drinks",
+   "emoji": "🥤",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which citrus fruit is the main flavour of lemonade?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lemon"
+      }
+     ],
+     "note": "Accept: lemons",
+     "id": "e8c10ec6"
+    },
+    {
+     "q": "Which hot drink is made by steeping dried leaves in boiling water?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tea"
+      }
+     ],
+     "id": "0ea63f38"
+    },
+    {
+     "q": "Which hot drink is made from cocoa mixed with hot milk?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hot chocolate"
+      }
+     ],
+     "note": "Accept: cocoa, hot cocoa",
+     "id": "9312e185"
+    },
+    {
+     "q": "Matcha, a bright green powdered tea, is most associated with which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Japan"
+      }
+     ],
+     "id": "b0b68978"
+    },
+    {
+     "q": "Which Italian coffee, made with espresso and frothy milk, is named after the robes of Capuchin friars?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cappuccino"
+      }
+     ],
+     "id": "d5af7676"
+    },
+    {
+     "q": "Which country is the world's biggest coffee producer?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Brazil"
+      }
+     ],
+     "id": "0a7ffcd3"
+    },
+    {
+     "q": "Which citrus fruit gives Earl Grey tea its distinctive flavour?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Bergamot"
+      }
+     ],
+     "id": "6c4ba215"
+    },
+    {
+     "q": "What is the name of the slightly fizzy, fermented tea drink often sold in bottles?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kombucha"
+      }
+     ],
+     "id": "2d18311a"
+    },
+    {
+     "q": "What is the Indian drink of black tea brewed with milk and spices called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Masala chai"
+      }
+     ],
+     "note": "Accept: chai",
+     "id": "dfde79dd"
+    },
+    {
+     "q": "What is the traditional Russian and Eastern European drink made by fermenting rye bread?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kvass"
+      }
+     ],
+     "note": "Accept: kvas",
+     "id": "9af9cca1"
+    }
+   ]
+  },
+  {
+   "title": "Food Science & Fun Facts",
+   "emoji": "🧪",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What do you get if you churn cream for long enough?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Butter"
+      }
+     ],
+     "id": "fbec9a70"
+    },
+    {
+     "q": "Which fruit has its seeds on the outside of its flesh?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Strawberry"
+      }
+     ],
+     "id": "87b472c2"
+    },
+    {
+     "q": "Which gas gives fizzy drinks their bubbles?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Carbon dioxide"
+      }
+     ],
+     "note": "Accept: CO2",
+     "id": "127fd6cc"
+    },
+    {
+     "q": "Which vitamin in oranges and lemons helps prevent scurvy?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Vitamin C"
+      }
+     ],
+     "note": "Accept: ascorbic acid",
+     "id": "5e091c1a"
+    },
+    {
+     "q": "Which living ingredient makes bread dough rise?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Yeast"
+      }
+     ],
+     "id": "888c5408"
+    },
+    {
+     "q": "What is the fifth basic taste, after sweet, sour, salty and bitter, whose name is Japanese for 'savoury'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Umami"
+      }
+     ],
+     "id": "f214a564"
+    },
+    {
+     "q": "Which chemical in chilli peppers makes them taste hot?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Capsaicin"
+      }
+     ],
+     "id": "0bd9c314"
+    },
+    {
+     "q": "What is the chemical name of baking soda?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sodium bicarbonate"
+      }
+     ],
+     "note": "Accept: sodium hydrogen carbonate, bicarbonate of soda",
+     "id": "6b296c0a"
+    },
+    {
+     "q": "What is the scientific name for ordinary table sugar, made of one glucose and one fructose unit?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sucrose"
+      }
+     ],
+     "id": "32569989"
+    },
+    {
+     "q": "What is the name of the browning reaction between sugars and amino acids that gives toast and seared meat their flavour?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Maillard reaction"
+      }
+     ],
+     "note": "Accept: Maillard",
+     "id": "66886474"
+    }
+   ]
+  }
+ ]
+}
