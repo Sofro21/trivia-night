@@ -82,6 +82,7 @@ dialog::backdrop{background:#000a}
 select{font:inherit;padding:10px 14px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:#fff}
 body:not(.live-on) .live{display:none!important}
 .rev .lans{display:flex;gap:8px;flex-wrap:wrap}
+.timer.low{color:var(--red)}
 </style>
 </head>
 <body>
@@ -93,12 +94,11 @@ body:not(.live-on) .live{display:none!important}
 <nav><button class="btn ghost" id="back">← Back</button><div class="lbl" id="lbl"></div><button class="btn" id="next">Next →</button></nav>
 <dialog id="dlg"></dialog>
 <script src="qrcode.js"></script>
+<script src="ui.js"></script>
 <script src="game.js"></script>
 <script>
 const KEY = 'trivia-night-v1';
-const COLORS = ['#ff4fa3', '#29d3ff', '#ffd23f', '#7cf29a', '#b388ff', '#ff8a4c'];
 const ROW = 66;
-const CLIP_SECONDS = 30;
 const NIGHT_RULES = ["One answer per question, no changes after time's called", 'Team consensus only, no shouting individual guesses', "Host's ruling is final", "Late answers don't count"];
 
 const load = () => { try { return JSON.parse(localStorage.getItem(KEY)); } catch { return null; } };
@@ -141,21 +141,8 @@ async function loadGame() {
   buildSteps();
 }
 
-const h = (tag, props = {}, ...kids) => {
-  const e = document.createElement(tag);
-  for (const [k, v] of Object.entries(props)) {
-    if (k === 'class') e.className = v;
-    else if (k === 'style') e.style.cssText = v;
-    else if (k.startsWith('on')) e.addEventListener(k.slice(2), v);
-    else if (k.startsWith('data-')) e.setAttribute(k, v);
-    else e[k] = v;
-  }
-  e.append(...kids.flat().filter(x => x != null && x !== false));
-  return e;
-};
 const $ = id => document.getElementById(id);
 const qOf = (r, q) => ROUNDS[r].questions[q];
-const col = i => COLORS[i % COLORS.length];
 
 // scores are always derived from the per-question results, so ticking/unticking/undo just works
 const scores = () => scoreResults(S.res, ROUNDS, S.teams.length); // game.js
@@ -192,7 +179,7 @@ function updateBoard() {
     el.style.transform = `translateY(${pos * ROW}px)`;
     el.children[0].textContent = 1 + rank.filter(u => s[u] > s[t]).length;
     el.children[1].textContent = S.teams[t];
-    el.children[2].textContent = s[t];
+    el.children[2].textContent = fmt(s[t]);
     if (prev[t] !== undefined && prev[t] !== s[t]) { el.classList.remove('pop'); void el.offsetWidth; el.classList.add('pop'); }
   });
   prev = s;
@@ -220,14 +207,47 @@ async function livePoll() {
 function liveDraw() {
   if (!L) return;
   const qr = $('qr'), pl = $('players'), seen = JSON.stringify([L.teams, L.players]);
-  if (qr && qr.dataset.url !== L.join) { const c = qrcode(0, 'M'); c.addData(L.join); c.make(); qr.innerHTML = c.createSvgTag({ cellSize: 5, margin: 0 }); qr.dataset.url = L.join; $('joinurl').textContent = L.join; }
+  if (qr && qr.dataset.url !== L.join) { const c = qrcode(0, 'M'); c.addData(L.join); c.make(); qr.innerHTML = c.createSvgTag({ cellSize: 5, margin: 0 }); qr.dataset.url = L.join; $('joinurl').textContent = L.join; $('tvurl').textContent = L.join.replace(/play\.html$/, 'screen.html'); }
   if (pl && pl.dataset.seen !== seen) { pl.dataset.seen = seen; pl.replaceChildren(...playerRows()); }
+  pushView();
   const st = STEPS[S.step]; if (st.t !== 'q') return;
   const key = qOf(st.r, st.q).id, A = L.answers[key] || {}, ph = livePhase(L.times[key], liveNow());
   const tag = (t, text) => h('span', { class: 'chip-r', style: `border-left:6px solid ${col(t)}` }, text);
   if ($('lstatus')) $('lstatus').replaceChildren(...S.teams.map((n, t) => { const a = A[t] || {}; return tag(t, (a.locked != null ? '🔒 ' : ph === 'voting' ? '🗳 ' : a.n ? '✍️ ' : '— ') + n); }));
   document.querySelectorAll('.lans').forEach(el => el.replaceChildren(...S.teams.map((n, t) => { const lk = (A[t] || {}).locked; return tag(t, `${n}: ${lk == null ? '…' : lk === 'none' ? '—' : lk[+el.dataset.part] || '—'}`); })));
+  const ac = $('actors'); // Charades: pick who acts; only their phone gets the prompt
+  if (ac) {
+    const t = +ac.dataset.team, cur = L.actor && L.actor.key === key ? L.actor.player : null, seenA = JSON.stringify([L.players, cur]);
+    if (ac.dataset.seen !== seenA) {
+      ac.dataset.seen = seenA;
+      const team = Object.entries(L.players).filter(([, p]) => p.team === t);
+      ac.replaceChildren(...(team.length ? team.map(([id, p]) => h('button', { class: 'chip' + (cur === id ? ' on' : ''), style: `--c:${col(t)}`,
+        onclick: () => post('/api/actor', cur === id ? { player: null } : { key, player: id, prompt: qOf(st.r, st.q).parts[0].answer }).then(livePoll) }, p.name))
+        : [h('span', { class: 'note' }, 'Nobody on this team has joined on a phone: use "Show prompt" below.')]));
+    }
+  }
 }
+
+// ---------- TV screen (screen.html) ----------
+// The TV gets a "view" built by screenView (game.js), which leaves answers out until Reveal: instantly over BroadcastChannel
+// when the TV window is on this laptop, and through /api/screen for a TV on the Wi-Fi.
+let tvChan = null, lastView = '';
+try { tvChan = new BroadcastChannel('trivia-screen'); } catch {}
+const tvOn = () => !!L && L.now - (L.screenSeen || 0) < 5; // a TV checked in within the last 5 seconds
+function pushView() {
+  const st = STEPS[S.step]; if (!st || (st.t !== 'setup' && !ROUNDS.length)) return;
+  const Q = st.t === 'q' && qOf(st.r, st.q), A = (L && Q && L.answers[Q.id]) || {}, act = L && Q && L.actor && L.actor.key === Q.id && L.players[L.actor.player];
+  const v = screenView(st, { title: document.title, rounds: ROUNDS, res: S.res, teams: S.teams, scores: scores(), tb: S.tb,
+    players: S.teams.map((_, t) => L ? Object.values(L.players).filter(p => p.team === t).map(p => p.name) : []),
+    actor: act ? { team: S.teams[act.team], name: act.name } : null,
+    locked: S.teams.map((_, t) => (A[t] || {}).locked ?? null),
+    media: Q && S.media && S.media.key === Q.id ? S.media : null });
+  const j = JSON.stringify(v); if (j === lastView) return; // nothing new for the TV
+  lastView = j; v.seq = Date.now(); // lets the TV ignore an older view that arrives late
+  if (tvChan) tvChan.postMessage(v);
+  post('/api/screen', { view: v });
+}
+const sendMedia = (key, cmd) => { S.media = { key, cmd, seq: ((S.media && S.media.seq) || 0) + 1 }; save(); pushView(); };
 function playerRows() {
   const btn = (t, title, onclick, text) => h('button', { class: 'chip', style: `--c:${col(t)};padding:0 8px`, title, onclick }, text);
   return L.teams.map((tm, t) => h('div', { style: 'margin-top:8px' }, h('b', { style: `color:${col(t)}` }, tm.name), ' ',
@@ -241,66 +261,18 @@ const joinCard = () => h('div', { class: 'card live', style: 'margin-top:16px' }
   h('div', { class: 'row', style: 'align-items:flex-start' },
     h('div', { id: 'qr', style: 'background:#fff;padding:10px;border-radius:12px;line-height:0' }),
     h('div', { style: 'flex:1;min-width:220px' }, h('div', { class: 'tag', id: 'joinurl' }),
-      h('p', { class: 'note' }, 'Scan, type your name, pick your team. 👑 makes captain, ↪ moves to the next team, ✕ removes a player.'), h('div', { id: 'players' }))));
+      h('p', { class: 'note' }, 'Scan, type your name, pick your team. 👑 makes captain, ↪ moves to the next team, ✕ removes a player.'), h('div', { id: 'players' }),
+      h('p', { class: 'note' }, '📺 TV screen: drag this window\'s ', h('a', { href: 'screen.html', target: 'trivia-tv', style: 'color:var(--cyan)' }, 'TV page'), ' onto the TV, or open ', h('b', { id: 'tvurl' }), ' on a smart TV or tablet.'))));
+let beeped = null;
 setInterval(() => {
   const el = $('ltimer'), st = STEPS[S.step]; if (!el || !L || st.t !== 'q') return;
-  const t = L.times[qOf(st.r, st.q).id], now = liveNow(), ph = livePhase(t, now);
+  const key = qOf(st.r, st.q).id, t = L.times[key], now = liveNow(), ph = livePhase(t, now);
   el.textContent = !t || t.deadline == null ? (S.timer || 60) + 's' : ph === 'open' ? Math.ceil(t.deadline - now) + 's' : ph === 'voting' ? '🗳 ' + Math.ceil(t.voteDeadline - now) + 's' : '🔒';
+  el.classList.toggle('low', !!t && t.deadline != null && ph === 'open' && t.deadline - now <= 10);
+  if (t && t.deadline != null && now >= t.deadline && now - t.deadline < 2 && beeped !== key) { beeped = key; if (!tvOn()) beep(); }
 }, 250);
 
-// ---------- media ----------
-const EXTS = { audio: ['mp3', 'm4a', 'wav', 'ogg', 'mp4'], video: ['mp4', 'mov', 'webm', 'm4v'], image: ['jpg', 'jpeg', 'png', 'webp', 'gif'] };
-function loadMedia(m, ok, fail) {
-  const ex = /\.[a-z0-9]{2,4}$/i.test(m.name) ? [''] : EXTS[m.type]; let i = 0, done = false;
-  const el = document.createElement(m.type === 'image' ? 'img' : m.type);
-  if (m.type !== 'image') { el.controls = true; el.preload = 'metadata'; }
-  el.addEventListener(m.type === 'image' ? 'load' : 'loadedmetadata', () => { done = true; ok(el); });
-  const next = () => { if (done) return; if (i < ex.length) { const e = ex[i++]; el.src = `media/${m.name}${e && '.' + e}`; } else fail(); };
-  el.addEventListener('error', next);
-  next();
-}
-// YouTube embed hidden behind a black cover until Reveal; plays CLIP_SECONDS from m.start, falls back through m.ids
-let ytApi;
-const ytReady = () => ytApi ??= new Promise(res => { window.onYouTubeIframeAPIReady = res; document.head.append(h('script', { src: 'https://www.youtube.com/iframe_api' })); });
-function ytEl(m, box) {
-  const t0 = m.start || 0, ids = [...m.ids], frame = h('div', { class: 'ytframe' });
-  const watch = m.type === 'video', cover = h('div', { class: 'ytcover' }, watch ? '▶' : '🎧'); // watch = picture visible once playing; otherwise hidden until Reveal
-  let p, ready = false, iv, ct; // ct: keeps the cover on for YouTube's first ~3s of on-screen title/UI, and whenever paused
-  const play = () => {
-    if (!ready) return;
-    clearInterval(iv); p.seekTo(t0, true); p.playVideo();
-    iv = setInterval(() => { if (!box.isConnected) clearInterval(iv); else if (p.getCurrentTime() >= Math.min(t0 + CLIP_SECONDS, p.getDuration() - 1.5)) { // stop before the end so YouTube's end screen never shows
-         p.pauseVideo(); clearInterval(iv); } }, 250);
-  };
-  const pause = () => { if (ready) { clearInterval(iv); p.pauseVideo(); } };
-  const make = () => {
-    ready = false; if (p && p.destroy) p.destroy();
-    if (!ids.length) return box.replaceChildren(h('div', { class: 'missing' }, '⚠ Could not load the YouTube clip (offline, or embedding blocked).'),
-      h('a', { class: 'btn pink', href: `https://www.youtube.com/watch?v=${m.ids[0]}&t=${t0}`, target: '_blank' }, '▶ Open on YouTube'));
-    const holder = h('div'); frame.replaceChildren(holder);
-    p = new YT.Player(holder, { videoId: ids.shift(), playerVars: { controls: 0, disablekb: 1, rel: 0, modestbranding: 1, playsinline: 1, fs: 0, iv_load_policy: 3, start: t0 }, events: { onReady: () => { ready = true; }, onStateChange: e => { if (!watch) return; clearTimeout(ct); if (e.data === 1) ct = setTimeout(() => cover.classList.add('off'), 3000); else if ([0, 2, 5].includes(e.data)) cover.classList.remove('off'); }, onError: make } });
-  };
-  box.replaceChildren(h('div', { class: 'ytbox' + (watch ? ' ytwatch' : '') }, frame, cover),
-    h('div', { class: 'row', style: 'margin-top:10px' }, h('button', { class: 'btn', onclick: play }, `▶ Play ${CLIP_SECONDS}s clip`), h('button', { class: 'btn ghost', onclick: pause }, '⏸ Pause')));
-  ytReady().then(make);
-  setTimeout(() => { if (!p) { ids.length = 0; make(); } }, 8000);
-}
-function mediaEl(m) {
-  const box = h('div', { class: 'media' });
-  const fallback = () => m.ids ? ytEl(m, box) : box.replaceChildren(m.yt
-    ? h('a', { class: 'btn pink', href: 'https://www.youtube.com/results?search_query=' + encodeURIComponent(m.yt), target: '_blank' }, '▶ Open on YouTube')
-    : h('div', { class: 'missing' }, m.name ? `📁 media missing: media/${m.name}.(${EXTS[m.type].join('/')})` : '📁 No song, video or picture set for this question (✏️ Edit games)'));
-  if (!m.name) { fallback(); return box; }
-  loadMedia(m, el => {
-    if (m.type !== 'audio') return box.replaceChildren(el);
-    const t0 = m.start || 0;
-    el.currentTime = t0;
-    el.addEventListener('timeupdate', () => { if (el.currentTime >= t0 + CLIP_SECONDS) { el.pause(); el.currentTime = t0; } });
-    box.replaceChildren(h('div', { class: 'blackscreen' }, h('div', { class: 'big' }, '🎧'), el));
-  }, fallback);
-  return box;
-}
-
+// ---------- media: see ui.js ----------
 // ---------- steps ----------
 function rSetup() {
   const inputs = Array.from({ length: 6 }, (_, i) => h('input', { type: 'text', value: S.teams[i] || '', placeholder: 'Team ' + (i + 1) }));
@@ -308,7 +280,7 @@ function rSetup() {
   const secs = h('input', { type: 'number', min: 10, max: 600, value: S.timer || 60 });
   const pick = h('select', { onchange: () => {
     if (Object.keys(S.res).length && !confirm('Changing the game resets the scores. Continue?')) { pick.value = S.game; return; }
-    S.game = pick.value; S.res = {}; S.tb = { q: '', a: '', winner: null }; S.last = 0; save();
+    S.game = pick.value; S.res = {}; S.tb = { q: '', a: '', winner: null }; S.last = 0; S.resultsFile = null; save();
     loadGame().then(render);
   } }, GAMES.map(g => h('option', { value: g.id, selected: g.id === S.game }, `${g.title} (${g.questions} questions)`)));
   const go = () => loadGame().then(() => { // picks up edits made in ✏️ Edit games since the page loaded
@@ -355,7 +327,7 @@ function rQ({ r, q }) {
   Q.parts.forEach((_, i) => { res.ticks[i] ??= []; }); // the question gained answer parts in the editor since it was scored
   const pp = Q.points / Q.parts.length;
   const card = h('div', { class: 'card' + (res.rev ? ' rev' : '') });
-  const commit = () => { save(); updateBoard(); };
+  const commit = () => { save(); updateBoard(); pushView(); };
   const teamChips = (isOn, onPick, isOff = () => false) => S.teams.map((n, t) => h('button', { class: 'chip' + (isOn(t) ? ' on' : '') + (isOff(t) ? ' off' : ''), style: `--c:${col(t)}`, onclick: e => { if (isOff(t)) return; onPick(t); e.currentTarget.parentNode.replaceWith(chipRow(isOn, onPick, isOff)); } }, n));
   const chipRow = (isOn, onPick, isOff) => h('div', { class: 'chips' }, teamChips(isOn, onPick, isOff));
   const ddE = res.dd ? res.dd.entries : {};
@@ -386,9 +358,9 @@ function rQ({ r, q }) {
   }
 
   card.append(h('div', { class: 'q' }, Q.q));
-  post('/api/question', { key, pos: [r, q], q: Q.q, parts: Q.parts.map(p => p.label), numeric: Q.mode === 'one', oral: !!R.charades });
+  post('/api/question', { key, pos: [r, q], q: Q.q, parts: Q.parts.map(p => p.label), numeric: Q.mode === 'one', oral: !!R.charades, label: `${R.title} · Question ${q + 1} of ${R.questions.length}` });
   if (Q.tag) card.append(h('div', { class: 'tag' }, Q.tag));
-  if (Q.media) card.append(mediaEl(Q.media));
+  if (Q.media) card.append(mediaEl(Q.media, { remote: tvOn, send: cmd => sendMedia(key, cmd) }));
 
   if (R.charades) {
     const out = h('div', { class: 'timer' }, '--');
@@ -397,6 +369,8 @@ function rQ({ r, q }) {
     card.append(h('div', { class: 'row' }, h('span', { class: 'chip-r', style: `background:${col(acting)};color:#1b0a45` }, '🎭 Acting: ' + S.teams[acting]),
       out, h('button', { class: 'btn ghost', onclick: () => start(60) }, '60s'), h('button', { class: 'btn ghost', onclick: () => start(90) }, '90s'),
       h('button', { class: 'btn ghost', onclick: () => { clearInterval(timer); out.textContent = '--'; } }, 'Stop')));
+    card.append(h('div', { class: 'row live', style: 'margin-top:10px' }, h('span', { class: 'note' }, '📱 Who is acting? Only their phone shows the prompt:'),
+      h('div', { class: 'chips', id: 'actors', 'data-team': acting })));
   }
 
   if (Q.media && Q.media.type === 'audio' && Q.media.name) {
@@ -405,7 +379,7 @@ function rQ({ r, q }) {
     card.append(rv);
   }
   card.append(h('div', { class: 'row', style: 'margin:14px 0' },
-    h('button', { class: 'btn pink', id: 'revbtn', onclick: reveal }, R.revealLabel || '👁 Reveal answer'),
+    h('button', { class: 'btn pink', id: 'revbtn', onclick: reveal }, R.charades && tvOn() ? '👁 Reveal the prompt to everyone' : R.revealLabel || '👁 Reveal answer'),
     Object.entries(ddE).map(([t, e]) => h('span', { class: 'chip-r', style: `background:${col(t)};color:#1b0a45` }, `💥 ${S.teams[t]} wagered ${e.wager}`))));
   if (!R.charades) card.append(h('div', { class: 'row live', style: 'margin:0 0 14px' },
     h('div', { class: 'timer', id: 'ltimer' }),
@@ -425,7 +399,7 @@ function rQ({ r, q }) {
     }, t => t in ddE)))));
 
   Object.entries(ddE).forEach(([t, e]) => {
-    const set = o => { e.outcome = e.outcome === o ? null : o; save(); updateBoard(); row.querySelectorAll('.ddo').forEach(b => b.classList.toggle('on', b.dataset.o === e.outcome)); };
+    const set = o => { e.outcome = e.outcome === o ? null : o; save(); updateBoard(); pushView(); row.querySelectorAll('.ddo').forEach(b => b.classList.toggle('on', b.dataset.o === e.outcome)); };
     const ob = (o, label) => h('button', { class: 'btn ddo chip' + (e.outcome === o ? ' on' : ''), style: `--c:${o === 'right' ? 'var(--green)' : 'var(--red)'}`, 'data-o': o, onclick: () => set(o) }, label);
     const row = h('div', { class: 'after row', style: 'margin-top:14px' }, h('span', { class: 'chip-r', style: `background:${col(t)};color:#1b0a45` }, '💥 ' + S.teams[t]), ob('right', `✅ Correct (+${e.wager})`), ob('wrong', `❌ Wrong (−${e.wager})`));
     card.append(row);
@@ -433,7 +407,7 @@ function rQ({ r, q }) {
   if (Q.note) card.append(h('div', { class: 'note after' }, Q.note));
   if (res.dd) card.append(h('div', { class: 'row', style: 'margin-top:14px' }, h('button', { class: 'btn ghost', onclick: () => { res.dd = null; res.rev = false; save(); render(); } }, 'Remove Daily Double')));
 
-  function reveal() { res.rev = true; card.classList.add('rev'); save(); }
+  function reveal() { res.rev = true; card.classList.add('rev'); save(); pushView(); }
   $('main').append(card);
 }
 
@@ -451,7 +425,32 @@ function rFinal() {
   $('main').append(h('div', { class: 'card' }, h('div', { class: 'trophy' }, '🏆'),
     h('h2', { style: 'text-align:center;font-size:44px' }, tied ? "It's a tie!" : `${S.teams[top]} wins!`),
     tied && h('p', { class: 'note', style: 'text-align:center' }, 'Go back one step for the tiebreaker.'),
-    h('div', { class: 'podium' }, rank.map((t, i) => h('div', { class: 'p' + (i === 0 ? ' first' : ''), style: `--c:${col(t)}` }, h('span', {}, ['🥇', '🥈', '🥉'][i] || i + 1), h('span', { style: 'flex:1' }, S.teams[t]), h('span', {}, s[t]))))));
+    h('div', { class: 'podium' }, rank.map((t, i) => h('div', { class: 'p' + (i === 0 ? ' first' : ''), style: `--c:${col(t)}` }, h('span', {}, ['🥇', '🥈', '🥉'][i] || i + 1), h('span', { style: 'flex:1' }, S.teams[t]), h('span', {}, fmt(s[t]))))),
+    h('div', { class: 'row', style: 'justify-content:center;margin-top:10px' }, h('button', { class: 'btn', onclick: downloadResults }, '⬇ Download results'), h('span', { class: 'note', id: 'rmsg' }))));
+  saveResults();
+}
+
+// ---------- results ----------
+function nightResults() {
+  const s = scores();
+  return { game: S.game, title: document.title, savedAt: new Date().toISOString(),
+    teams: S.teams.map((name, t) => ({ name, score: s[t], rank: 1 + s.filter(x => x > s[t]).length })),
+    questions: ROUNDS.flatMap(R => R.questions.map((Q, qi) => { const res = S.res[Q.id], A = (L && L.answers[Q.id]) || {};
+      return res && { key: Q.id, round: R.title, n: qi + 1, q: Q.q, points: Q.points, answers: Q.parts.map(p => p.answer), ticks: res.ticks, dd: res.dd,
+        results: questionResults(Q, res, S.teams.length), locked: Object.fromEntries(Object.entries(A).map(([t, a]) => [t, a.locked])) }; })).filter(Boolean) };
+}
+// reaching Final saves the night on the laptop (results/<date>-<game>.json); the same night overwrites its own file
+async function saveResults() {
+  const r = await post('/api/results', { game: S.game, file: S.resultsFile, results: nightResults() }), d = r && r.ok ? await r.json() : null;
+  if (d) { S.resultsFile = d.file; save(); }
+  if ($('rmsg')) $('rmsg').textContent = d ? `Saved on the laptop as results/${d.file}.json` : "Couldn't save results on the laptop";
+}
+function downloadResults() {
+  const R = nightResults(), csv = v => /[",\n]/.test(v = String(v ?? '')) ? `"${v.replace(/"/g, '""')}"` : v;
+  const rows = [['Round', 'Q', 'Question', ...R.teams.map(t => t.name)], ['', '', 'Total', ...R.teams.map(t => fmt(t.score))],
+    ...R.questions.map(q => [q.round, q.n, q.q, ...q.results.map(x => fmt(x.points))])];
+  const a = h('a', { href: URL.createObjectURL(new Blob([rows.map(r => r.map(csv).join(',')).join('\n') + '\n'], { type: 'text/csv' })), download: `${S.game || 'trivia'}-results.csv` });
+  document.body.append(a); a.click(); a.remove();
 }
 
 // ---------- media checklist ----------
@@ -471,7 +470,6 @@ function checklist() {
   sum.textContent = `0/${n} found`; d.showModal();
 }
 
-function beep() { try { const c = new AudioContext(), o = c.createOscillator(); o.connect(c.destination); o.frequency.value = 880; o.start(); o.stop(c.currentTime + .6); } catch {} }
 
 // ---------- shell ----------
 function render() {
@@ -485,7 +483,7 @@ function render() {
   $('next').disabled = S.step === STEPS.length - 1 || !S.teams.length;
   $('lbl').textContent = st.t === 'q' ? `${ROUNDS[st.r].title} · ${st.q + 1}/${ROUNDS[st.r].questions.length}` : st.t === 'intro' ? `Round ${st.r + 1}` : st.t === 'tb' ? 'Tiebreaker' : st.t === 'final' ? 'Final' : 'Setup';
   updateBoard(); save();
-  liveDraw();
+  liveDraw(); pushView();
   scrollTo(0, 0);
 }
 const go = d => { if (S.step > 0 && S.step + d <= 0) { S.last = S.step; S.lastQ = S.onQ; } S.step = Math.min(STEPS.length - 1, Math.max(0, S.step + d)); render(); };

@@ -1,0 +1,191 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Trivia Night · TV</title>
+<style>
+:root{--line:#ffffff33;--card:#ffffff14;--txt:#fff;--dim:#c8c2e8;--pink:#ff4fa3;--cyan:#29d3ff;--gold:#ffd23f;--green:#7cf29a;--red:#ff6b6b}
+*{box-sizing:border-box}
+html,body{height:100%}
+body{margin:0;color:var(--txt);font:22px/1.3 "Trebuchet MS",system-ui,sans-serif;overflow:hidden;background:radial-gradient(1200px 700px at 15% -10%,#6b2bd9 0,transparent 60%),radial-gradient(900px 600px at 100% 100%,#0a7bc4 0,transparent 55%),linear-gradient(135deg,#1b0a45,#08224f);background-attachment:fixed}
+header{display:flex;align-items:center;gap:16px;padding:14px 28px;height:96px}
+h1{margin:0;font-size:36px;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{margin:0}
+.sp{flex:1}
+.corner{display:flex;align-items:center;gap:12px;color:var(--dim);font-size:16px;text-align:right}
+.qr{background:#fff;padding:6px;border-radius:8px;line-height:0;flex:none}
+.layout{display:grid;grid-template-columns:1fr 360px;gap:24px;padding:0 28px 28px;height:calc(100% - 96px)}
+@media(max-width:900px){.layout{grid-template-columns:1fr;height:auto}body{overflow:auto}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;padding:28px 34px;overflow:auto}
+.chip-r{display:inline-block;padding:4px 16px;border-radius:99px;background:#ffffff22;font-weight:700;margin:0 8px 8px 0}
+.badge{display:inline-block;padding:4px 16px;border-radius:99px;font-weight:800;color:#1b0a45;background:var(--gold);margin:0 8px 8px 0}
+.badge.Easy{background:var(--green)}.badge.Hard{background:var(--red)}
+.q{font-size:clamp(32px,4vw,60px);font-weight:800;margin:14px 0;line-height:1.15}
+.tag{color:var(--cyan);font-weight:700;text-transform:uppercase;letter-spacing:1px}
+.row{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.timer{font-size:72px;font-weight:900;color:var(--gold);min-width:140px}
+.timer.low{color:var(--red);animation:pulse 1s infinite}
+@keyframes pulse{50%{transform:scale(1.08)}}
+.media{margin:14px 0}
+.media img,.media video{max-width:100%;max-height:46vh;border-radius:16px;display:block}
+.blackscreen{background:#000;border-radius:16px;height:34vh;display:flex;align-items:center;justify-content:center}.blackscreen .big{font-size:80px;opacity:.5}.blackscreen audio{display:none}
+.ytbox{position:relative;width:100%;max-width:960px;aspect-ratio:16/9;max-height:50vh;background:#000;border-radius:16px;overflow:hidden}.ytframe,.ytframe iframe{position:absolute;inset:0;width:100%;height:100%}.ytcover{position:absolute;inset:0;z-index:2;background:#000;display:flex;align-items:center;justify-content:center;font-size:80px}.rev .ytcover,.ytcover.off{display:none}.ytframe iframe{pointer-events:none}.ytwatch .ytframe{inset:auto;width:125%;height:125%;left:-12.5%;top:-20%}
+.missing{color:var(--dim)}
+.rev .blackscreen,.rev #timer,.rev #status{display:none}
+.rev .ytbox{max-width:480px;max-height:27vh}.rev .media img,.rev .media video{max-height:27vh}
+.btn{display:inline-block;padding:10px 18px;border-radius:12px;background:var(--pink);color:#1b0a45;font-weight:800;text-decoration:none}
+.part{display:grid;grid-template-columns:240px 1fr;gap:6px 18px;align-items:center;padding:12px 0;border-top:1px solid var(--line)}
+.plabel{color:var(--dim);font-weight:700}
+.ans{font-size:40px;font-weight:800;color:var(--green)}
+.lans{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap}
+.intro{text-align:center;padding-top:5vh}.intro .big{font-size:120px}.intro h2{font-size:72px;margin:8px 0}.intro p{color:var(--dim);font-size:30px;max-width:900px;margin:10px auto}
+.joinbig{display:flex;gap:48px;align-items:center;justify-content:center;min-height:100%;flex-wrap:wrap}
+.joinbig .qr{padding:16px;border-radius:16px}
+.joinbig h2{font-size:56px}
+.team{display:flex;align-items:center;gap:12px;padding:12px 16px;border-radius:16px;background:var(--card);border:1px solid var(--line);border-left:10px solid var(--c);margin-bottom:10px;font-size:26px;font-weight:800}
+.team .rk{color:var(--dim);width:30px}.team .nm{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.podium .team{font-size:40px}.podium .team.first{font-size:56px;background:#ffd23f22;border-color:var(--gold)}
+.big-center{text-align:center;margin-top:10vh}.big-center .huge{font-size:110px}
+.note{color:var(--dim)}
+#start{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;gap:18px;align-items:center;justify-content:center;background:#08122ef2}
+#start button{font:inherit;font-size:40px;font-weight:800;padding:24px 48px;border:0;border-radius:24px;background:var(--pink);color:#1b0a45;cursor:pointer}
+#net{position:fixed;right:16px;bottom:12px;color:var(--red);font-weight:700}
+</style>
+</head>
+<body>
+<div id="start"><button id="go">▶ Start TV screen</button><div class="note">One click lets the TV play sound and video.</div></div>
+<header><h1 id="title">✨ Trivia Night ✨</h1><span class="sp"></span><div class="corner" id="corner"></div></header>
+<div class="layout"><main class="card" id="main"></main><aside id="board"></aside></div>
+<div id="net" hidden>Reconnecting…</div>
+<script src="qrcode.js"></script>
+<script src="ui.js"></script>
+<script>
+// The TV: shows what the host's laptop publishes (a "view", built by screenView in game.js) and never knows an answer before Reveal.
+// Views arrive instantly over BroadcastChannel when this window is on the laptop, and from /api/screen twice a second otherwise.
+const $ = id => document.getElementById(id);
+let V = null, live = null, liveAt = 0, serverNow = 0, join = '', started = false;
+let shownKey = null, media = null, mediaSeq = 0, beeped = null, cornerFor = '';
+
+const qrBox = (text, cell) => { const c = qrcode(0, 'M'); c.addData(text); c.make(); const d = h('div', { class: 'qr' }); d.innerHTML = c.createSvgTag({ cellSize: cell, margin: 0 }); return d; }; // our own server's link
+
+function take(v) {
+  if (!v || typeof v !== 'object' || (V && (v.seq || 0) < (V.seq || 0))) return; // an older view arriving late
+  const same = V && JSON.stringify(v) === JSON.stringify(V);
+  V = v;
+  if (!same) draw();
+}
+try { new BroadcastChannel('trivia-screen').onmessage = e => take(e.data); } catch {}
+
+async function poll() {
+  try {
+    const d = await (await fetch('/api/screen', { cache: 'no-store' })).json();
+    live = d.live; serverNow = d.now; liveAt = Date.now(); $('net').hidden = true;
+    if (d.join && d.join !== join) { join = d.join; if (V) draw(); }
+    take(d.view);
+    drawLive();
+  } catch { $('net').hidden = false; }
+  setTimeout(poll, 500);
+}
+
+function draw() {
+  if (!V || !V.step) return;
+  $('title').textContent = `✨ ${V.game || 'Trivia Night'} ✨`;
+  drawBoard(); drawCorner();
+  if (V.step === 'q' && V.question) {
+    if (shownKey !== V.question.key) buildQuestion(); // a new question: new media player; otherwise keep it playing
+    return fillQuestion();
+  }
+  shownKey = null; media = null;
+  $('main').className = 'card';
+  $('main').replaceChildren(...({ setup: vSetup, intro: vIntro, dd: vDD, tb: vTb, final: vFinal }[V.step] || (() => []))());
+}
+
+function drawCorner() {
+  const key = V.step === 'setup' ? '' : join; // the setup screen has the big QR code instead
+  if (cornerFor === key) return;
+  cornerFor = key;
+  $('corner').replaceChildren(...(key ? [h('div', {}, '📱 Join the game', h('br'), join), qrBox(join, 2)] : []));
+}
+
+function drawBoard() {
+  const s = [...(V.standings || [])].sort((a, b) => a.rank - b.rank || a.team - b.team);
+  $('board').replaceChildren(h('h2', { style: 'margin-bottom:12px' }, '🏆 Leaderboard'),
+    ...s.map(t => h('div', { class: 'team', style: `--c:${col(t.team)}` }, h('span', { class: 'rk' }, t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score)))));
+}
+
+const vSetup = () => [h('div', { class: 'joinbig' }, join && qrBox(join, 10),
+  h('div', {}, h('h2', {}, '📱 Scan to join'), h('div', { class: 'tag', style: 'margin:10px 0 24px' }, join),
+    ...(V.standings || []).map((t, i) => h('div', { style: 'margin:6px 0' }, h('b', { style: `color:${col(i)}` }, t.name), ' ', h('span', { class: 'note' }, ((V.players || [])[i] || []).join(', ') || '…')))))];
+const vIntro = () => { const R = V.round; return [h('div', { class: 'intro' }, h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${R.n} of ${R.of}`), h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, R.scoring))]; };
+const vDD = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' }, '💥'), h('h2', { style: 'font-size:80px;color:var(--gold)' }, 'DAILY DOUBLE'),
+  h('p', { class: 'note', style: 'font-size:32px' }, (V.dd || []).length ? `Wagering: ${V.dd.join(', ')}` : 'Teams are placing their wagers…'))];
+const vTb = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' }, '⚔️'), h('h2', { style: 'font-size:64px' }, 'Tiebreaker'), V.tb && V.tb.q && h('p', { class: 'q' }, V.tb.q))];
+const vFinal = () => { const s = [...(V.standings || [])].sort((a, b) => a.rank - b.rank || a.team - b.team);
+  return [h('div', { class: 'big-center', style: 'margin-top:2vh' }, h('div', { class: 'huge' }, '🏆'), h('h2', { style: 'font-size:64px;margin-bottom:24px' }, s[0] ? `${s[0].name} wins!` : ''),
+    h('div', { class: 'podium', style: 'text-align:left;max-width:900px;margin:auto' }, s.map((t, i) => h('div', { class: 'team' + (i === 0 ? ' first' : ''), style: `--c:${col(t.team)}` },
+      h('span', {}, ['🥇', '🥈', '🥉'][i] || t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score))))))]; };
+
+function buildQuestion() {
+  const Q = V.question;
+  shownKey = Q.key; beeped = null;
+  media = Q.media ? mediaEl(Q.media, { controls: false }) : null;
+  mediaSeq = started && V.media && V.media.key === Q.key ? V.media.seq : 0; // a TV opened mid-question doesn't replay an old Play
+  $('main').replaceChildren(h('div', { id: 'qhead' }), h('div', { id: 'qmedia' }, media, h('div', { id: 'qreveal', class: 'media' })), h('div', { id: 'qbody' }));
+  if (Q.media && Q.media.type === 'audio' && Q.media.name) loadMedia({ type: 'image', name: Q.media.name + '-reveal' }, el => { $('qreveal').dataset.img = 1; $('qreveal').replaceChildren(el); }, () => {});
+}
+
+function fillQuestion() {
+  const Q = V.question, R = V.round || {};
+  $('main').className = 'card' + (V.revealed ? ' rev' : '');
+  $('qreveal').hidden = !V.revealed;
+  $('qhead').replaceChildren(...[ // (replaceChildren would print null/false as text, so they're filtered out)
+    h('div', {}, h('span', { class: 'chip-r' }, `${R.emoji || ''} ${R.title || ''}`), h('span', { class: 'chip-r' }, `Q ${Q.n}/${Q.of}`),
+      Q.tier && h('span', { class: 'badge ' + Q.tier }, Q.tier), h('span', { class: 'badge' }, `${fmt(Q.points)} pts`),
+      (V.ddTeams || []).length > 0 && h('span', { class: 'badge', style: 'background:var(--pink)' }, `💥 ${V.ddTeams.join(', ')}`)),
+    h('div', { class: 'q' }, Q.q),
+    Q.tag && h('div', { class: 'tag' }, Q.tag),
+    V.actor && h('div', { class: 'tag', style: 'margin-top:8px;color:var(--gold)' }, `🎭 ${V.actor.team} is acting: ${V.actor.name}`),
+    !R.charades && h('div', { class: 'row' }, h('div', { class: 'timer', id: 'timer' }), h('div', { class: 'row', id: 'status' }))].filter(Boolean));
+  $('qbody').replaceChildren(...(V.revealed ? revealed() : []));
+  drawLive();
+  const m = V.media;
+  if (media && started && m && m.key === Q.key && m.seq > mediaSeq) { mediaSeq = m.seq; media[m.cmd === 'pause' ? 'pause' : 'play'](); }
+}
+
+function revealed() {
+  const Q = V.question, out = [], tag = (t, text) => h('span', { class: 'chip-r', style: `border-left:6px solid ${col(t)}` }, text);
+  Q.parts.forEach((label, i) => out.push(h('div', { class: 'part' }, h('div', { class: 'plabel' }, label), h('div', { class: 'ans' }, (V.answers || [])[i] || ''),
+    !(V.round || {}).charades && h('div', { class: 'lans' }, (V.standings || []).map((t, ti) => { const lk = (V.locked || [])[ti]; return tag(ti, `${t.name}: ${lk == null ? '…' : lk === 'none' ? '—' : lk[i] || '—'}`); })))));
+  ((V.result || {}).teams || []).forEach((r, t) => { if (r.dd) out.push(h('div', { class: 'chip-r', style: `background:${col(t)};color:#1b0a45;margin-top:12px` },
+    `💥 ${(V.standings[t] || {}).name}: ${r.dd.outcome === 'right' ? `✅ +${r.dd.wager}` : r.dd.outcome === 'wrong' ? `❌ −${r.dd.wager}` : `wagered ${r.dd.wager}`}`)); });
+  if (V.note) out.push(h('p', { class: 'note' }, V.note));
+  return out;
+}
+
+// timer and team status from the server: redrawn on every poll and four times a second
+function drawLive() {
+  const el = $('timer'); if (!el || !V || !V.question) return;
+  const t = live || {}, now = serverNow + (Date.now() - liveAt) / 1000, left = t.deadline == null ? null : t.deadline - now;
+  const voting = t.voteDeadline != null && left <= 0 && now < t.voteDeadline;
+  el.textContent = left == null ? '' : left > 0 ? Math.ceil(left) + 's' : voting ? '🗳 ' + Math.ceil(t.voteDeadline - now) + 's' : '🔒';
+  el.classList.toggle('low', left != null && left > 0 && left <= 10);
+  if (left != null && left <= 0 && left > -2 && beeped !== V.question.key && started) { beeped = V.question.key; beep(); }
+  const st = $('status');
+  if (st) st.replaceChildren(...(V.standings || []).map((tm, i) => { const a = (t.teams || [])[i] || {};
+    return h('span', { class: 'chip-r', style: `border-left:6px solid ${col(i)}` }, (a.locked ? '🔒 ' : voting ? '🗳 ' : a.n ? '✍️ ' : '— ') + tm.name); }));
+}
+setInterval(drawLive, 250);
+
+$('go').onclick = () => {
+  started = true; $('start').remove();
+  try { new AudioContext().resume(); } catch {}
+  if (!V) return;
+  shownKey = null; draw(); // rebuild the media now that the browser allows sound
+  const m = V.media;
+  if (media && m && m.key === shownKey && m.cmd === 'play') { mediaSeq = m.seq; media.play(); } // a Play pressed before the click starts now
+};
+poll();
+</script>
+</body>
+</html>
