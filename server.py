@@ -23,7 +23,8 @@ class Nope(Exception):
 
 
 def fresh():
-    return {'mode': 'live', 'timer': 60, 'teams': [], 'players': {}, 'current': None, 'times': {}, 'answers': {}}
+    return {'mode': 'live', 'timer': 60, 'teams': [], 'players': {}, 'current': None, 'times': {}, 'answers': {},
+            'view': None, 'actor': None, 'screenSeen': 0}
 
 
 # ---------- rules ----------
@@ -171,7 +172,7 @@ def set_question(S, d, now):
         return {}
     parts = d.get('parts') if isinstance(d.get('parts'), list) and d['parts'] else ['Answer']
     S['current'] = {'key': str(d['key']), 'pos': list(position(d)), 'q': str(d.get('q') or ''), 'parts': [str(x) for x in parts],
-                    'numeric': bool(d.get('numeric')), 'oral': bool(d.get('oral'))}
+                    'numeric': bool(d.get('numeric')), 'oral': bool(d.get('oral')), 'label': str(d.get('label') or '')[:80]}
     return {}
 
 
@@ -212,6 +213,28 @@ def move(S, d, now):
     return {}
 
 
+def set_actor(S, d, now):
+    """Host picks who acts out a Charades prompt: only that player's phone gets the prompt. No player clears it."""
+    if not d.get('player'):
+        S['actor'] = None
+        return {}
+    player(S, d)
+    S['actor'] = {'key': str(d.get('key') or ''), 'player': str(d['player']), 'prompt': str(d.get('prompt') or '')[:300]}
+    return {}
+
+
+def set_view(S, d, now):
+    """The host publishes what the TV shows (built by screenView in game.js, which leaves answers out until Reveal)."""
+    view = d.get('view')
+    if not isinstance(view, dict) or len(json.dumps(view)) > MAX_VIEW:
+        raise Nope('The screen view is missing or too big', 400)
+    old = S.get('view') or {}
+    if isinstance(view.get('seq'), (int, float)) and isinstance(old.get('seq'), (int, float)) and view['seq'] < old['seq']:
+        return {}  # two posts sent close together can arrive in either order: keep the newest
+    S['view'] = view
+    return {}
+
+
 def reset(S, d, now):
     S.clear()
     S.update(fresh())
@@ -227,20 +250,43 @@ def team_view(S, d, now):
     v = {'now': now, 'mode': S['mode'], 'teams': names, 'q': None,
          'me': {'name': p['name'], 'team': p['team'], 'captain': S['teams'][p['team']]['captain'] == pid}}
     c = S['current']
+    view = S.get('view') or {}
     if c:
         t, a = S['times'].get(c['key']) or {}, team_ans(S, c['key'], p['team'])
         n = Counter(a['votes'].values())
         v['q'] = {**c, 'deadline': t.get('deadline'), 'voteDeadline': t.get('voteDeadline'), 'phase': phase(t, now),
                   'proposals': [{'id': x['id'], 'name': x['name'], 'parts': x['parts'], 'votes': n[x['id']], 'mine': x['by'] == pid} for x in a['proposals']],
                   'myVote': a['votes'].get(pid), 'picked': a['picked'], 'locked': a['locked']}
+        act = S.get('actor')
+        if c['oral'] and act and act['key'] == c['key'] and act['player'] in S['players']:
+            actor = S['players'][act['player']]
+            v['q']['role'] = ({'role': 'actor', 'prompt': act['prompt']} if act['player'] == pid
+                              else {'role': 'guessing', 'actor': actor['name']} if actor['team'] == p['team']
+                              else {'role': 'watching', 'team': names[actor['team']], 'actor': actor['name']})
+        r = view.get('result') or {}
+        if r.get('key') == c['key'] and isinstance(r.get('teams'), list) and p['team'] < len(r['teams']):
+            v['q']['result'] = r['teams'][p['team']]
+    v['standing'] = next((s for s in view.get('standings') or [] if isinstance(s, dict) and s.get('team') == p['team']), None)
     return v
 
 
 def host_view(S, d, now):
     """What the host screen sees: everything, but per team only a proposal count until the answer locks."""
     return {'now': now, 'mode': S['mode'], 'timer': S['timer'], 'teams': S['teams'], 'players': S['players'],
-            'current': S['current'], 'times': S['times'],
+            'current': S['current'], 'times': S['times'], 'screenSeen': S.get('screenSeen', 0),
+            'actor': S['actor'] and {'key': S['actor']['key'], 'player': S['actor']['player']},
             'answers': {k: {t: {'n': len(a['proposals']), 'locked': a['locked']} for t, a in v.items()} for k, v in S['answers'].items()}}
+
+
+def screen_view(S, d, now):
+    """What the TV gets: the host's view plus the live timer and team status. Anyone may ask, so nothing secret is in it."""
+    S['screenSeen'] = now
+    c, view, live = S['current'], S.get('view') or {}, None
+    if c and (view.get('question') or {}).get('key') == c['key']:
+        t = S['times'].get(c['key']) or {}
+        live = {'deadline': t.get('deadline'), 'voteDeadline': t.get('voteDeadline'), 'phase': phase(t, now),
+                'teams': [{'n': len(a['proposals']), 'locked': a['locked'] is not None} for a in (team_ans(S, c['key'], i) for i in range(len(S['teams'])))]}
+    return {'now': now, 'view': view, 'live': live}
 
 
 def handle(S, fn, d, now):
@@ -268,6 +314,9 @@ def save(S, path=SAVE):
 # ---------- saved games (games/<id>.json) and uploads (media/uploads/) ----------
 GAMES = os.path.join(HERE, 'games')
 UPLOADS = os.path.join(HERE, 'media', 'uploads')
+RESULTS = os.path.join(HERE, 'results')
+MAX_RESULTS = 2 * 1024 * 1024
+MAX_VIEW = 200 * 1024
 KINDS = ('questions', 'closest', 'act')
 RULES = ('same', 'ascending', 'tiers')
 MEDIA_TYPES = ('audio', 'video', 'image')
@@ -435,6 +484,27 @@ def store_upload(stream, size, name, folder=UPLOADS):
     return {'file': 'uploads/' + name}
 
 
+def save_results(d, folder=RESULTS):
+    """Final step: keep the night's scores and answers on the laptop. A night re-saving passes its file name back to overwrite it."""
+    name = d.get('file')
+    if not name:
+        gid = d.get('game')
+        game_path(folder, gid)  # same rules as game ids
+        name = time.strftime('%Y-%m-%d-%H%M') + '-' + gid
+    if not isinstance(name, str) or not re.fullmatch(r'\d{4}-\d{2}-\d{2}-\d{4}-[a-z0-9-]{1,60}', name):
+        raise Nope('That results file name isn\'t allowed', 400)
+    data = json.dumps(d.get('results'), ensure_ascii=False, indent=1)
+    if len(data.encode()) > MAX_RESULTS:
+        raise Nope('The results are too big to save (over 2 MB)', 400)
+    os.makedirs(folder, exist_ok=True)
+    path = os.path.join(folder, name + '.json')
+    tmp = f'{path}.{secrets.token_hex(4)}.tmp'
+    with open(tmp, 'w') as f:
+        f.write(data)
+    os.replace(tmp, path)
+    return {'file': name}
+
+
 def upload_name(name):
     """'My Song!.MP3' -> '1a2b3c4d-my-song.mp3'; refuses file types the game can't play."""
     base, _, ext = os.path.basename(str(name)).rpartition('.')
@@ -446,10 +516,11 @@ def upload_name(name):
 
 
 # ---------- http ----------
-GETS = {'/api/state': team_view, '/api/host': host_view}
+GETS = {'/api/state': team_view, '/api/host': host_view, '/api/screen': screen_view}
 POSTS = {'/api/join': join, '/api/propose': propose, '/api/vote': vote, '/api/setup': setup,
-         '/api/question': set_question, '/api/timer': timer, '/api/player': move, '/api/reset': reset}
-HOST_ONLY = {host_view, setup, set_question, timer, move, reset}
+         '/api/question': set_question, '/api/timer': timer, '/api/player': move, '/api/reset': reset,
+         '/api/actor': set_actor, '/api/screen': set_view}
+HOST_ONLY = {host_view, setup, set_question, timer, move, reset, set_actor, set_view}
 STATE, LOCK = load(), threading.Lock()
 
 
@@ -468,7 +539,7 @@ JOIN_URL = f'http://{lan_ip()}:{PORT}/play.html'
 
 
 FILE_GETS = {'/api/games': lambda d: list_games(), '/api/game': lambda d: read_game(d.get('id'))}
-FILE_POSTS = {'/api/game': write_game, '/api/game/delete': delete_game}
+FILE_POSTS = {'/api/game': write_game, '/api/game/delete': delete_game, '/api/results': save_results}
 HOST_PAGES = ('/', '/index.html', '/editor.html')
 
 
@@ -523,7 +594,7 @@ class Handler(SimpleHTTPRequestHandler):
             except Exception:  # a request the rules didn't expect: answer it instead of dropping the connection
                 traceback.print_exc()
                 out, status = {'error': 'Bad request'}, 400
-            if fn is host_view and status == 200:
+            if fn in (host_view, screen_view) and status == 200:
                 out['join'] = JOIN_URL
             body = json.dumps(out).encode()
         self.send_json(status, body)

@@ -1,6 +1,6 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
 import io, json, os, re, tempfile
-from server import MAX_UPLOAD, Nope, check_game, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+from server import MAX_UPLOAD, Nope, check_game, save_results, screen_view, set_actor, set_view, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
 def game(mode='live', teams=('Red', 'Blue')):
@@ -377,6 +377,77 @@ def test_stepping_back_uses_the_question_position_not_its_id():
     assert S['current']['key'] == 'zz999999'
     handle(S, set_question, {'key': 'aa111111', 'pos': [1, 0], 'q': 'Next round', 'parts': ['Answer']}, 8)  # later question: replaces it
     assert S['current']['key'] == 'aa111111'
+
+
+
+# ---------- TV screen, Charades actor, phone results ----------
+def test_the_tv_gets_the_view_and_live_status_but_no_answers():
+    S = game(); a = add(S, 'Ann', 0)
+    handle(S, set_question, {'key': 'q1', 'q': 'Name the song', 'parts': ['Song']}, 0)
+    handle(S, set_view, {'view': {'step': 'q', 'question': {'key': 'q1', 'q': 'Name the song'}}}, 0)
+    start(S); say(S, a, 'Secret answer')
+    tv = handle(S, screen_view, {}, 5)
+    assert tv['view']['question']['key'] == 'q1' and tv['live']['deadline'] == 60
+    assert tv['live']['teams'] == [{'n': 1, 'locked': False}, {'n': 0, 'locked': False}]
+    assert 'Secret answer' not in str(tv) and a not in str(tv)
+    assert handle(S, host_view, {}, 6)['screenSeen'] == 5
+
+
+def test_the_tv_view_has_a_size_limit():
+    S = game()
+    assert nope(lambda: handle(S, set_view, {'view': {'x': 'y' * 300000}}, 0)) == 'The screen view is missing or too big'
+    assert nope(lambda: handle(S, set_view, {'view': 'not a dict'}, 0)) == 'The screen view is missing or too big'
+
+
+def test_an_older_tv_view_arriving_late_is_ignored():
+    S = game()
+    handle(S, set_view, {'view': {'seq': 2, 'step': 'q'}}, 0)
+    handle(S, set_view, {'view': {'seq': 1, 'step': 'intro'}}, 0)  # sent earlier, arrived later
+    assert S['view']['seq'] == 2
+    handle(S, set_view, {'view': {'seq': 3, 'step': 'final'}}, 0)
+    assert S['view']['step'] == 'final'
+
+
+def test_only_the_actor_sees_the_charades_prompt():
+    S = game(); a, b, c = add(S, 'Ann', 0), add(S, 'Bob', 0), add(S, 'Cy', 1)
+    handle(S, set_question, {'key': 'act1', 'q': 'Act it out!', 'parts': ['Guessed it'], 'oral': True}, 0)
+    handle(S, set_actor, {'key': 'act1', 'player': a, 'prompt': 'Shrek'}, 0)
+    view = lambda p: handle(S, team_view, {'player': p}, 1)
+    assert view(a)['q']['role'] == {'role': 'actor', 'prompt': 'Shrek'}
+    assert view(b)['q']['role'] == {'role': 'guessing', 'actor': 'Ann'}
+    assert view(c)['q']['role'] == {'role': 'watching', 'team': 'Red', 'actor': 'Ann'}
+    for v in (view(b), view(c), handle(S, host_view, {}, 1), handle(S, screen_view, {}, 1)):
+        assert 'Shrek' not in str(v)
+    handle(S, set_question, {'key': 'act2', 'q': 'Act it out!', 'parts': ['Guessed it'], 'oral': True}, 2)
+    assert 'role' not in view(a)['q']  # the next prompt needs its own actor
+    handle(S, set_actor, {'player': None}, 3)
+    assert S['actor'] is None
+
+
+def test_phones_get_their_own_result_standing_and_position():
+    S = game(); a, c = add(S, 'Ann', 0), add(S, 'Cy', 1)
+    handle(S, set_question, {'key': 'q1', 'q': 'Q', 'parts': ['Song', 'Artist'], 'label': 'Music · Question 4 of 12'}, 0)
+    handle(S, set_view, {'view': {'result': {'key': 'q1', 'teams': [{'points': 3, 'parts': [True, False]}, {'points': 0, 'parts': [False, False]}]},
+                                  'standings': [{'team': 0, 'name': 'Red', 'score': 31, 'rank': 1}, {'team': 1, 'name': 'Blue', 'score': 12, 'rank': 2}]}}, 0)
+    vc = handle(S, team_view, {'player': c}, 1)
+    assert vc['q']['label'] == 'Music · Question 4 of 12'
+    assert vc['q']['result'] == {'points': 0, 'parts': [False, False]} and vc['standing']['rank'] == 2
+    assert handle(S, team_view, {'player': a}, 1)['q']['result']['points'] == 3
+    handle(S, set_question, {'key': 'q2', 'q': 'Next', 'parts': ['Answer']}, 2)
+    assert 'result' not in handle(S, team_view, {'player': a}, 2)['q']  # results belong to their own question
+
+
+def test_results_are_saved_once_per_night():
+    folder = tempfile.mkdtemp()
+    name = save_results({'game': '2000s-trivia-night', 'results': {'teams': [1]}}, folder)['file']
+    assert re.fullmatch(r'\d{4}-\d{2}-\d{2}-\d{4}-2000s-trivia-night', name)
+    save_results({'file': name, 'results': {'teams': [2]}}, folder)  # reaching Final again overwrites the same file
+    assert os.listdir(folder) == [name + '.json']
+    with open(os.path.join(folder, name + '.json')) as f:
+        assert json.load(f) == {'teams': [2]}
+    assert nope(lambda: save_results({'game': '../x', 'results': {}}, folder)) == "That game name isn't allowed"
+    assert nope(lambda: save_results({'file': '../../server', 'results': {}}, folder)) == "That results file name isn't allowed"
+    assert nope(lambda: save_results({'game': 'g', 'results': 'x' * (3 * 1024 * 1024)}, folder)) == 'The results are too big to save (over 2 MB)'
 
 
 if __name__ == '__main__':
