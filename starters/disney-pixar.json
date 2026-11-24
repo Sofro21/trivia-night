@@ -1,0 +1,612 @@
+{
+ "id": "starter-disney-pixar",
+ "title": "Disney & Pixar",
+ "categories": [
+  {
+   "title": "Disney Songs",
+   "emoji": "🎶",
+   "blurb": "Listen to the clip. Name the song and the film.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "We Don't Talk About Bruno"
+      },
+      {
+       "label": "Film",
+       "answer": "Encanto"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "bvWRMAU6V-c",
+       "-IFD4ozm1DA"
+      ],
+      "start": 45
+     },
+     "note": "2021",
+     "id": "7a6b6d64"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Circle of Life"
+      },
+      {
+       "label": "Film",
+       "answer": "The Lion King"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "GibiNy4d4gc",
+       "pYNxvVq8GQg"
+      ],
+      "start": 45
+     },
+     "note": "1994",
+     "id": "17316824"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "A Whole New World"
+      },
+      {
+       "label": "Film",
+       "answer": "Aladdin"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "eitDnP0_83k",
+       "atc8RAtl-Ms"
+      ],
+      "start": 40
+     },
+     "note": "1992 (this clip is from the 2019 remake)",
+     "id": "e77a49d4"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Under the Sea"
+      },
+      {
+       "label": "Film",
+       "answer": "The Little Mermaid"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "GC_mV1IpjWA",
+       "f5NInsk3sJk"
+      ],
+      "start": 45
+     },
+     "note": "1989",
+     "id": "1ca538c9"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Be Our Guest"
+      },
+      {
+       "label": "Film",
+       "answer": "Beauty and the Beast"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "Lt1Fck9DDp8",
+       "9qQ__xrUF3Y"
+      ],
+      "start": 60
+     },
+     "note": "1991",
+     "id": "bdc4c742"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Colors of the Wind"
+      },
+      {
+       "label": "Film",
+       "answer": "Pocahontas"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "IsVqO83OYow",
+       "JVFtJYoBwL0"
+      ],
+      "start": 40
+     },
+     "note": "1995",
+     "id": "8896cb23"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "How Far I'll Go"
+      },
+      {
+       "label": "Film",
+       "answer": "Moana"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "cPAbx5kgCJo",
+       "H2_Qr_HFEnM"
+      ],
+      "start": 45
+     },
+     "note": "2016",
+     "id": "e1580399"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Reflection"
+      },
+      {
+       "label": "Film",
+       "answer": "Mulan"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "rREg8tsJGfI",
+       "RNprQYHenNI"
+      ],
+      "start": 40
+     },
+     "note": "1998",
+     "id": "d25f29fc"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Go the Distance"
+      },
+      {
+       "label": "Film",
+       "answer": "Hercules"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "0BmYF4dCErg",
+       "RgUxzQTWWEE"
+      ],
+      "start": 50
+     },
+     "note": "1997",
+     "id": "ed625e3b"
+    },
+    {
+     "q": "Name the song and the film it comes from",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "When Will My Life Begin"
+      },
+      {
+       "label": "Film",
+       "answer": "Tangled"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "kRXmAIHYQR4",
+       "tz6yTajsYwY"
+      ],
+      "start": 45
+     },
+     "note": "2010",
+     "id": "c1e02483"
+    }
+   ]
+  },
+  {
+   "title": "Pixar",
+   "emoji": "🤖",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which Pixar film follows a family of superheroes called the Parrs?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Incredibles"
+      }
+     ],
+     "note": "Accept: Incredibles. 2004",
+     "id": "065bd7a7"
+    },
+    {
+     "q": "In Ratatouille, what kind of animal is Remy, who dreams of becoming a chef?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A rat"
+      }
+     ],
+     "note": "Accept: Rat",
+     "id": "f0f36707"
+    },
+    {
+     "q": "What is the name of the red race car who stars in the Pixar film Cars?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lightning McQueen"
+      }
+     ],
+     "id": "f99fbb78"
+    },
+    {
+     "q": "Which Pixar robot is left alone on Earth to clean up trash?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "WALL-E"
+      }
+     ],
+     "note": "Accept: WALL·E",
+     "id": "eb70f714"
+    },
+    {
+     "q": "In the Pixar film Up, what does Carl Fredricksen attach to his house to make it fly?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Balloons"
+      }
+     ],
+     "id": "54c0ee78"
+    },
+    {
+     "q": "In Monsters, Inc., what is the name of the little girl who befriends Sulley and Mike?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Boo"
+      }
+     ],
+     "id": "3bdaf2ef"
+    },
+    {
+     "q": "In Inside Out, which emotion is blue?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sadness"
+      }
+     ],
+     "id": "ce69733b"
+    },
+    {
+     "q": "In Coco, what is the name of the boy who dreams of becoming a musician?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Miguel"
+      }
+     ],
+     "id": "fcbfc25d"
+    },
+    {
+     "q": "In Up, what is the name of the friendly talking dog who is easily distracted by squirrels?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dug"
+      }
+     ],
+     "id": "905250d3"
+    },
+    {
+     "q": "In Ratatouille, which famous chef wrote the cookbook 'Anyone Can Cook'?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gusteau"
+      }
+     ],
+     "note": "Accept: Auguste Gusteau",
+     "id": "1271a219"
+    }
+   ]
+  },
+  {
+   "title": "Disney Characters",
+   "emoji": "🏰",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which Disney duck wears a blue sailor shirt and hat?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Donald Duck"
+      }
+     ],
+     "note": "Accept: Donald",
+     "id": "e20c1b84"
+    },
+    {
+     "q": "What type of animal is Simba in The Lion King?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A lion"
+      }
+     ],
+     "note": "Accept: Lion",
+     "id": "f5390c82"
+    },
+    {
+     "q": "In Aladdin, what is the name of the princess whose pet tiger is called Rajah?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Jasmine"
+      }
+     ],
+     "id": "cc80d36e"
+    },
+    {
+     "q": "In The Lion King, what is the name of Simba's wicked uncle?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Scar"
+      }
+     ],
+     "id": "9fb0203a"
+    },
+    {
+     "q": "What is the name of Ariel's fish friend in The Little Mermaid?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Flounder"
+      }
+     ],
+     "id": "1167769b"
+    },
+    {
+     "q": "What is the name of the fairy who accompanies Peter Pan?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tinker Bell"
+      }
+     ],
+     "note": "Accept: Tinkerbell",
+     "id": "6360371e"
+    },
+    {
+     "q": "In Mulan, what is the name of the small dragon who guides Mulan?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Mushu"
+      }
+     ],
+     "id": "f9b9cc88"
+    },
+    {
+     "q": "In Aladdin, what is the name of the villain Jafar's talking parrot?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Iago"
+      }
+     ],
+     "id": "32c18fe1"
+    },
+    {
+     "q": "In Beauty and the Beast, what is the name of the candelabra who is a servant in the Beast's castle?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lumiere"
+      }
+     ],
+     "note": "Accept: Lumière",
+     "id": "d5670e91"
+    },
+    {
+     "q": "In Disney's Cinderella (1950), what is the name of the stepmother's cat?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lucifer"
+      }
+     ],
+     "id": "3812de16"
+    }
+   ]
+  },
+  {
+   "title": "Disney Classics",
+   "emoji": "✨",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In which Disney film does a girl follow a White Rabbit down a rabbit hole?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Alice in Wonderland"
+      }
+     ],
+     "note": "1951",
+     "id": "ea2b9534"
+    },
+    {
+     "q": "In which Disney film does a wooden puppet made by Geppetto long to become a real boy?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pinocchio"
+      }
+     ],
+     "note": "1940",
+     "id": "e320e9f6"
+    },
+    {
+     "q": "Which Disney film features Cruella de Vil and a litter of spotted puppies?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "One Hundred and One Dalmatians"
+      }
+     ],
+     "note": "Accept: 101 Dalmatians. 1961",
+     "id": "3c75b83b"
+    },
+    {
+     "q": "In which Disney film do two dogs share a plate of spaghetti outside an Italian restaurant?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lady and the Tramp"
+      }
+     ],
+     "note": "1955",
+     "id": "2471e20b"
+    },
+    {
+     "q": "Which Disney film features the song 'The Bare Necessities', sung by a bear named Baloo?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Jungle Book"
+      }
+     ],
+     "note": "1967",
+     "id": "483ccbd6"
+    },
+    {
+     "q": "Which 1937 film was Disney's first full-length animated feature?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Snow White and the Seven Dwarfs"
+      }
+     ],
+     "note": "Accept: Snow White. 1937",
+     "id": "6584a4af"
+    },
+    {
+     "q": "In Dumbo, what is the name of the mouse who befriends the flying elephant?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Timothy"
+      }
+     ],
+     "note": "Accept: Timothy Q. Mouse. 1941",
+     "id": "423eceaa"
+    },
+    {
+     "q": "In Bambi, what is the name of the young deer's rabbit friend?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Thumper"
+      }
+     ],
+     "note": "1942",
+     "id": "e735e335"
+    },
+    {
+     "q": "In which 1940 Disney film does Mickey Mouse play the Sorcerer's Apprentice?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Fantasia"
+      }
+     ],
+     "note": "1940",
+     "id": "ae22fbc5"
+    },
+    {
+     "q": "In Disney's Sleeping Beauty, what name does Princess Aurora go by while hiding in the forest?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Briar Rose"
+      }
+     ],
+     "note": "1959",
+     "id": "9bd97563"
+    }
+   ]
+  }
+ ]
+}
