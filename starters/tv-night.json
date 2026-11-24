@@ -1,0 +1,567 @@
+{
+ "title": "TV Theme Tunes",
+ "categories": [
+  {
+   "title": "Theme Tunes",
+   "emoji": "📺",
+   "blurb": "Listen to the clip. Name the TV show.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the TV show",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Friends"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "S8PNXgLhkT0",
+       "RIjTq_OdFvo"
+      ],
+      "start": 0
+     },
+     "note": "Theme: I'll Be There for You (1994)",
+     "id": "f323304c"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "The Simpsons"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "Fttst9dG6Ko",
+       "aPzS3QYb868"
+      ],
+      "start": 5
+     },
+     "note": "Accept: Simpsons",
+     "id": "4699c2d4"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Knight Rider"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "lxhWxv_5bQ0",
+       "5BsFnk83NMI"
+      ],
+      "start": 0
+     },
+     "note": "Theme from the 1982 series",
+     "id": "d453256f"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "The Pink Panther"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "wDoDYEFIMas",
+       "VyZiIuMufTA"
+      ],
+      "start": 0
+     },
+     "note": "Accept: Pink Panther Show",
+     "id": "68dec8f9"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Cheers"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "bfy8EJAPmT4",
+       "JhVRzh4_j50"
+      ],
+      "start": 0
+     },
+     "note": "Theme: Where Everybody Knows Your Name",
+     "id": "89e58a2d"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Mission: Impossible"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "YBZ6GPCJcxM",
+       "yLo9k8Gifb0"
+      ],
+      "start": 0
+     },
+     "note": "Accept: Mission Impossible",
+     "id": "f2dca166"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Jeopardy!"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "0Wi8Fv0AJA4",
+       "b1o-Dc-4yL8"
+      ],
+      "start": 0
+     },
+     "note": "Accept: Jeopardy",
+     "id": "91a76071"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Star Trek"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "hdjL8WXjlGI",
+       "EWSp5ijOOfk"
+      ],
+      "start": 0
+     },
+     "note": "Accept: Star Trek: The Original Series",
+     "id": "ed096054"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Doctor Who"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "c6E4IsTvPbI",
+       "gN51u0yC_4E"
+      ],
+      "start": 0
+     },
+     "id": "81e51712"
+    },
+    {
+     "q": "Name the TV show",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Show",
+       "answer": "Game of Thrones"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "AdQ3JDLlmPI",
+       "eCemS3f-LDU"
+      ],
+      "start": 0
+     },
+     "id": "ded60821"
+    }
+   ]
+  },
+  {
+   "title": "Sitcoms",
+   "emoji": "😂",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which 1970s sitcom stars Henry Winkler as the leather-jacketed Fonzie?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Happy Days"
+      }
+     ],
+     "id": "1ebeb04d"
+    },
+    {
+     "q": "What is the name of the coffee shop where the friends hang out in Friends?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Central Perk"
+      }
+     ],
+     "id": "ce1d1de2"
+    },
+    {
+     "q": "Which British sitcom follows brothers Del Boy and Rodney Trotter?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Only Fools and Horses"
+      }
+     ],
+     "id": "be2a215c"
+    },
+    {
+     "q": "Which 1990s sitcom, set in New York, was famously described as a show \"about nothing\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Seinfeld"
+      }
+     ],
+     "id": "983c4064"
+    },
+    {
+     "q": "In which Pennsylvania city is the paper company Dunder Mifflin based in the US version of The Office?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Scranton"
+      }
+     ],
+     "id": "d04536f9"
+    },
+    {
+     "q": "In Friends, what is the name of Ross's pet monkey?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Marcel"
+      }
+     ],
+     "id": "9f6cc7bd"
+    },
+    {
+     "q": "In which US city is Frasier set?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Seattle"
+      }
+     ],
+     "id": "3b64c2b8"
+    },
+    {
+     "q": "In Frasier, what is the name of Frasier's younger brother?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Niles"
+      }
+     ],
+     "id": "5fad50ca"
+    },
+    {
+     "q": "What is the name of the fictional Indiana town in Parks and Recreation?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pawnee"
+      }
+     ],
+     "id": "a45df229"
+    },
+    {
+     "q": "What make of three-wheeled van do Del Boy and Rodney drive in Only Fools and Horses?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Reliant"
+      }
+     ],
+     "note": "Reliant Regal",
+     "id": "f1748236"
+    }
+   ]
+  },
+  {
+   "title": "TV Characters",
+   "emoji": "🧑‍🤝‍🧑",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which cartoon dad is known for saying \"D'oh!\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Homer Simpson"
+      }
+     ],
+     "note": "Accept: Homer",
+     "id": "3d1810c9"
+    },
+    {
+     "q": "Which green frog hosts The Muppet Show?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kermit the Frog"
+      }
+     ],
+     "note": "Accept: Kermit",
+     "id": "a6747476"
+    },
+    {
+     "q": "Which grouchy Sesame Street Muppet lives in a trash can?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Oscar the Grouch"
+      }
+     ],
+     "note": "Accept: Oscar",
+     "id": "a3efe240"
+    },
+    {
+     "q": "In The Big Bang Theory, which character is famous for saying \"Bazinga!\"?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Sheldon Cooper"
+      }
+     ],
+     "note": "Accept: Sheldon",
+     "id": "d311bc37"
+    },
+    {
+     "q": "Which half-Vulcan science officer serves on the USS Enterprise in the original Star Trek series?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Spock"
+      }
+     ],
+     "id": "1479236a"
+    },
+    {
+     "q": "In Seinfeld, what is the name of Jerry's neighbour who often bursts through his door?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Kramer"
+      }
+     ],
+     "note": "Cosmo Kramer",
+     "id": "65fd544a"
+    },
+    {
+     "q": "In Stranger Things, what is the name of the girl with psychic powers who is known by a number?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Eleven"
+      }
+     ],
+     "note": "Accept: El",
+     "id": "f9d92f45"
+    },
+    {
+     "q": "In The Fresh Prince of Bel-Air, what is the first name of the Banks family's butler?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Geoffrey"
+      }
+     ],
+     "id": "e38a7c22",
+     "note": "Accept: Jeffrey (any spelling)"
+    },
+    {
+     "q": "In Fawlty Towers, what is the name of the Spanish waiter who often gets muddled?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Manuel"
+      }
+     ],
+     "id": "87d83e1a"
+    },
+    {
+     "q": "In Frasier, what is the name of Martin Crane's Jack Russell terrier?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Eddie"
+      }
+     ],
+     "id": "15a9a3e0"
+    }
+   ]
+  },
+  {
+   "title": "Cartoons on TV",
+   "emoji": "🐭",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which cartoon sponge lives in a pineapple under the sea?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "SpongeBob SquarePants"
+      }
+     ],
+     "note": "Accept: SpongeBob",
+     "id": "74ac2164"
+    },
+    {
+     "q": "Which Great Dane solves mysteries with Shaggy and the gang in the Mystery Machine?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Scooby-Doo"
+      }
+     ],
+     "note": "Accept: Scooby",
+     "id": "fcb21c3c"
+    },
+    {
+     "q": "In The Simpsons, what is the name of the bartender who runs Moe's Tavern?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Moe"
+      }
+     ],
+     "note": "Accept: Moe Szyslak",
+     "id": "383d467a"
+    },
+    {
+     "q": "Which cat spends his time chasing a mouse called Jerry?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tom"
+      }
+     ],
+     "note": "Tom and Jerry",
+     "id": "30103876"
+    },
+    {
+     "q": "In Peppa Pig, what is the name of Peppa's friend who is a rabbit?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rebecca Rabbit"
+      }
+     ],
+     "note": "Accept: Rebecca",
+     "id": "56c3a8b5"
+    },
+    {
+     "q": "In Bluey, what breed of dog is Bluey?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Blue Heeler"
+      }
+     ],
+     "note": "Accept: Australian Cattle Dog",
+     "id": "40f6fdb1"
+    },
+    {
+     "q": "In The Flintstones, what is the name of Fred Flintstone's wife?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Wilma"
+      }
+     ],
+     "id": "be137ba8"
+    },
+    {
+     "q": "In Phineas and Ferb, what is the name of the brothers' pet platypus?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Perry"
+      }
+     ],
+     "note": "Accept: Perry the Platypus",
+     "id": "03f11ee3"
+    },
+    {
+     "q": "In Avatar: The Last Airbender, what is the name of Aang's flying bison?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Appa"
+      }
+     ],
+     "id": "e8ef9184"
+    },
+    {
+     "q": "In Dexter's Laboratory, what is the name of Dexter's older sister?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dee Dee"
+      }
+     ],
+     "note": "Accept: DeeDee",
+     "id": "425061ae"
+    }
+   ]
+  }
+ ]
+}
