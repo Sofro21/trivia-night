@@ -1,6 +1,6 @@
 // Checks for game.js. Run: node test_game.js
 const assert = require('assert');
-const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId } = require('./game.js');
+const { pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId, screenView, parseSheet, sheetToQuestions, gameToSheet } = require('./game.js');
 
 const tests = {
   'points follow the category rule unless a question overrides them'() {
@@ -87,6 +87,76 @@ const tests = {
     const ids = new Set(Array.from({ length: 500 }, newQuestionId));
     assert.strictEqual(ids.size, 500);
     for (const id of ids) assert.match(id, /^[0-9a-f]{8}$/);
+  },
+  'the TV gets no answers, notes, results or prompts before Reveal'() {
+    const rounds = gameToRounds({ title: 'T', categories: [
+      { title: 'Songs', emoji: '🎵', kind: 'questions', points: { rule: 'same', value: 4 }, questions: [{ id: 's1', q: 'Name it', note: 'Secret note', parts: [{ label: 'Song', answer: 'Toxic' }, { label: 'Artist', answer: 'Britney' }] }] },
+      { title: 'Act', kind: 'act', points: { rule: 'same', value: 5 }, questions: [{ id: 'a1', q: 'Act it out!', tag: 'Movies', parts: [{ label: 'Guessed it', answer: 'Shrek' }] }] }] });
+    const x = res => ({ title: 'T', rounds, res, teams: ['Red', 'Blue'], scores: [4, 2], tb: {}, actor: { team: 'Red', name: 'Ann' }, locked: [['Toxic', 'Britney'], 'none'], media: { cmd: 'play', seq: 3 } });
+    for (const [st, words] of [[{ t: 'q', r: 0, q: 0 }, ['Toxic', 'Britney', 'Secret note']], [{ t: 'q', r: 1, q: 0 }, ['Shrek']]]) {
+      const hidden = JSON.stringify(screenView(st, x({ s1: { ticks: [[0], [0]] }, a1: { ticks: [[1]] } })));
+      for (const w of words) assert.ok(!hidden.includes(w), w);
+    }
+    const shown = screenView({ t: 'q', r: 0, q: 0 }, x({ s1: { rev: true, ticks: [[0], [0, 1]] } }));
+    assert.deepStrictEqual(shown.answers, ['Toxic', 'Britney']);
+    assert.strictEqual(shown.note, 'Secret note');
+    assert.deepStrictEqual(shown.result, { key: 's1', teams: [{ parts: [true, true], points: 4 }, { parts: [false, true], points: 2 }] });
+    assert.deepStrictEqual(shown.standings.map(s => s.rank), [1, 2]);
+    assert.deepStrictEqual(shown.question.parts, ['Song', 'Artist']);
+  },
+  'the TV shows the Daily Double wager screen without the question'() {
+    const rounds = [{ title: 'R', questions: [{ id: 'q', q: 'Hidden question', points: 4, parts: [{ label: 'A', answer: 'x' }] }] }];
+    const v = screenView({ t: 'q', r: 0, q: 0 }, { title: 'T', rounds, res: { q: { dd: { started: false, entries: { 1: { wager: 3 } } } } }, teams: ['Red', 'Blue'], scores: [0, 0] });
+    assert.strictEqual(v.step, 'dd');
+    assert.deepStrictEqual(v.dd, ['Blue']);
+    assert.ok(!JSON.stringify(v).includes('Hidden question'));
+  },
+  'sheets from Google Sheets, Excel or CSV are read into rows'() {
+    assert.deepStrictEqual(parseSheet('Question\tSong\n What is it? \tToxic\n\n'), [['Question', 'Song'], ['What is it?', 'Toxic']]);
+    assert.deepStrictEqual(parseSheet('Question,Answer\r\n"Hello, ""you""",42\n"Two\nlines",x'), [['Question', 'Answer'], ['Hello, "you"', '42'], ['Two\nlines', 'x']]);
+  },
+  'pasted rows become questions, with problems listed instead of added'() {
+    const rows = parseSheet([
+      'question\tSong\tArtist\tpoints\t TIER \tYouTube\tStart\tNote',
+      'Name it\tToxic\tBritney\t\teasy\thttps://youtu.be/dQw4w9WgXcQ?t=7\t\tA note',
+      'Only song\tChasing Cars\t\t3\t\t\t\t',
+      '\tNo question\t\t\t\t\t\t',
+      'Bad link\tx\t\t\t\thttps://vimeo.com/1\t\t',
+      'Bad tier\tx\t\t\tLegendary\t\t\t'].join('\n'));
+    const { items, problems } = sheetToQuestions(rows, () => 'questions', () => 'audio');
+    assert.strictEqual(items.length, 2);
+    const [a, b] = items.map(i => i.question);
+    assert.deepStrictEqual(a.parts, [{ label: 'Song', answer: 'Toxic' }, { label: 'Artist', answer: 'Britney' }]);
+    assert.strictEqual(a.tier, 'Easy');
+    assert.deepStrictEqual(a.media, { type: 'audio', youtube: ['dQw4w9WgXcQ'], start: 7 });
+    assert.strictEqual(a.note, 'A note');
+    assert.deepStrictEqual(b.parts, [{ label: 'Song', answer: 'Chasing Cars' }]); // the empty Artist cell is skipped
+    assert.strictEqual(b.points, 3);
+    assert.match(a.id, /^[0-9a-f]{8}$/);
+    assert.deepStrictEqual(problems, ['Row 4: no question', 'Row 5: "https://vimeo.com/1" isn\'t a YouTube link', 'Row 6: Tier must be Easy, Medium or Hard']);
+  },
+  'closest and act-it-out rows use one answer with the fixed label, and the Category column picks the category'() {
+    const rows = parseSheet('Category,Question,Price,Clue,Prompt\nPrices,How much? Milk,€1.20,,\nMime,,,Movies,Titanic');
+    const kinds = { Prices: 'closest', Mime: 'act' };
+    const { items, problems } = sheetToQuestions(rows, c => kinds[c]);
+    assert.deepStrictEqual(problems, []);
+    assert.deepStrictEqual(items.map(i => [i.category, i.question.q, i.question.parts]), [
+      ['Prices', 'How much? Milk', [{ label: 'Winner (closest without going over)', answer: '€1.20' }]],
+      ['Mime', 'Act it out!', [{ label: 'Guessed it', answer: 'Titanic' }]]]);
+    assert.strictEqual(items[1].question.tag, 'Movies');
+  },
+  'an exported game pastes back as the same questions'() {
+    const game = { title: 'G', categories: [
+      { title: 'Songs', kind: 'questions', points: { rule: 'tiers' }, questions: [
+        { id: 'x1', q: 'Name it, "quoted", ok', tier: 'Hard', points: 12, note: 'line1\nline2', parts: [{ label: 'Song', answer: 'Toxic' }, { label: 'Artist', answer: 'Britney' }],
+          media: { type: 'audio', youtube: ['dQw4w9WgXcQ', 'E2tMV96xULk'], start: 20, file: 'uploads/1a2b3c4d-x.mp3' } }] },
+      { title: 'Prices', kind: 'closest', points: { rule: 'ascending' }, questions: [{ id: 'x2', q: 'Milk?', parts: [{ label: 'Winner (closest without going over)', answer: '€1' }], media: { type: 'image', youtube: [], start: 0, file: 'price/milk' } }] },
+      { title: 'Mime', kind: 'act', points: { rule: 'same', value: 5 }, questions: [{ id: 'x3', q: 'Act it out!', tag: 'Movies', parts: [{ label: 'Guessed it', answer: 'Up' }] }] }] };
+    const kinds = Object.fromEntries(game.categories.map(c => [c.title, c.kind]));
+    const { items, problems } = sheetToQuestions(parseSheet(gameToSheet(game)), c => kinds[c]);
+    assert.deepStrictEqual(problems, []);
+    const strip = ({ id, ...q }) => q;
+    assert.deepStrictEqual(items.map(i => [i.category, strip(i.question)]), game.categories.flatMap(c => c.questions.map(q => [c.title, strip(q)])));
   },
 };
 

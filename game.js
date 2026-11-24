@@ -82,4 +82,107 @@ function gameToRounds(game) {
   }));
 }
 
-if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId };
+// Each team's outcome on one question: which answer parts it got, and its points (a Daily Double wager replaces normal points)
+function questionResults(Q, res, teams) {
+  const pp = Q.points / Q.parts.length, dd = (res.dd && res.dd.entries) || {};
+  return Array.from({ length: teams }, (_, t) => {
+    const parts = Q.parts.map((_, i) => ((res.ticks || [])[i] || []).includes(t)), e = dd[t];
+    return e ? { parts, dd: { wager: e.wager, outcome: e.outcome }, points: e.outcome ? (e.outcome === 'right' ? 1 : -1) * e.wager : 0 }
+      : { parts, points: parts.filter(Boolean).length * pp };
+  });
+}
+
+// ---------- TV screen ----------
+// What the TV shows for host step `st` ({t, r, q}). Answers, notes, Daily Double outcomes, locked answers and results
+// only go in once the question is revealed: the TV page may be open on any device, so it must never get them earlier.
+// x = { title, rounds, res, teams, scores, tb, players: [[name..] per team], actor: {team, name} | null, locked: [parts | 'none' | null per team], media: {cmd, seq} }
+function screenView(st, x) {
+  const v = { step: st.t, game: x.title, players: x.players || [],
+    standings: x.teams.map((name, t) => ({ team: t, name, score: x.scores[t], rank: 1 + x.scores.filter(s => s > x.scores[t]).length })) };
+  const R = x.rounds[st.r];
+  if (R && (st.t === 'intro' || st.t === 'q')) v.round = { title: R.title, emoji: R.emoji, blurb: R.blurb, scoring: R.scoring, n: st.r + 1, of: x.rounds.length, charades: !!R.charades };
+  if (st.t === 'q') {
+    const Q = R.questions[st.q], res = x.res[Q.id] || {}, dd = (res.dd && res.dd.entries) || {};
+    if (res.dd && !res.dd.started) return { ...v, step: 'dd', dd: Object.keys(dd).map(t => x.teams[t]) };
+    v.question = { key: Q.id, n: st.q + 1, of: R.questions.length, q: Q.q, tag: Q.tag || '', points: Q.points, tier: Q.tier || '', media: Q.media || null, parts: Q.parts.map(p => p.label) };
+    v.revealed = !!res.rev;
+    v.actor = x.actor || null;
+    v.media = x.media || null;
+    v.ddTeams = Object.keys(dd).map(t => x.teams[t]);
+    if (res.rev) {
+      v.answers = Q.parts.map(p => p.answer);
+      v.note = Q.note || '';
+      v.locked = x.locked || [];
+      v.result = { key: Q.id, teams: questionResults(Q, res, x.teams.length) };
+    }
+  }
+  if (st.t === 'tb') v.tb = { q: (x.tb && x.tb.q) || '' };
+  return v;
+}
+
+// ---------- spreadsheet paste and export ----------
+const SHEET_COLS = ['category', 'question', 'points', 'tier', 'media', 'youtube', 'start', 'file', 'note', 'clue'];
+const MEDIA_WORDS = { song: 'audio', audio: 'audio', video: 'video', clip: 'video', picture: 'image', image: 'image', photo: 'image' };
+
+// Text copied from Google Sheets / Excel (tabs) or a CSV file -> rows of trimmed cells; quoted cells may hold commas, tabs and line breaks
+function parseSheet(text) {
+  const s = String(text || '').replace(/\r\n?/g, '\n'), d = s.split('\n', 1)[0].includes('\t') ? '\t' : ',';
+  const rows = []; let row = [], cell = '', quoted = false;
+  for (let i = 0; i < s.length; i++) {
+    const ch = s[i];
+    if (quoted) { if (ch !== '"') cell += ch; else if (s[i + 1] === '"') { cell += '"'; i++; } else quoted = false; }
+    else if (ch === '"' && cell === '') quoted = true;
+    else if (ch === d) { row.push(cell); cell = ''; }
+    else if (ch === '\n') { row.push(cell); rows.push(row); row = []; cell = ''; }
+    else cell += ch;
+  }
+  if (cell !== '' || row.length) { row.push(cell); rows.push(row); }
+  return rows.map(r => r.map(c => c.trim())).filter(r => r.some(Boolean));
+}
+
+// rows (first = header) -> { items: [{ category, question }], problems: ['Row 3: …'] }
+// kindOf(category title or null) -> 'questions' | 'closest' | 'act'; mediaOf(category) -> the media type to use when a row doesn't say
+function sheetToQuestions(rows, kindOf, mediaOf = () => 'video') {
+  const [head = [], ...body] = rows, col = {}, answers = [], items = [], problems = [];
+  head.forEach((h, i) => { const k = h.toLowerCase().replace(/\s+/g, ''); if (SHEET_COLS.includes(k)) col[k] = i; else if (h) answers.push([h, i]); });
+  body.forEach((r, n) => {
+    const row = `Row ${n + 2}`, cell = k => (col[k] == null ? '' : r[col[k]] || ''), category = cell('category') || null, kind = kindOf(category);
+    const q = { id: newQuestionId(), q: cell('question') || (kind === 'act' ? 'Act it out!' : '') };
+    if (!q.q) return problems.push(`${row}: no question`);
+    const filled = answers.filter(([, i]) => r[i]).map(([label, i]) => ({ label, answer: r[i] }));
+    q.parts = FIXED_PART[kind] ? [{ label: FIXED_PART[kind], answer: filled.length ? filled[0].answer : '' }]
+      : filled.length ? filled : [{ label: answers.length ? answers[0][0] : 'Answer', answer: '' }];
+    if (cell('points')) { if (isNaN(+cell('points')) || +cell('points') < 0) return problems.push(`${row}: Points "${cell('points')}" isn't a number`); q.points = +cell('points'); }
+    if (cell('tier')) { const t = Object.keys(TIERS).find(t => t.toLowerCase() === cell('tier').toLowerCase()); if (!t) return problems.push(`${row}: Tier must be Easy, Medium or Hard`); q.tier = t; }
+    if (cell('note')) q.note = cell('note');
+    if (cell('clue')) q.tag = cell('clue');
+    const links = cell('youtube').split(/\s+/).filter(Boolean), ids = links.map(youtubeId), file = cell('file');
+    if (ids.includes(null)) return problems.push(`${row}: "${links[ids.indexOf(null)]}" isn't a YouTube link`);
+    if (file && (file.includes('..') || !/^[A-Za-z0-9]/.test(file))) return problems.push(`${row}: the file name "${file}" isn't allowed`);
+    if (cell('start') && (isNaN(+cell('start')) || +cell('start') < 0)) return problems.push(`${row}: Start "${cell('start')}" isn't a number of seconds`);
+    if (cell('media') && !MEDIA_WORDS[cell('media').toLowerCase()]) return problems.push(`${row}: Media must be song, video or picture`);
+    if (kind !== 'act' && (ids.length || file || cell('media'))) {
+      q.media = { type: MEDIA_WORDS[cell('media').toLowerCase()] || mediaOf(category), youtube: ids, start: cell('start') ? +cell('start') : youtubeStart(links[0]) || 0 };
+      if (file) q.media.file = file;
+    }
+    items.push({ category, question: q });
+  });
+  return { items, problems };
+}
+
+// The whole game as CSV text, in the same columns the paste understands (so an export can be pasted back in)
+function gameToSheet(game) {
+  const labels = [], words = { audio: 'song', video: 'video', image: 'picture' };
+  game.categories.forEach(c => c.questions.forEach(q => q.parts.forEach(p => { if (!labels.includes(p.label)) labels.push(p.label); })));
+  const csv = v => /[",\n\t]/.test(v = String(v ?? '')) ? `"${v.replace(/"/g, '""')}"` : v;
+  const rows = [['Category', 'Question', 'Points', 'Tier', 'Media', 'YouTube', 'Start', 'File', 'Note', 'Clue', ...labels]];
+  game.categories.forEach(c => c.questions.forEach(q => {
+    const m = q.media || {};
+    rows.push([c.title, q.q, q.points ?? '', q.tier || '', m.type ? words[m.type] : '', (m.youtube || []).join(' '), q.media ? m.start || 0 : '', m.file || '', q.note || '', q.tag || '',
+      ...labels.map(l => (q.parts.find(p => p.label === l) || {}).answer ?? '')]);
+  }));
+  return rows.map(r => r.map(csv).join(',')).join('\n') + '\n';
+}
+
+if (typeof module !== 'undefined') module.exports = { TIERS, FIXED_PART, pointsFor, scoringText, youtubeId, youtubeStart, gameToRounds, scoreResults, migrateResults, newQuestionId,
+  questionResults, screenView, parseSheet, sheetToQuestions, gameToSheet };
