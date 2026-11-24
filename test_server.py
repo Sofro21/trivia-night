@@ -1,6 +1,6 @@
 """Checks for the phone-answer rules in server.py. Run: python3 test_server.py"""
 import io, json, os, re, tempfile, zipfile
-from server import MAX_UPLOAD, STARTERS, Nope, check_game, game_zip, import_zip, save_results, screen_view, set_actor, set_view, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
+from server import Handler, MAX_UPLOAD, STARTERS, Nope, check_game, game_zip, import_zip, save_results, screen_view, set_actor, set_view, store_upload, delete_game, fresh, is_host, list_games, read_game, upload_name, write_game, handle, host_view, join, load, move, propose, save, set_question, setup, team_view, tick, timer, vote
 
 
 def game(mode='live', teams=('Red', 'Blue')):
@@ -496,9 +496,11 @@ def test_a_game_zip_carries_its_media_and_imports_as_a_new_game():
     assert out['media'] == 3 and out['skipped'] == 0
     got = read_game(out['id'], other_games)
     moved = got['categories'][1]['questions'][0]['media']['file']
-    assert re.fullmatch(r'uploads/[0-9a-f]{8}-eggs\.jpg', moved), moved
-    with open(os.path.join(other_media, moved), 'rb') as f:
+    assert re.fullmatch(r'uploads/[0-9a-f]{8}-eggs', moved), moved  # the picture's stem: the app finds .jpg and -reveal.png by it
+    with open(os.path.join(other_media, moved + '.jpg'), 'rb') as f:
         assert f.read() == b'eggs'
+    with open(os.path.join(other_media, moved + '-reveal.png'), 'rb') as f:
+        assert f.read() == b'reveal'  # the reveal moved with its picture under the same token
     with open(os.path.join(other_media, 'uploads/1a2b3c4d-up.mp4'), 'rb') as f:
         assert f.read() == b'video'
 
@@ -528,6 +530,18 @@ def test_shipped_starter_games_are_complete():
             assert [len(c['questions']) for c in g['categories']] == [10, 10, 10, 10], name
             ids = [q.get('id') for c in g['categories'] for q in c['questions']]
             assert all(ids) and len(set(ids)) == 40, name
+
+
+def test_guests_cannot_fetch_saved_games_results_or_starter_games():
+    class Guest(Handler):  # built without a socket: only the path, the address and the error reply are used
+        def __init__(self, path):
+            self.path, self.client_address, self.codes = path, ('192.168.1.23', 0), []
+        def send_error(self, code, *a, **k):
+            self.codes.append(code)
+    for path in ('/games/zebra-quiz.json', '/results/night.json', '/starters/80s-night.json', '/Starters/80s-night.json'):
+        g = Guest(path)
+        g.do_GET()
+        assert g.codes == [403], (path, g.codes)
 
 
 if __name__ == '__main__':

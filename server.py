@@ -520,7 +520,7 @@ def import_zip(data, folder=GAMES, media=MEDIA):
         except (KeyError, ValueError):
             raise Nope('The file has no readable game.json', 400)
         check_game(g)
-        renamed, added, skipped = {}, 0, 0
+        files, added, skipped = {}, 0, 0
         for info in z.infolist():
             if info.filename == 'game.json' or info.is_dir():
                 continue
@@ -528,23 +528,44 @@ def import_zip(data, folder=GAMES, media=MEDIA):
             if not safe_media_path(p) or info.file_size > MAX_UPLOAD:
                 skipped += 1
                 continue
-            body, dest = z.read(info), os.path.join(media, p)
-            if os.path.exists(dest):
-                with open(dest, 'rb') as f:
-                    if f.read() == body:
-                        continue  # already here
-                renamed[p] = f'uploads/{secrets.token_hex(4)}-{os.path.basename(p)}'
-                dest = os.path.join(media, renamed[p])
+            files[p] = info
+
+        def stem(p):  # a picture and its reveal (stem-reveal.ext) are one family
+            s = os.path.splitext(p)[0]
+            return s[:-len('-reveal')] if s.endswith('-reveal') else s
+
+        def clashes(p):  # a file already in media/ with different bytes
+            if not os.path.exists(os.path.join(media, p)):
+                return False
+            with open(os.path.join(media, p), 'rb') as f:
+                return f.read() != z.read(files[p])
+
+        clash = {stem(p) for p in files if clashes(p)}
+        tokens = {s: secrets.token_hex(4) for s in clash}  # a clash moves the whole family under one token
+        moved, stems = {}, {}
+        for p, info in files.items():
+            s = stem(p)
+            if s in tokens:
+                moved[p] = f'uploads/{tokens[s]}-{os.path.basename(p)}'
+                stems[s] = f'uploads/{tokens[s]}-{os.path.basename(s)}'
+                new = moved[p]
+            elif os.path.exists(os.path.join(media, p)):
+                continue  # already here
+            else:
+                new = p
+            dest = os.path.join(media, new)
             os.makedirs(os.path.dirname(dest), exist_ok=True)
             with open(dest, 'wb') as f:
-                f.write(body)
+                f.write(z.read(info))
             added += 1
     for c in g['categories']:
         for q in c['questions']:
             m = q.get('media') or {}
-            hit = m.get('file') and (renamed.get(m['file']) or next((v for k, v in renamed.items() if os.path.splitext(k)[0] == m['file']), None))
-            if hit:
-                m['file'] = hit
+            f = m.get('file')
+            if f in moved:  # a reference with an extension
+                m['file'] = moved[f]
+            elif f in stems:  # a reference by stem: the app finds .jpg and -reveal.png from it
+                m['file'] = stems[f]
     return {'id': write_game({'game': g}, folder)['id'], 'media': added, 'skipped': skipped}
 
 
@@ -630,6 +651,7 @@ FILE_GETS = {'/api/games': lambda d: list_games(GAMES, STARTERS), '/api/game': l
              '/api/game/zip': lambda d: (game_zip(str(d.get('id'))), str(d.get('id')) + '.zip')}
 FILE_POSTS = {'/api/game': write_game, '/api/game/delete': delete_game, '/api/results': save_results}
 HOST_PAGES = ('/', '/index.html', '/editor.html')
+GUEST_BLOCKED = ('/games', '/results', '/starters')
 
 
 class Handler(SimpleHTTPRequestHandler):
@@ -648,7 +670,7 @@ class Handler(SimpleHTTPRequestHandler):
                 self.send_response(302)
                 self.send_header('Location', '/play.html')
                 return self.end_headers()
-            if path.startswith(('/games', '/results')):  # saved games and results hold every answer
+            if path.startswith(GUEST_BLOCKED):  # saved games, results and starter games hold every answer
                 return self.send_error(403)
         if os.path.basename(self.translate_path(self.path)).lower().startswith('live.json'):  # holds every player id
             return self.send_error(404)
