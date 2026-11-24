@@ -1,0 +1,606 @@
+{
+ "title": "2010s Night",
+ "categories": [
+  {
+   "title": "2010s Hits",
+   "emoji": "🎵",
+   "blurb": "Listen to the clip. Name the song and the artist.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "tiers"
+   },
+   "questions": [
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Uptown Funk"
+      },
+      {
+       "label": "Artist",
+       "answer": "Mark Ronson ft. Bruno Mars"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "OPf0YbXqDm0",
+       "7Ya2U8XN_Zw"
+      ],
+      "start": 50
+     },
+     "note": "2014. Accept: Bruno Mars",
+     "id": "1b0a8795"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Shake It Off"
+      },
+      {
+       "label": "Artist",
+       "answer": "Taylor Swift"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "nfWlot6h_JM"
+      ],
+      "start": 20
+     },
+     "note": "2014",
+     "id": "d601bf2f"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Happy"
+      },
+      {
+       "label": "Artist",
+       "answer": "Pharrell Williams"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "ZbZSe6N_BXs",
+       "KmAbeMvjBmk"
+      ],
+      "start": 15
+     },
+     "note": "2013",
+     "id": "eb5f18c8"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Easy",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Rolling in the Deep"
+      },
+      {
+       "label": "Artist",
+       "answer": "Adele"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "rYEDA3JcQqw",
+       "bDtjO-R0QSo"
+      ],
+      "start": 30
+     },
+     "note": "2010",
+     "id": "7af0e4dc"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Royals"
+      },
+      {
+       "label": "Artist",
+       "answer": "Lorde"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "nlcIKh6sBtc",
+       "LFasFq4GJYM"
+      ],
+      "start": 30
+     },
+     "note": "2013",
+     "id": "3a9c721b"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Shape of You"
+      },
+      {
+       "label": "Artist",
+       "answer": "Ed Sheeran"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "JGwWNGJdvx8",
+       "_dK2tDK9grQ"
+      ],
+      "start": 40
+     },
+     "note": "2017",
+     "id": "12a85abf"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Medium",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Somebody That I Used to Know"
+      },
+      {
+       "label": "Artist",
+       "answer": "Gotye (ft. Kimbra)"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "8UVNT4wvIGY",
+       "2FZZK8gBBOI"
+      ],
+      "start": 45
+     },
+     "note": "2011. Accept: Gotye",
+     "id": "cd6f97ad"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Ho Hey"
+      },
+      {
+       "label": "Artist",
+       "answer": "The Lumineers"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "zvCBSSwgtg4",
+       "LPyZYmPb3sM"
+      ],
+      "start": 30
+     },
+     "note": "2012",
+     "id": "815b7daf"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Riptide"
+      },
+      {
+       "label": "Artist",
+       "answer": "Vance Joy"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "uJ_1HMAGb4k",
+       "HXSIxi-VUBM"
+      ],
+      "start": 30
+     },
+     "note": "2013",
+     "id": "8a3a4fa8"
+    },
+    {
+     "q": "Name the song and the artist",
+     "tier": "Hard",
+     "parts": [
+      {
+       "label": "Song",
+       "answer": "Take Me to Church"
+      },
+      {
+       "label": "Artist",
+       "answer": "Hozier"
+      }
+     ],
+     "media": {
+      "type": "audio",
+      "youtube": [
+       "PVjiKRfKpPI",
+       "1kYgXOrA3Jc"
+      ],
+      "start": 40
+     },
+     "note": "2013",
+     "id": "4259697d"
+    }
+   ]
+  },
+  {
+   "title": "2010s Movies & TV",
+   "emoji": "🎬",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which 2016 Disney animated film follows a rabbit police officer named Judy Hopps?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Zootopia"
+      }
+     ],
+     "note": "Accept: Zootropolis",
+     "id": "28c18940"
+    },
+    {
+     "q": "Which 2012 film first brought Iron Man, Thor, Hulk and Captain America together on screen?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Avengers"
+      }
+     ],
+     "note": "Accept: Marvel's The Avengers",
+     "id": "0282751b"
+    },
+    {
+     "q": "Which 2010 Pixar film saw Woody, Buzz and the toys end up at Sunnyside Daycare?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Toy Story 3"
+      }
+     ],
+     "id": "305e8ba5"
+    },
+    {
+     "q": "Which Netflix series, which began in 2016, is set in the town of Hawkins, Indiana?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Stranger Things"
+      }
+     ],
+     "id": "fa387534"
+    },
+    {
+     "q": "Which 2018 superhero film is set largely in the fictional African nation of Wakanda?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Black Panther"
+      }
+     ],
+     "id": "eb754973"
+    },
+    {
+     "q": "In the TV drama Breaking Bad, what is the name of the chemistry teacher played by Bryan Cranston?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Walter White"
+      }
+     ],
+     "note": "Accept: Walt, Heisenberg",
+     "id": "b6cd7acc"
+    },
+    {
+     "q": "Which 2010 Christopher Nolan film is about stealing secrets by entering people's dreams?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Inception"
+      }
+     ],
+     "id": "e2644d46"
+    },
+    {
+     "q": "Which 2014 Wes Anderson film is set in a grand hotel in the fictional Republic of Zubrowka?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Grand Budapest Hotel"
+      }
+     ],
+     "id": "5704b437"
+    },
+    {
+     "q": "Which British TV baking contest, first shown in 2010, is filmed in a big white tent?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The Great British Bake Off"
+      }
+     ],
+     "note": "Accept: Bake Off, The Great British Baking Show",
+     "id": "0ae5ff35"
+    },
+    {
+     "q": "In the TV series Downton Abbey, which title does Robert Crawley hold?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Earl of Grantham"
+      }
+     ],
+     "note": "Accept: Lord Grantham",
+     "id": "a42a95b5"
+    }
+   ]
+  },
+  {
+   "title": "2010s World Events",
+   "emoji": "🌍",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "In which city were the 2016 Summer Olympics held?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rio de Janeiro"
+      }
+     ],
+     "note": "Accept: Rio",
+     "id": "138eef6d"
+    },
+    {
+     "q": "In a 2016 referendum, the United Kingdom voted to leave which political and economic union?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "The European Union"
+      }
+     ],
+     "note": "Accept: EU",
+     "id": "4e541442"
+    },
+    {
+     "q": "Which prince married Catherine Middleton at Westminster Abbey in 2011?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Prince William"
+      }
+     ],
+     "note": "Accept: William",
+     "id": "fbb5e73a"
+    },
+    {
+     "q": "Which country won the 2014 FIFA World Cup, held in Brazil?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Germany"
+      }
+     ],
+     "id": "b3b92ad5"
+    },
+    {
+     "q": "Which country won the 2018 FIFA World Cup, held in Russia?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "France"
+      }
+     ],
+     "id": "d683069c"
+    },
+    {
+     "q": "Which famous Paris cathedral was badly damaged by a fire in April 2019?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Notre-Dame"
+      }
+     ],
+     "note": "Accept: Notre-Dame de Paris",
+     "id": "399c2ffe"
+    },
+    {
+     "q": "A huge earthquake and tsunami in 2011 caused the Fukushima nuclear accident in which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Japan"
+      }
+     ],
+     "id": "70f4ea45"
+    },
+    {
+     "q": "In 2010, 33 miners were rescued after 69 days trapped underground in which country?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Chile"
+      }
+     ],
+     "id": "995225a9"
+    },
+    {
+     "q": "Which pope resigned in 2013, the first pope to do so in nearly 600 years?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pope Benedict XVI"
+      }
+     ],
+     "note": "Accept: Benedict, Joseph Ratzinger",
+     "id": "161cbf92"
+    },
+    {
+     "q": "In 2012, which Austrian skydiver jumped from about 39 km up, in the Red Bull Stratos project, and broke the sound barrier in free fall?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Felix Baumgartner"
+      }
+     ],
+     "note": "Accept: Baumgartner",
+     "id": "f24342f5"
+    }
+   ]
+  },
+  {
+   "title": "2010s Internet & Tech",
+   "emoji": "📱",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which photo-sharing app, launched in 2010, was bought by Facebook in 2012?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Instagram"
+      }
+     ],
+     "id": "54ecc57b"
+    },
+    {
+     "q": "Which 2016 mobile game had players catching creatures in the real world using their phone's camera and GPS?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pokemon Go"
+      }
+     ],
+     "note": "Accept: Pokémon GO",
+     "id": "b3fbd318"
+    },
+    {
+     "q": "Which South Korean singer's 2012 song \"Gangnam Style\" became the first YouTube video to reach one billion views?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Psy"
+      }
+     ],
+     "id": "e99b6248"
+    },
+    {
+     "q": "Which app, launched in 2011, is known for photos that disappear after being viewed and a ghost logo?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Snapchat"
+      }
+     ],
+     "id": "677e3f9a"
+    },
+    {
+     "q": "Which addictive 2013 mobile game, pulled by its creator in 2014, had players guiding a bird through green pipes?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Flappy Bird"
+      }
+     ],
+     "id": "ebc3008f"
+    },
+    {
+     "q": "Which streaming service launched in November 2019 with the series The Mandalorian?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Disney+"
+      }
+     ],
+     "note": "Accept: Disney Plus",
+     "id": "5ee552d3"
+    },
+    {
+     "q": "Which company bought Minecraft's developer Mojang in 2014?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Microsoft"
+      }
+     ],
+     "id": "356de647"
+    },
+    {
+     "q": "In 2016, a Google DeepMind program beat top player Lee Sedol at which ancient board game?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Go"
+      }
+     ],
+     "id": "f7025b97"
+    },
+    {
+     "q": "Facebook bought which messaging app in 2014 for about 19 billion US dollars?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "WhatsApp"
+      }
+     ],
+     "id": "b39cf943"
+    },
+    {
+     "q": "A 2016 recall over battery fires hit which Samsung phone, the Galaxy what?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Galaxy Note 7"
+      }
+     ],
+     "note": "Accept: Note 7",
+     "id": "32c2a6a5"
+    }
+   ]
+  }
+ ]
+}
