@@ -1,0 +1,472 @@
+{
+ "title": "Kids & Family Night",
+ "categories": [
+  {
+   "title": "Cartoons",
+   "emoji": "📺",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "What is the name of Mickey Mouse's girlfriend, who wears a big bow?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Minnie Mouse"
+      }
+     ],
+     "note": "Accept: Minnie",
+     "id": "65ba0ccc"
+    },
+    {
+     "q": "What colour is the ogre Shrek?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Green"
+      }
+     ],
+     "id": "7f790faa"
+    },
+    {
+     "q": "In Paw Patrol, what kind of animals are the rescue team?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dogs"
+      }
+     ],
+     "note": "Accept: Puppies, Pups",
+     "id": "ac626de9"
+    },
+    {
+     "q": "In Looney Tunes, what vegetable does Bugs Bunny love to munch on?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Carrot"
+      }
+     ],
+     "id": "872b69eb"
+    },
+    {
+     "q": "In Despicable Me, what are Gru's small yellow helpers called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Minions"
+      }
+     ],
+     "id": "c42b6776"
+    },
+    {
+     "q": "In SpongeBob SquarePants, what is the name of SpongeBob's pet snail?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Gary"
+      }
+     ],
+     "id": "0ef45e23"
+    },
+    {
+     "q": "In Toy Story, what kind of toy animal is Rex?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dinosaur"
+      }
+     ],
+     "note": "Accept: T. rex, Tyrannosaurus",
+     "id": "50fc319a"
+    },
+    {
+     "q": "In Toy Story, what is the name of the boy who owns Woody and Buzz?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Andy"
+      }
+     ],
+     "id": "ae66afcf"
+    },
+    {
+     "q": "In Frozen, what is the name of the kingdom where Anna and Elsa live?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Arendelle"
+      }
+     ],
+     "id": "ce7c96d5"
+    },
+    {
+     "q": "In Finding Nemo, what type of fish is Dory?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Blue tang"
+      }
+     ],
+     "note": "Accept: Regal blue tang, Blue surgeonfish. 2003",
+     "id": "09a7d75c"
+    }
+   ]
+  },
+  {
+   "title": "Fairy Tales & Books",
+   "emoji": "📚",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which fairy-tale girl in a red hood visits her grandmother and meets a wolf?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Little Red Riding Hood"
+      }
+     ],
+     "note": "Accept: Red Riding Hood",
+     "id": "ddd05082"
+    },
+    {
+     "q": "In the story of the Big Bad Wolf, how many little pigs build houses?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Three"
+      }
+     ],
+     "note": "Accept: 3",
+     "id": "46832bdb"
+    },
+    {
+     "q": "In Snow White, how many dwarfs does she live with?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Seven"
+      }
+     ],
+     "note": "Accept: 7",
+     "id": "707fa637"
+    },
+    {
+     "q": "Which fairy-tale princess has very long hair that a prince climbs up?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rapunzel"
+      }
+     ],
+     "id": "41ebc8b1"
+    },
+    {
+     "q": "In Jack and the Beanstalk, what does Jack trade the family cow for?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Magic beans"
+      }
+     ],
+     "note": "Accept: Beans",
+     "id": "dc106f3f"
+    },
+    {
+     "q": "What is the name of the honey-loving bear who lives in the Hundred Acre Wood?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Winnie the Pooh"
+      }
+     ],
+     "note": "Accept: Pooh, Winnie-the-Pooh",
+     "id": "491068af"
+    },
+    {
+     "q": "Which author wrote The Cat in the Hat and Green Eggs and Ham?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Dr. Seuss"
+      }
+     ],
+     "note": "Accept: Theodor Geisel, Seuss",
+     "id": "8c0b9c34"
+    },
+    {
+     "q": "In the book Charlotte's Web, what kind of animal is Charlotte?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A spider"
+      }
+     ],
+     "note": "Accept: Spider",
+     "id": "236709dd"
+    },
+    {
+     "q": "In The Wonderful Wizard of Oz, what does the Scarecrow hope the Wizard will give him?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "A brain"
+      }
+     ],
+     "note": "Accept: Brain",
+     "id": "f5353a57"
+    },
+    {
+     "q": "In The Hobbit by J. R. R. Tolkien, what is the name of the dragon who guards the treasure?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Smaug"
+      }
+     ],
+     "id": "21d343d2"
+    }
+   ]
+  },
+  {
+   "title": "Animals for Kids",
+   "emoji": "🐶",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which farm animal says moo?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cow"
+      }
+     ],
+     "id": "b87471e5"
+    },
+    {
+     "q": "Which farm animal says oink?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Pig"
+      }
+     ],
+     "id": "ed18bf58"
+    },
+    {
+     "q": "Which huge animal has a long trunk and big floppy ears?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Elephant"
+      }
+     ],
+     "id": "3e6a0586"
+    },
+    {
+     "q": "Which animal with long ears and a fluffy tail hops along and is a famous Easter symbol?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Rabbit"
+      }
+     ],
+     "note": "Accept: Bunny, Hare",
+     "id": "8af25b73"
+    },
+    {
+     "q": "What is a baby cow called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Calf"
+      }
+     ],
+     "id": "898f7135"
+    },
+    {
+     "q": "What is a baby frog called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Tadpole"
+      }
+     ],
+     "note": "Accept: Polliwog",
+     "id": "11803083"
+    },
+    {
+     "q": "What is a baby horse called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Foal"
+      }
+     ],
+     "id": "e01218c4",
+     "note": "Accept: Colt, Filly"
+    },
+    {
+     "q": "Which small black-and-white animal sprays a stinky smell to protect itself?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Skunk"
+      }
+     ],
+     "id": "e1b5439e"
+    },
+    {
+     "q": "What is the name for the long winter sleep that animals like bears have?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Hibernation"
+      }
+     ],
+     "note": "Accept: Hibernating, Hibernate",
+     "id": "baaa0200"
+    },
+    {
+     "q": "What is a baby swan called?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Cygnet"
+      }
+     ],
+     "id": "bc151324"
+    }
+   ]
+  },
+  {
+   "title": "Easy Science",
+   "emoji": "🔭",
+   "blurb": "Write your answer.",
+   "kind": "questions",
+   "included": true,
+   "points": {
+    "rule": "ascending"
+   },
+   "questions": [
+    {
+     "q": "Which part of your body do you use to smell things?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Nose"
+      }
+     ],
+     "id": "4adeab67"
+    },
+    {
+     "q": "What do we call water when it freezes solid?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Ice"
+      }
+     ],
+     "id": "8db320ac"
+    },
+    {
+     "q": "What do plants need from the Sun to help them grow?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Light"
+      }
+     ],
+     "note": "Accept: Sunlight, Light energy, Energy",
+     "id": "632ccc22"
+    },
+    {
+     "q": "What does a thermometer measure?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Temperature"
+      }
+     ],
+     "note": "Accept: How hot or cold something is",
+     "id": "cbdf9ba6"
+    },
+    {
+     "q": "At what temperature in degrees Celsius does water freeze?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "0 degrees Celsius"
+      }
+     ],
+     "note": "Accept: Zero, 0, 0 °C",
+     "id": "84dc7f2c"
+    },
+    {
+     "q": "What is the name of the hot, melted rock that flows out of an erupting volcano?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Lava"
+      }
+     ],
+     "id": "c8977668"
+    },
+    {
+     "q": "What do we call an animal that eats both plants and meat?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Omnivore"
+      }
+     ],
+     "id": "5ca47025"
+    },
+    {
+     "q": "What is the name of the path a planet follows as it travels around the Sun?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Orbit"
+      }
+     ],
+     "id": "7f34653e"
+    },
+    {
+     "q": "What force slows things down when two surfaces rub together?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Friction"
+      }
+     ],
+     "id": "ecd34d8d"
+    },
+    {
+     "q": "What do we call a scientist who studies rocks?",
+     "parts": [
+      {
+       "label": "Answer",
+       "answer": "Geologist"
+      }
+     ],
+     "id": "54388b2c"
+    }
+   ]
+  }
+ ]
+}
