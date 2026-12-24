@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>2000s Trivia Night</title>
+<title>Know-It-All · Host</title>
 <style>
 :root{--bg1:#1b0a45;--bg2:#08224f;--card:#ffffff14;--line:#ffffff33;--txt:#fff;--dim:#c8c2e8;--pink:#ff4fa3;--cyan:#29d3ff;--gold:#ffd23f;--green:#7cf29a;--red:#ff6b6b}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;color:var(--txt);font:18px/1.35 "Trebuchet MS",system-ui,sans-serif;background:radial-gradient(1200px 700px at 15% -10%,#6b2bd9 0,transparent 60%),radial-gradient(900px 600px at 100% 100%,#0a7bc4 0,transparent 55%),linear-gradient(135deg,var(--bg1),var(--bg2));background-attachment:fixed}
 header{padding:14px 28px;display:flex;align-items:center;gap:14px}
+.brand{flex:none;font-weight:900;font-size:15px;padding:5px 12px;border-radius:99px;background:#ffffff1a;border:1px solid var(--line);white-space:nowrap;letter-spacing:.3px}
 header h1{margin:0;font-size:26px;letter-spacing:.5px;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .layout{display:grid;grid-template-columns:1fr 340px;gap:20px;padding:0 28px 96px}
 @media(max-width:900px){.layout{grid-template-columns:1fr}}
@@ -99,7 +100,7 @@ body:not(.live-on) .live{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>✨ 2000s Trivia Night ✨</h1><span class="chip-r" id="tvwarn" style="display:none;background:var(--gold);color:#1b0a45">📺 On the TV, click ▶ Start TV screen (it needs one click before it can play sound)</span></header>
+<header><span class="brand">🧠 Know-It-All</span><h1>✨ 2000s Trivia Night ✨</h1><span class="chip-r" id="tvwarn" style="display:none;background:var(--gold);color:#1b0a45">📺 On the TV, click ▶ Start TV screen (it needs one click before it can play sound)</span></header>
 <div class="layout">
   <main id="main"></main>
   <aside><h2>🏆 Leaderboard</h2><div id="board"></div><button class="btn ghost" id="addteam" style="display:none;margin-top:10px" onclick="addTeam()">➕ Add team</button> <button class="btn ghost" id="dropteams" style="display:none;margin-top:10px" onclick="dropEmptyTeams()"></button></aside>
@@ -120,7 +121,7 @@ for (const r of Object.values(S.res)) if (r.dd && !r.dd.entries) r.dd = { starte
 let timer = null, prev = [];
 
 // ROUNDS and STEPS come from the picked saved game (games/<id>.json through the server); see loadGame()
-let ROUNDS = [], STEPS = [], GAMES = [], GAME_ERROR = '';
+let ROUNDS = [], STEPS = [], GAMES = [], GAME_ERROR = '', GAME_TITLE = ''; // GAME_TITLE: the quiz's own name (the tab says it plus Know-It-All)
 function buildSteps() {
   STEPS = [{ t: 'setup' }];
   ROUNDS.forEach((r, ri) => { if (!r.practice) STEPS.push({ t: 'intro', r: ri }); r.questions.forEach((_, qi) => STEPS.push({ t: 'q', r: ri, q: qi })); });
@@ -148,8 +149,8 @@ async function loadGame() {
     ROUNDS = g.categories ? gameToRounds(g) : [];
     if (ROUNDS.length && S.practice !== false) ROUNDS.unshift(practiceRound()); // the warm-up question (game.js)
     if (ROUNDS.length) S.res = migrateResults(S.res, ROUNDS); // scores saved by position before questions had ids
-    document.title = g.title || 'Trivia Night';
-    document.querySelector('header h1').textContent = `✨ ${document.title} ✨`;
+    GAME_TITLE = g.title || 'Trivia night'; document.title = GAME_TITLE + ' · Know-It-All';
+    document.querySelector('header h1').textContent = `✨ ${GAME_TITLE} ✨`;
   } catch { GAMES = []; ROUNDS = []; } // no server (page opened as a file)
   buildSteps();
 }
@@ -289,7 +290,7 @@ const tvOn = () => !!L && L.now - (L.screenSeen || 0) < 5; // a TV checked in wi
 function pushView() {
   const st = STEPS[S.step]; if (!st || (st.t !== 'setup' && !ROUNDS.length)) return;
   const Q = st.t === 'q' && qOf(st.r, st.q), A = (L && Q && L.answers[Q.id]) || {}, act = L && Q && L.actor && L.actor.key === Q.id && L.players[L.actor.player];
-  const v = screenView(st, { title: document.title, rounds: ROUNDS, res: S.res, teams: S.teams, scores: scores(), tb: S.tb,
+  const v = screenView(st, { title: GAME_TITLE, rounds: ROUNDS, res: S.res, teams: S.teams, scores: scores(), tb: S.tb,
     players: S.teams.map((_, t) => L ? Object.values(L.players).filter(p => p.team === t).map(p => p.name) : []),
     actor: act ? { team: S.teams[act.team], name: act.name } : null, scale: S.tvScale || 1,
     mode: S.mode, bonus: !!S.fastBonus, sounds: S.tvSounds !== false, solo: !!S.solo,
@@ -588,7 +589,7 @@ function rFinal() {
 // ---------- results ----------
 function nightResults() {
   const s = scores();
-  return { game: S.game, title: document.title, savedAt: new Date().toISOString(),
+  return { game: S.game, title: GAME_TITLE, savedAt: new Date().toISOString(),
     teams: S.teams.map((name, t) => ({ name, score: s[t], rank: 1 + s.filter(x => x > s[t]).length, place: ranking().indexOf(t) + 1 })), // place follows the tiebreaker
     questions: ROUNDS.filter(R => !R.practice).flatMap(R => R.questions.map((Q, qi) => { const res = S.res[Q.id], A = (L && L.answers[Q.id]) || {};
       return res && { key: Q.id, round: R.title, n: qi + 1, q: Q.q, points: Q.points, answers: Q.parts.map(p => p.answer), ticks: res.ticks, dd: res.dd,

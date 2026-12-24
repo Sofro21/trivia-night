@@ -3,12 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trivia Night · Edit games</title>
+<title>Know-It-All · Your quizzes</title>
 <style>
 :root{--line:#ffffff33;--card:#ffffff14;--txt:#fff;--dim:#c8c2e8;--pink:#ff4fa3;--cyan:#29d3ff;--gold:#ffd23f;--red:#ff6b6b}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;padding:0 20px 80px;color:var(--txt);font:16px/1.35 "Trebuchet MS",system-ui,sans-serif;background:linear-gradient(135deg,#1b0a45,#08224f);background-attachment:fixed}
 header{position:sticky;top:0;z-index:5;display:flex;gap:10px;align-items:center;flex-wrap:wrap;padding:12px 0;background:#140a3aee;backdrop-filter:blur(6px);border-bottom:1px solid var(--line)}
+.brand{flex:none;font-weight:900;font-size:15px;padding:5px 12px;border-radius:99px;background:#ffffff1a;border:1px solid var(--line);white-space:nowrap;letter-spacing:.3px}
 h1{margin:0;font-size:22px;background:linear-gradient(90deg,var(--pink),var(--cyan));-webkit-background-clip:text;background-clip:text;color:transparent}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 18px;margin-top:16px}
 .card.off{opacity:.55}
@@ -44,6 +45,7 @@ textarea{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:10px;bord
 </head>
 <body>
 <header>
+  <span class="brand">🧠 Know-It-All</span>
   <h1>✏️ Your quizzes</h1>
   <select id="pick" title="Your quizzes and the starter games"></select>
   <button class="btn" id="new">+ New quiz</button>

@@ -3,13 +3,14 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Trivia Night · Play</title>
+<title>Know-It-All · Play</title>
 <style>
 :root{--txt:#fff;--dim:#c8c2e8;--line:#ffffff33;--card:#ffffff14;--cyan:#29d3ff;--gold:#ffd23f;--red:#ff6b6b}
 *{box-sizing:border-box}
 body{margin:0;min-height:100vh;padding:16px;color:var(--txt);font:18px/1.35 "Trebuchet MS",system-ui,sans-serif;background:linear-gradient(135deg,#1b0a45,#08224f);background-attachment:fixed}
 .card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px;margin-bottom:14px}
 h1{font-size:20px;margin:0 0 10px}
+.brandbig{font-size:28px;font-weight:900;margin-bottom:6px;background:linear-gradient(90deg,#ff4fa3,#29d3ff);-webkit-background-clip:text;background-clip:text;color:transparent}
 label{display:block;color:var(--dim);font-weight:700}
 input{font:inherit;width:100%;padding:12px 14px;border-radius:12px;border:1px solid var(--line);background:#00000040;color:#fff;margin:6px 0 12px}
 input:disabled{opacity:.5}
@@ -35,7 +36,7 @@ input:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<div id="join" class="card hide"><h1>✨ Join the trivia</h1><p class="hint" id="joinhint"></p><label>Your name<input id="name" maxlength="30" autocomplete="off"></label><div id="teams"></div></div>
+<div id="join" class="card hide"><div class="brandbig">🧠 Know-It-All</div><h1>✨ Join the game</h1><p class="hint" id="joinhint"></p><label>Your name<input id="name" maxlength="30" autocomplete="off"></label><div id="teams"></div></div>
 <div id="game" class="hide">
   <div class="card" id="me"></div>
   <div class="card" id="wait"></div>
