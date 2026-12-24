@@ -99,10 +99,10 @@ body:not(.live-on) .live{display:none!important}
 </style>
 </head>
 <body>
-<header><h1>✨ 2000s Trivia Night ✨</h1></header>
+<header><h1>✨ 2000s Trivia Night ✨</h1><span class="chip-r" id="tvwarn" style="display:none;background:var(--gold);color:#1b0a45">📺 On the TV, click ▶ Start TV screen (it needs one click before it can play sound)</span></header>
 <div class="layout">
   <main id="main"></main>
-  <aside><h2>🏆 Leaderboard</h2><div id="board"></div><button class="btn ghost" id="addteam" style="display:none;margin-top:10px" onclick="addTeam()">➕ Add team</button></aside>
+  <aside><h2>🏆 Leaderboard</h2><div id="board"></div><button class="btn ghost" id="addteam" style="display:none;margin-top:10px" onclick="addTeam()">➕ Add team</button> <button class="btn ghost" id="dropteams" style="display:none;margin-top:10px" onclick="dropEmptyTeams()"></button></aside>
 </div>
 <nav><button class="btn ghost" id="back">← Back</button><div class="lbl" id="lbl"></div><button class="btn" id="next">Next →</button></nav>
 <dialog id="dlg"></dialog>
@@ -205,6 +205,15 @@ const post = (path, body) => fetch(path, { method: 'POST', headers: { 'Content-T
 const pushSetup = () => post('/api/setup', { teams: S.teams, mode: S.mode || 'live', timer: S.timer || 60, solo: !!S.solo });
 // the night has begun once Let's go is pressed: in solo mode that can be before anyone (so any team) has joined
 const started = () => S.teams.length > 0 || !!S.begun;
+// 🧹 teams nobody joined clutter the leaderboard and TV: remove them, but only before anyone is ticked (scores follow team numbers)
+const anyScored = () => Object.values(S.res).some(r => (r.ticks || []).some(ts => ts.length) || (r.dd && Object.keys(r.dd.entries || {}).length) || r.bonus != null);
+const emptyTeams = () => !L || S.solo || anyScored() ? [] : S.teams.map((_, t) => t).filter(t => !Object.values(L.players).some(p => p.team === t));
+async function dropEmptyTeams() {
+  const drop = emptyTeams(); if (!drop.length || drop.length === S.teams.length) return;
+  const r = await post('/api/setup', { drop });
+  if (!r || !r.ok) return livePoll(); // someone joined one of them a moment ago: just redraw
+  S.teams = S.teams.filter((_, t) => !drop.includes(t)); save(); buildBoard(); render();
+}
 function addTeam() { // ➕ under the leaderboard: a new team mid-game starts on 0 and can be named straight away
   S.teams.push('Team ' + (S.teams.length + 1)); save(); pushSetup(); buildBoard(); updateBoard(); pushView();
   if (STEPS[S.step].t !== 'q') render(); else if (redrawTicks) redrawTicks(); // on a question, keep the clip playing and just add the new team's buttons
@@ -227,6 +236,10 @@ async function livePoll() {
 }
 function liveDraw() {
   if (!L) return;
+  $('tvwarn').style.display = tvOn() && L.now - (L.screenStarted || 0) > 5 ? '' : 'none'; // a TV is open but its ▶ Start hasn't been clicked
+  const empty = started() ? emptyTeams() : [];
+  $('dropteams').style.display = empty.length && empty.length < S.teams.length ? '' : 'none';
+  $('dropteams').textContent = `🧹 Remove ${empty.length} empty team${empty.length > 1 ? 's' : ''}`;
   const qr = $('qr'), pl = $('players'), seen = JSON.stringify([L.teams, L.players]);
   if (qr && qr.dataset.url !== L.join) { const c = qrcode(0, 'M'); c.addData(L.join); c.make(); qr.innerHTML = c.createSvgTag({ cellSize: 5, margin: 0 }); qr.dataset.url = L.join; $('joinurl').textContent = L.join; $('tvurl').textContent = L.join.replace(/play\.html$/, 'screen.html'); }
   if (pl && pl.dataset.seen !== seen) { pl.dataset.seen = seen; pl.replaceChildren(...playerRows()); }

@@ -615,6 +615,22 @@ def test_solo_players_each_get_a_team_of_one():
     assert 'name' in nope(lambda: add(S, ' ', None))
 
 
+def test_removing_empty_teams_keeps_everyone_on_their_team():
+    S = fresh(); handle(S, setup, {'teams': ['A', 'B', 'C', 'D', 'E']}, 0)
+    b, d = add(S, 'Bo', 1), add(S, 'Di', 3)
+    assert 'joined' in nope(lambda: handle(S, setup, {'drop': [1]}, 0))
+    handle(S, setup, {'drop': [0, 2, 4]}, 0)
+    assert [t['name'] for t in S['teams']] == ['B', 'D'] and S['players'][b]['team'] == 0 and S['players'][d]['team'] == 1
+
+
+def test_the_host_learns_when_the_tv_was_started():
+    S = fresh()
+    screen_view(S, {}, 5)
+    assert host_view(S, {}, 5)['screenStarted'] == 0
+    screen_view(S, {'started': '1'}, 9)
+    assert host_view(S, {}, 9)['screenStarted'] == 9
+
+
 if __name__ == '__main__':
     tests = [f for n, f in sorted(globals().items()) if n.startswith('test_')]
     for f in tests:

@@ -190,6 +190,10 @@ const tests = {
     const no = [['1996', '1997'], ['26 December', '13 December'], ['Apollo 11', 'Apollo 13'], ['Berlin', 'The Berlin Wall'], ['Max', 'Mac'], ['Kimbra', 'Gotye (ft. Kimbra)'], ['', 'Paris'], ['Paris', '']];
     for (const [given, answer] of no) assert.ok(!looksRight(given, answer, ''), `${given} !~ ${answer}`);
   },
+  'swapped letters count as one typo, and a short year counts'() {
+    for (const [given, answer] of [['Itlay', 'Italy'], ['Pibtull', 'Pitbull'], ['Roayls', 'Royals'], ["'09", '2009'], ['09', '2009']]) assert.ok(looksRight(given, answer, ''), `${given} ~ ${answer}`);
+    for (const [given, answer] of [["'08", '2009'], ['09', '9'], ['Itayl Spain', 'Italy']]) assert.ok(!looksRight(given, answer, ''), `${given} !~ ${answer}`);
+  },
   'the note\'s "Accept:" alternatives count as right answers'() {
     assert.ok(looksRight('colt', 'Foal', 'Accept: Colt, Filly'));
     assert.ok(looksRight('T rex', 'Dinosaur', 'Accept: T. rex, Tyrannosaurus'));

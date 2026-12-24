@@ -85,7 +85,7 @@ function render() {
   document.body.style.setProperty('--c', c);
   const sd = st.standing;
   $('me').replaceChildren(el('div', null, st.solo ? `🙋 ${st.me.name}` : `${st.me.name} · ${st.teams[t]}` + (st.me.captain ? ' · 👑 captain' : '')),
-    q && q.label ? el('div', 'dim', q.label) : '', sd ? el('div', 'dim', `${sd.name} · ${nth(sd.rank)} · ${fmt(sd.score)} pts`) : '');
+    q && q.label ? el('div', 'dim', q.label) : '', sd ? el('div', 'dim', `${nth(sd.rank)} place · ${fmt(sd.score)} pts`) : ''); // the team name is already on the line above
   $('me').style.borderLeft = `10px solid ${c}`;
   const done = !!q && !q.oral && q.locked != null, live = !!q && !q.oral && !done;
   show('wait', !live && !done && !(q && q.role)); show('locked', done); show('qcard', live); show('props', live && q.proposals.length > 0 && !st.solo); // solo: nobody to vote with
@@ -94,7 +94,7 @@ function render() {
     : sd && sd.gained != null ? [el('div', 'big', `📊 Last round: +${fmt(sd.gained)} pts`), el('div', 'dim', `You're ${nth(sd.rank)} with ${fmt(sd.score)} pts. Next round coming up…`)] // a round intro
     : ['Waiting for the next question…']));
   renderRole(q); renderResult(q);
-  if (done && !q.result) $('locked').replaceChildren(el('div', 'big', q.locked === 'none' ? '🔒 No answer from your team' : '🔒 ' + q.locked.filter(Boolean).join(' · ')), el('div', 'dim', 'Answers are locked. Waiting for the host to reveal…'));
+  if (done && !q.result) $('locked').replaceChildren(el('div', 'big', q.locked === 'none' ? '🔒 No answer from your team' : '🔒 ' + q.locked.filter(Boolean).join(' · ')), el('div', 'dim', (st.mode === 'phase' && q.phase === 'voting' && q.proposals.length === 1 ? 'Only one suggestion, so no vote needed. ' : 'Answers are locked. ') + 'Waiting for the host to reveal…'));
   show('locked', done && !q.result); // after the reveal the result card says it all
   if (q && !q.oral) { if (wasLocked[q.key] && !done) flash('🔓 The host reopened answers: you can change yours', true); wasLocked[q.key] = done; }
   if (!live) return;

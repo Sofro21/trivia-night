@@ -86,7 +86,7 @@ try { new BroadcastChannel('trivia-screen').onmessage = e => take(e.data); } cat
 
 async function poll() {
   try {
-    const d = await (await fetch('/api/screen', { cache: 'no-store' })).json();
+    const d = await (await fetch('/api/screen' + (started ? '?started=1' : ''), { cache: 'no-store' })).json();
     live = d.live; serverNow = d.now; liveAt = Date.now(); $('net').hidden = true;
     if (d.join && d.join !== join) { join = d.join; if (V) draw(); }
     take(d.view);
@@ -116,11 +116,13 @@ function drawCorner() {
   $('corner').replaceChildren(...(key ? [h('div', {}, '📱 Join the game', h('br'), join), qrBox(join, 2)] : []));
 }
 
+const TOP = 10; // the TV shows the top 10: more never fit, and nobody reads them anyway
 function drawBoard() {
   const s = [...(V.standings || [])].sort((a, b) => a.place - b.place), was = {};
   $('board').querySelectorAll('.team').forEach(e => { was[e.dataset.team] = { y: e.getBoundingClientRect().top, score: e.dataset.score }; });
   $('board').replaceChildren(h('h2', { style: 'margin-bottom:12px' }, '🏆 Leaderboard'),
-    ...s.map(t => h('div', { class: 'team', style: `--c:${col(t.team)}`, 'data-team': t.team, 'data-score': t.score }, h('span', { class: 'rk' }, t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score)))));
+    ...s.slice(0, TOP).map(t => h('div', { class: 'team', style: `--c:${col(t.team)}`, 'data-team': t.team, 'data-score': t.score }, h('span', { class: 'rk' }, t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score)))),
+    ...(s.length > TOP ? [h('div', { class: 'note', style: 'text-align:center' }, `+ ${s.length - TOP} more`)] : []));
   if (calm) return;
   $('board').querySelectorAll('.team').forEach(e => { // teams that moved slide to their new place; a team that scored glows gold
     const w = was[e.dataset.team]; if (!w) return;
@@ -132,7 +134,8 @@ function drawBoard() {
 
 const vSetup = () => [h('div', { class: 'joinbig' }, join && qrBox(join, 10),
   h('div', {}, h('h2', {}, '📱 Scan to join'), h('div', { class: 'tag', style: 'margin:10px 0 24px' }, join),
-    ...(V.standings || []).map((t, i) => h('div', { style: 'margin:6px 0' }, h('b', { style: `color:${col(i)}` }, t.name), ' ', h('span', { class: 'note' }, ((V.players || [])[i] || []).join(', ') || '…'))))),
+    ...(V.standings || []).slice(0, 12).map((t, i) => h('div', { style: 'margin:6px 0' }, h('b', { style: `color:${col(i)}` }, t.name), ' ', h('span', { class: 'note' }, ((V.players || [])[i] || []).join(', ') || '…'))),
+    (V.standings || []).length > 12 && h('div', { class: 'note' }, `+ ${V.standings.length - 12} more teams: pick yours on your phone`))),
   (V.rules || []).length > 0 && h('div', { class: 'rules' }, h('h2', {}, '📜 How to play'), h('ul', {}, V.rules.map(r => h('li', {}, r))))];
 const vIntro = () => { const R = V.round, got = (V.standings || []).filter(s => s.gained).sort((a, b) => b.gained - a.gained); // "After Round 1": who scored what in it
   return [h('div', { class: 'intro' }, h('div', { class: 'big' }, R.emoji), h('div', { class: 'tag' }, `Round ${R.n} of ${R.of}`), h('h2', {}, R.title), h('p', {}, R.blurb), h('p', { class: 'tag' }, R.scoring),
@@ -143,7 +146,7 @@ const vDD = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' },
 const vTb = () => [h('div', { class: 'big-center' }, h('div', { class: 'huge' }, '⚔️'), h('h2', { style: 'font-size:64px' }, 'Tiebreaker'), V.tb && V.tb.q && h('p', { class: 'q' }, V.tb.q))];
 const vFinal = () => { const s = [...(V.standings || [])].sort((a, b) => a.place - b.place); // place follows the tiebreaker, like the host
   return [h('div', { class: 'big-center', style: 'margin-top:2vh' }, h('div', { class: 'huge' }, '🏆'), h('h2', { style: 'font-size:64px;margin-bottom:24px' }, V.tied ? "It's a tie!" : s[0] ? `${s[0].name} wins!` : ''),
-    h('div', { class: 'podium', style: 'text-align:left;max-width:900px;margin:auto' }, s.map((t, i) => h('div', { class: 'team' + (i === 0 ? ' first' : ''), style: `--c:${col(t.team)}` },
+    h('div', { class: 'podium', style: 'text-align:left;max-width:900px;margin:auto' }, s.slice(0, TOP).map((t, i) => h('div', { class: 'team' + (i === 0 ? ' first' : ''), style: `--c:${col(t.team)}` },
       h('span', {}, ['🥇', '🥈', '🥉'][i] || t.rank), h('span', { class: 'nm' }, t.name), h('span', {}, fmt(t.score))))))]; };
 
 function buildQuestion() {

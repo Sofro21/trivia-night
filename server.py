@@ -158,6 +158,16 @@ def vote(S, d, now):
 
 
 def setup(S, d, now):
+    drop = sorted({t for t in d.get('drop') or [] if isinstance(t, int) and 0 <= t < len(S['teams'])}, reverse=True)
+    if drop:  # 🧹 remove empty teams: only teams nobody is on; players on later teams move down to keep their team
+        if any(p['team'] in drop for p in S['players'].values()):
+            raise Nope('Someone has joined that team')
+        for t in drop:
+            del S['teams'][t]
+            for p in S['players'].values():
+                if p['team'] > t:
+                    p['team'] -= 1
+        return {}
     if isinstance(d.get('teams'), list) and d['teams']:
         names = [str(n).strip()[:30] or f'Team {i + 1}' for i, n in enumerate(d['teams'])][:MAX_TEAMS]
         old = S['teams']
@@ -296,7 +306,7 @@ def team_view(S, d, now):
 def host_view(S, d, now):
     """What the host screen sees: everything, but per team only a proposal count until the answer locks."""
     return {'now': now, 'mode': S['mode'], 'timer': S['timer'], 'teams': S['teams'], 'players': S['players'], 'solo': bool(S.get('solo')),
-            'current': S['current'], 'times': S['times'], 'screenSeen': S.get('screenSeen', 0),
+            'current': S['current'], 'times': S['times'], 'screenSeen': S.get('screenSeen', 0), 'screenStarted': S.get('screenStarted', 0),
             'actor': S['actor'] and {'key': S['actor']['key'], 'player': S['actor']['player']},
             'answers': {k: {t: {'n': len(a['proposals']), 'locked': a['locked'], 'at': a.get('at')} for t, a in v.items()} for k, v in S['answers'].items()}}
 
@@ -304,6 +314,8 @@ def host_view(S, d, now):
 def screen_view(S, d, now):
     """What the TV gets: the host's view plus the live timer and team status. Anyone may ask, so nothing secret is in it."""
     S['screenSeen'] = now
+    if d.get('started'):  # the TV's ▶ Start was clicked (browsers need it before sound plays)
+        S['screenStarted'] = now
     c, view, live = S['current'], S.get('view') or {}, None
     if c and (view.get('question') or {}).get('key') == c['key']:
         t = S['times'].get(c['key']) or {}
@@ -812,4 +824,5 @@ class Handler(SimpleHTTPRequestHandler):
 
 if __name__ == '__main__':
     print(f'Host screen: http://localhost:{PORT}\nPhones join: {JOIN_URL}\n(Ctrl-C to stop)')
+    ThreadingHTTPServer.request_queue_size = 128  # the default 5 drops phones when a room joins at once
     ThreadingHTTPServer(('', PORT), partial(Handler, directory=HERE)).serve_forever()

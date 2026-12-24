@@ -116,28 +116,33 @@ function fastestTeam(Q, res, at) {
 // "The", "&" vs "and", number words up to twelve and a small typo don't matter; numbers (years, counts) must match exactly.
 // The answer's own (brackets) are optional, and the note's "Accept: X, Y or Z" alternatives count too. The host still decides.
 const NUMBER_WORDS = 'zero one two three four five six seven eight nine ten eleven twelve'.split(' ');
-function squash(s) {
+function squash(s, keepArticle) {
   const t = String(s ?? '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/&/g, ' and ').trim()
-    .replace(/^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
+    .replace(keepArticle ? /$^/ : /^(the|a|an)\s+/, '').replace(/[^a-z0-9]/g, '');
   return NUMBER_WORDS.includes(t) ? String(NUMBER_WORDS.indexOf(t)) : t;
 }
 function rightAnswers(answer, note) {
   const accept = /accept:?\s*(.*)$/i.exec(note || ''); // "...Accept: Colt, Filly" or "Accept: T. rex, Tyrannosaurus. 2003"
   const alts = accept ? accept[1].split(/,|;|\bor\b/).map(a => a.split(/\.\s+(?=[A-Z0-9])/)[0]) : []; // a sentence after an alternative isn't one
-  return [answer, ...alts].flatMap(a => [a, String(a).replace(/\([^)]*\)/g, '')]).map(squash).filter(Boolean);
+  return [answer, ...alts].flatMap(a => [a, String(a).replace(/\([^)]*\)/g, '')]).flatMap(a => [squash(a), squash(a, true)]).filter(Boolean); // "TheNetherlands" keeps its "The"
 }
-function typos(a, b) { // edit distance
-  let row = Array.from({ length: b.length + 1 }, (_, j) => j);
+function typos(a, b) { // edit distance, where two swapped neighbours ("Itlay") count as one typo
+  let prev = null, row = Array.from({ length: b.length + 1 }, (_, j) => j);
   for (let i = 1; i <= a.length; i++) {
     const next = [i];
-    for (let j = 1; j <= b.length; j++) next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
-    row = next;
+    for (let j = 1; j <= b.length; j++) {
+      next[j] = Math.min(row[j] + 1, next[j - 1] + 1, row[j - 1] + (a[i - 1] !== b[j - 1]));
+      if (prev && i > 1 && j > 1 && a[i - 1] === b[j - 2] && a[i - 2] === b[j - 1]) next[j] = Math.min(next[j], prev[j - 2] + 1);
+    }
+    prev = row; row = next;
   }
   return row[b.length];
 }
 function looksRight(given, answer, note) {
   const g = squash(given), digits = s => (s.match(/\d+/g) || []).join(' '); // "13 December" is never a typo of "26 December"
-  return !!g && rightAnswers(answer, note).some(a => a === g || (digits(a) === digits(g) && a.length > 3 && typos(a, g) <= (a.length > 7 ? 2 : 1)));
+  if (/^\d\d$/.test(g) && /^(19|20)\d\d$/.test(squash(answer))) return squash(answer).slice(2) === g; // "'09" or "09" for 2009
+  const close = (a, g) => a === g || (digits(a) === digits(g) && a.length > 3 && typos(a, g) <= (a.length > 7 ? 2 : 1));
+  return !!g && rightAnswers(answer, note).some(a => close(a, g) || close(a, squash(given, true)));
 }
 // Per answer part, the teams whose locked answer (locked[t]: parts | 'none' | null) looks right. Closest-number: the host picks.
 const suggestTicks = (Q, locked) => Q.parts.map((p, i) => Q.mode === 'one' ? []
@@ -147,8 +152,8 @@ const suggestTicks = (Q, locked) => Q.parts.map((p, i) => Q.mode === 'one' ? []
 // The rules read out at the start, in plain words, for the host's team-agreement mode and bonus switch (host and TV show them)
 const AGREE = {
   live: 'Anyone on your team can suggest an answer on their phone. Tap a suggestion to vote for it: the one with the most votes when time runs out is your team\'s answer.',
-  phase: 'Anyone on your team can suggest an answer on their phone. When time runs out, you get 15 seconds to vote for your team\'s answer.',
-  captain: 'Anyone on your team can suggest an answer on their phone, and your captain 👑 picks the team\'s answer.',
+  phase: 'Anyone on your team can suggest an answer on their phone. When time runs out, you get 15 seconds to vote for your team\'s answer (a team with only one suggestion locks it straight away).',
+  captain: 'Anyone on your team can suggest an answer on their phone, and your captain 👑 picks the team\'s answer. If the captain doesn\'t pick, the captain\'s own suggestion is sent (or the first one).',
 };
 const nightRules = (mode, bonus, solo) => [solo ? '📱 Scan the QR code and type your name: everyone plays on their own.' : '📱 Scan the QR code, type your name and tap your team. You stay on that team all night.',
   ...(solo ? [] : ['✍️ ' + (AGREE[mode] || AGREE.live)]),

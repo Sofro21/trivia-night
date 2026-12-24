@@ -44,6 +44,8 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - ⚡ **Fastest-correct bonus (optional):** +1 point for the fully correct team whose answer was typed first (the time the winning suggestion was sent or last edited; votes don't change it).
 - 👥 **As many teams as you like.** Add teams in setup with **➕ Add team**, or mid-game with **➕ Add team** under the leaderboard (it starts on 0 and you name it on the spot). Teams past the sixth get their own colours. A team that has points can't be removed, so no scores move.
 - 🙋 **Everyone for themselves (solo mode).** In setup, set **Who plays** to *Everyone for themselves*: nobody picks a team, and each player who joins on their phone becomes their own team, named after them, at any point in the night.
+- 🧹 **Remove empty teams.** Set up more teams than turned up? Before anyone is ticked, **🧹 Remove empty teams** under the leaderboard clears the teams nobody joined.
+- 📺 **TV reminder.** If the TV is open but its **▶ Start TV screen** hasn't been clicked (browsers need one click before sound plays), the host screen shows a reminder.
 - 🔓 **Reopen answers.** Answers locked too early (a phone died, the timer ran out mid-typing)? **🔓 Reopen answers** unlocks every team for 30 more seconds and keeps what they had. After the reveal it asks you to click twice.
 - 💥 **Daily Double** wagers, a ⚔️ **tiebreaker**, and a 🏆 **final podium**.
 - 💾 **Results are saved** at the end of the night, with a spreadsheet download of every team's points.
@@ -306,6 +308,7 @@ Put files in the `media/` folder and refer to them by name without the extension
 ## Scoring, Daily Doubles and tiebreakers
 
 - **Multi-part questions split their points** across the parts. A 6-point Song/Artist/Year question gives 2 points per correct part.
+- **The TV shows the top 10** on the leaderboard and the final podium ("+ N more" for the rest); the laptop shows every team.
 - **Ticks can be changed at any time.** The leaderboard and the phones update straight away.
 - **Daily Double:** a wagering team scores only its wager (plus if right, minus if wrong). Other teams play for normal points.
 - **The tiebreaker winner** is placed first among tied teams on the podium.
