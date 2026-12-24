@@ -31,43 +31,54 @@ input[type=checkbox]{width:20px;height:20px}
 .yt{width:320px;max-width:100%;aspect-ratio:16/9;border:0;border-radius:10px}
 dialog{max-width:820px;width:92vw;max-height:88vh;overflow:auto;border-radius:18px;border:1px solid var(--line);background:#150b38;color:#fff}
 dialog::backdrop{background:#000a}
+.need{border-color:var(--red)!important;box-shadow:0 0 0 1px var(--red)}
+.more{position:relative}.more>summary{list-style:none}.more>summary::-webkit-details-marker{display:none}
+.menu{position:absolute;right:0;top:calc(100% + 6px);display:grid;gap:6px;min-width:260px;padding:10px;border-radius:14px;border:1px solid var(--line);background:#150b38;z-index:10;box-shadow:0 10px 30px #0008}
+.menu .btn{text-align:left;width:100%}
+#undo{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);display:flex;gap:12px;align-items:center;padding:10px 16px;border-radius:14px;background:#150b38;border:1px solid var(--gold);box-shadow:0 10px 30px #0008;z-index:20}
+#undo[hidden]{display:none}
+.guide{border-color:var(--cyan)}.guide ol{margin:6px 0 0;padding-left:22px}.guide li{margin:3px 0}
+.ok{color:#7cf29a;font-weight:700}
 textarea{font:14px/1.4 ui-monospace,Menlo,monospace;width:100%;padding:10px;border-radius:10px;border:1px solid var(--line);background:#00000040;color:#fff;margin:8px 0}
 </style>
 </head>
 <body>
 <header>
-  <h1>✏️ Edit games</h1>
-  <select id="pick" title="Saved games"></select>
-  <button class="btn ghost" id="new">+ New game</button>
-  <button class="btn ghost" id="dup">Duplicate</button>
-  <button class="btn ghost" id="del">Delete</button>
-  <button class="btn ghost" id="paste" title="Paste rows from Google Sheets, Excel or a CSV file">📋 Paste</button>
-  <button class="btn ghost" id="export" title="Download the whole game as a spreadsheet (CSV)">⬇ Spreadsheet</button>
-  <button class="btn ghost" id="import" title="Copy categories from your other games or the starter games into this one">📥 Import category</button>
-  <button class="btn ghost" id="zip" title="Download the game with its songs and pictures as one file, to share or keep">⬇ Export game</button>
-  <label class="btn ghost" title="Add a game someone shared with you (.zip)">⬆ Import game<input type="file" id="zipin" accept=".zip" hidden></label>
+  <h1>✏️ Your quizzes</h1>
+  <select id="pick" title="Your quizzes and the starter games"></select>
+  <button class="btn" id="new">+ New quiz</button>
+  <details class="more" id="more"><summary class="btn ghost">⋯ More</summary><div class="menu">
+    <button class="btn ghost" id="dup">📄 Duplicate this quiz</button>
+    <button class="btn ghost" id="import" title="Copy rounds from your other quizzes or the starter games into this one">📥 Add a round from another quiz</button>
+    <button class="btn ghost" id="paste" title="Paste rows from Google Sheets, Excel or a CSV file">📋 Paste questions from a spreadsheet</button>
+    <button class="btn ghost" id="export" title="Download the whole quiz as a spreadsheet (CSV)">⬇ Download as a spreadsheet</button>
+    <button class="btn ghost" id="zip" title="Download the quiz with its songs and pictures as one file, to share or keep">⬇ Export quiz (to share)</button>
+    <label class="btn ghost" title="Add a quiz someone shared with you (.zip)">⬆ Import a shared quiz<input type="file" id="zipin" accept=".zip" hidden></label>
+    <button class="btn ghost" id="del" style="color:var(--red)">🗑 Delete this quiz</button>
+  </div></details>
   <span class="sp"></span>
-  <span class="dirty" id="dirty"></span>
-  <button class="btn pink" id="save">💾 Save</button>
+  <span id="dirty"></span>
+  <a class="btn pink" id="play" title="Open the host screen with this quiz picked">▶ Play this quiz</a>
   <a class="btn ghost" href="/">◀ Back to the game</a>
 </header>
 <div id="msg" class="err"></div>
 <main id="main"></main>
 <dialog id="pdlg"></dialog>
 <dialog id="idlg"></dialog>
+<div id="undo" hidden><span id="undotext"></span><button class="btn mini" id="undobtn">↩ Undo</button></div>
 <script src="ui.js"></script>
 <script src="game.js"></script>
 <script>
 const $ = id => document.getElementById(id);
-const KINDS = { questions: 'Questions', closest: 'Closest number', act: 'Act it out' };
-const RULES = { same: 'Same for every question', ascending: 'Question 1 = 1 … question N = N', tiers: 'Easy 3 · Medium 6 · Hard 9' };
+const KINDS = { questions: 'Typed answers', closest: 'Closest number wins (prices, years…)', act: 'Act it out (no phone answers)' };
+const RULES = { same: 'The same for every question', ascending: 'Rising: question 1 = 1 pt … question N = N pts', tiers: 'By difficulty: Easy 3 · Medium 6 · Hard 9' };
 const MEDIA = { '': 'No media', audio: 'Song (black screen)', video: 'Video clip', image: 'Picture' };
 const MAX_UPLOAD = 200 * 1024 * 1024;
 let games = [], gid = null, G = null, saved = 'null', saving = false; // G = the game being edited; saved = it as last saved
 const shown = new Set(), ytTyped = new WeakMap(); // categories whose questions are expanded; refused YouTube text per media, kept across redraws
 const expandIfSmall = () => { shown.clear(); if (G && G.categories.reduce((n, c) => n + c.questions.length, 0) <= 20) G.categories.forEach(c => shown.add(c)); };
 
-const blankCat = () => ({ title: 'New category', emoji: '❓', blurb: '', kind: 'questions', included: true, points: { rule: 'same', value: 1 }, questions: [] });
+const blankCat = () => ({ title: 'New round', emoji: '❓', blurb: '', kind: 'questions', included: true, points: { rule: 'same', value: 1 }, questions: [] });
 const blankQ = c => ({ id: newQuestionId(), q: c.kind === 'act' ? 'Act it out!' : '', ...(c.points.rule === 'tiers' ? { tier: 'Easy' } : {}), parts: [{ label: FIXED_PART[c.kind] || 'Answer', answer: '' }] });
 
 async function api(path, body) {
@@ -78,14 +89,33 @@ async function api(path, body) {
 }
 const flash = t => { $('msg').textContent = t; };
 const dirty = () => JSON.stringify(G) !== saved;
-const mark = () => { $('dirty').textContent = dirty() ? 'Unsaved changes' : ''; };
-const leaveOk = () => !dirty() || confirm('You have unsaved changes. Throw them away?');
+// every change saves by itself a moment after you stop typing (starter games are read-only: Duplicate makes your copy)
+let autoT = null;
+const blanks = () => !G ? [] : [...document.querySelectorAll('#main .need')];
+function mark() {
+  const st = $('dirty'), b = blanks();
+  if (G && dirty() && !starter()) { clearTimeout(autoT); autoT = setTimeout(saveNow, 1200); }
+  st.className = b.length ? 'err' : saving || dirty() ? 'dirty' : 'ok';
+  st.style.cursor = b.length ? 'pointer' : '';
+  st.textContent = !G ? '' : starter() ? '' : b.length ? `⚠ ${b.length} blank${b.length > 1 ? 's' : ''} to fill` + (dirty() ? ' · saving…' : ' · saved') : saving || dirty() ? 'Saving…' : '✓ Saved';
+}
+async function flush() { clearTimeout(autoT); if (G && dirty() && !starter()) await saveNow(); return !dirty() || starter(); } // before leaving this quiz
+// a deletion happens at once and can be undone for a few seconds (no pop-up: some browsers block them)
+let undoT = null;
+function undoable(what, change) {
+  const snap = JSON.stringify(G), open = [...shown].map(c => G.categories.indexOf(c));
+  change(); draw();
+  $('undotext').textContent = what; $('undo').hidden = false; clearTimeout(undoT); undoT = setTimeout(() => { $('undo').hidden = true; }, 8000);
+  $('undobtn').onclick = () => { G = JSON.parse(snap); shown.clear(); open.forEach(i => G.categories[i] && shown.add(G.categories[i])); $('undo').hidden = true; draw(); };
+}
+const focusSoon = sel => requestAnimationFrame(() => { const e = document.querySelector(sel); if (e) { e.focus(); if (e.select) e.select(); } });
 addEventListener('beforeunload', e => { if (dirty()) { e.preventDefault(); e.returnValue = ''; } });
 
 // text box bound to obj[key]; typing updates the game without redrawing (so focus stays put)
 const field = (obj, key, props = {}) => h('input', { value: obj[key] ?? '', ...props, oninput: e => { obj[key] = e.target.value; mark(); } });
+const required = el => { const f = () => el.classList.toggle('need', !el.value.trim()); f(); el.addEventListener('input', f, true); return el; }; // red until filled in
 const moveIn = (arr, i, d) => { const j = i + d; if (j < 0 || j >= arr.length) return; [arr[i], arr[j]] = [arr[j], arr[i]]; draw(); };
-const dropFrom = (arr, i, what) => { if (confirm(`Delete this ${what}?`)) { arr.splice(i, 1); draw(); } };
+const dropFrom = (arr, i, what) => undoable(`Deleted the ${what.split(' ')[0]}`, () => arr.splice(i, 1));
 const tools = (arr, i, what) => [
   h('button', { class: 'btn ghost mini', title: 'Move up', onclick: () => moveIn(arr, i, -1) }, '↑'),
   h('button', { class: 'btn ghost mini', title: 'Move down', onclick: () => moveIn(arr, i, 1) }, '↓'),
@@ -106,56 +136,72 @@ async function open(id) {
 }
 
 const starter = () => !!gid && gid.startsWith('starter-'); // starter games are read-only: Duplicate makes your own copy
-function draw() {
-  mark();
+function drawBar() { // the header buttons; redrawn without touching the quiz, so the cursor stays where you're typing
   $('dup').disabled = $('paste').disabled = $('export').disabled = $('import').disabled = !G;
   $('zip').disabled = !gid;
   $('del').disabled = !G || starter();
-  $('save').disabled = !G || saving || starter();
-  if (!G) return $('main').replaceChildren(h('div', { class: 'card' }, games.length ? 'Pick a game above, or press + New game.' : 'No games yet. Press + New game.'));
-  $('main').replaceChildren(
-    starter() && h('div', { class: 'card note', style: 'border-color:var(--gold)' }, '⭐ Starter game: press Duplicate to make your own copy you can change. You can also import its categories into another game.'),
-    h('div', { class: 'card row' }, h('b', {}, 'Game title'), field(G, 'title', { class: 'grow', maxLength: 80 }),
+  $('play').style.visibility = gid ? 'visible' : 'hidden'; $('play').href = '/?game=' + encodeURIComponent(gid || '');
+}
+function draw() {
+  drawBar();
+  if (!G) { mark(); return $('main').replaceChildren(h('div', { class: 'card' }, games.length ? 'Pick a quiz above, or press + New quiz.' : 'No quizzes yet. Press + New quiz.')); }
+  const fresh = G.categories.reduce((n, c) => n + c.questions.length, 0) < 3; // a quiz that's just been started: show how it works
+  $('main').replaceChildren(...[
+    starter() && h('div', { class: 'card note', style: 'border-color:var(--gold)' }, '⭐ This is a starter game, so it can\'t be changed. ', h('button', { class: 'btn mini', onclick: () => $('dup').click() }, '📄 Make my own copy'), ' Or add its rounds to your own quiz with ⋯ More → 📥 Add a round from another quiz.'),
+    fresh && !starter() && h('div', { class: 'card guide' }, h('b', {}, '👋 Making a quiz'), h('ol', {},
+      h('li', {}, 'Give your quiz a name.'), h('li', {}, 'Each block below is a round: name it, then choose how it scores.'),
+      h('li', {}, 'Press + Question, type the question and its answer. Press Enter in an answer to start the next question.'),
+      h('li', {}, 'Answers with more than one part (song and artist)? Press + Answer part. Each part scores on its own.'),
+      h('li', {}, 'It all saves by itself. When you\'re done, press ▶ Play this quiz.'))),
+    h('div', { class: 'card row' }, h('b', {}, 'Quiz name'), required(field(G, 'title', { class: 'grow', maxLength: 80, id: 'gtitle', placeholder: 'e.g. Friday Night Quiz' })),
       h('label', { title: 'Shown on the game\'s card in the game picker' }, 'Difficulty ', h('select', { onchange: e => { if (e.target.value) G.level = e.target.value; else delete G.level; mark(); } },
         ['', 'Easy', 'Medium', 'Hard'].map(l => h('option', { value: l, selected: (G.level || '') === l }, l || '—'))))),
     ...G.categories.map(catCard),
-    h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { const c = blankCat(); G.categories.push(c); shown.add(c); draw(); } }, '+ Category'));
+    h('button', { class: 'btn', style: 'margin-top:16px', onclick: () => { const c = blankCat(); G.categories.push(c); shown.add(c); draw(); focusSoon(`[data-cat="${G.categories.length - 1}"]`); } }, '+ Round')].filter(Boolean));
+  mark();
 }
 
 function catCard(c, ci) {
   const setKind = (k, sel) => {
-    if (FIXED_PART[k] && c.questions.some(q => q.parts.length > 1) && !confirm(`${KINDS[k]} questions have a single answer, so only the first answer of each question is kept. Continue?`)) { sel.value = c.kind; return; }
-    c.kind = k;
-    if (FIXED_PART[k]) c.questions.forEach(q => { q.parts = [{ label: FIXED_PART[k], answer: q.parts[0] ? q.parts[0].answer : '' }]; });
-    if (k === 'act') c.questions.forEach(q => { delete q.media; });
-    draw();
+    const apply = () => {
+      c.kind = k;
+      if (FIXED_PART[k]) c.questions.forEach(q => { q.parts = [{ label: FIXED_PART[k], answer: q.parts[0] ? q.parts[0].answer : '' }]; });
+      if (k === 'act') c.questions.forEach(q => { delete q.media; });
+    };
+    if (FIXED_PART[k] && c.questions.some(q => q.parts.length > 1)) undoable('Kept only the first answer of each question', apply); // that type has one answer
+    else { apply(); draw(); }
   };
   const setRule = r => { c.points.rule = r; if (r === 'tiers') c.questions.forEach(q => { q.tier = q.tier || 'Easy'; }); draw(); };
   return h('div', { class: 'card' + (c.included === false ? ' off' : '') },
     h('div', { class: 'row' },
       field(c, 'emoji', { style: 'width:64px;text-align:center', maxLength: 4, title: 'Emoji' }),
-      field(c, 'title', { class: 'grow', placeholder: 'Category title' }),
+      required(field(c, 'title', { class: 'grow', placeholder: 'Round name, e.g. Music', 'data-cat': ci })),
       h('label', { class: 'row' }, h('input', { type: 'checkbox', checked: c.included !== false, onchange: e => { c.included = e.target.checked; draw(); } }), "In tonight's game"),
-      tools(G.categories, ci, 'category and all its questions')),
+      tools(G.categories, ci, 'round and all its questions')),
     field(c, 'blurb', { style: 'width:100%;margin-top:8px', placeholder: 'Instructions shown on the round intro' }),
     h('div', { class: 'row', style: 'margin-top:8px' },
-      h('label', {}, 'Type ', h('select', { onchange: e => setKind(e.target.value, e.target) }, Object.entries(KINDS).map(([k, l]) => h('option', { value: k, selected: c.kind === k }, l)))),
+      h('label', {}, 'Answers ', h('select', { onchange: e => setKind(e.target.value, e.target) }, Object.entries(KINDS).map(([k, l]) => h('option', { value: k, selected: c.kind === k }, l)))),
       h('label', {}, 'Points ', h('select', { onchange: e => setRule(e.target.value) }, Object.entries(RULES).map(([k, l]) => h('option', { value: k, selected: c.points.rule === k }, l)))),
-      c.points.rule === 'same' && h('label', {}, 'each ', h('input', { type: 'number', min: 0, style: 'width:80px', value: c.points.value ?? 1, oninput: e => { c.points.value = +e.target.value || 0; mark(); } })),
+      c.points.rule === 'same' && h('label', {}, 'points each ', h('input', { type: 'number', min: 0, style: 'width:80px', value: c.points.value ?? 1, oninput: e => { c.points.value = +e.target.value || 0; mark(); } })),
       h('span', { class: 'note' }, c.kind === 'act' ? 'No phone answers: one player acts, their team guesses.' : c.kind === 'closest' ? 'One number answer; closest without going over wins.' : ''),
       h('span', { class: 'sp' }),
       h('button', { class: 'btn ghost mini', title: 'Paste rows from Google Sheets, Excel or a CSV file', onclick: () => pasteDialog(c) }, '📋 Paste questions'),
       c.questions.length ? h('button', { class: 'btn ghost mini', onclick: () => { if (!shown.delete(c)) shown.add(c); draw(); } }, `${shown.has(c) ? '▾ Hide' : '▸ Show'} ${c.questions.length} question${c.questions.length === 1 ? '' : 's'}`)
         : h('span', { class: 'note' }, 'No questions yet, so it stays out of the night')),
     shown.has(c) && c.questions.map((q, qi) => qRow(c, q, qi)),
-    h('button', { class: 'btn ghost', style: 'margin-top:8px', onclick: () => { c.questions.push(blankQ(c)); shown.add(c); draw(); } }, '+ Question'));
+    h('button', { class: 'btn ghost', style: 'margin-top:8px', onclick: () => addQ(c, ci) }, '+ Question'));
 }
 
+function addQ(c, ci) { // a new question, with the cursor already in it
+  c.questions.push(blankQ(c)); shown.add(c); draw();
+  focusSoon(`[data-q="${ci}-${c.questions.length - 1}"]`);
+}
 function qRow(c, q, qi) {
   const fixed = !!FIXED_PART[c.kind];
   return h('div', { class: 'q' },
     h('div', { class: 'row' }, h('span', { class: 'num' }, qi + 1 + '.'),
-      field(q, 'q', { class: 'grow', placeholder: 'Question' }),
+      (c.kind === 'act' ? field : (...a) => required(field(...a)))(q, 'q', { class: 'grow', placeholder: 'Question', 'data-q': G.categories.indexOf(c) + '-' + qi,
+        onkeydown: e => { if (e.key === 'Enter') { e.preventDefault(); focusSoon(`[data-a="${G.categories.indexOf(c)}-${qi}-0"]`); } } }),
       c.points.rule === 'tiers' && h('select', { title: 'Difficulty', onchange: e => { q.tier = e.target.value; mark(); } }, Object.keys(TIERS).map(t => h('option', { selected: q.tier === t }, t))),
       h('input', { type: 'number', min: 0, style: 'width:100px', title: 'Points (leave blank to use the category rule)', placeholder: pointsFor(c, { ...q, points: null }, qi) + ' pts', value: q.points ?? '',
         oninput: e => { if (e.target.value === '') delete q.points; else q.points = +e.target.value; mark(); } }),
@@ -163,9 +209,16 @@ function qRow(c, q, qi) {
     c.kind === 'act' && field(q, 'tag', { placeholder: 'Clue type everyone sees, e.g. Movies' }),
     q.parts.map((p, pi) => h('div', { class: 'row' },
       fixed ? h('span', { class: 'lbl' }, p.label) : h('input', { value: p.label, placeholder: 'Label, e.g. Artist', style: 'width:200px', oninput: e => { p.label = e.target.value; mark(); } }),
-      field(p, 'answer', { class: 'grow', placeholder: c.kind === 'act' ? 'What the actor acts out' : c.kind === 'closest' ? 'The right number, e.g. €2.70' : 'Answer' }),
-      !fixed && q.parts.length > 1 && h('button', { class: 'btn ghost mini', title: 'Remove this answer', onclick: () => { q.parts.splice(pi, 1); draw(); } }, '✕'))),
-    !fixed && h('div', {}, h('button', { class: 'btn ghost mini', onclick: () => { q.parts.push({ label: '', answer: '' }); draw(); } }, '+ Answer part')),
+      required(field(p, 'answer', { class: 'grow', placeholder: c.kind === 'act' ? 'What the actor acts out' : c.kind === 'closest' ? 'The right number, e.g. €2.70' : 'Answer', 'data-a': `${G.categories.indexOf(c)}-${qi}-${pi}`,
+        onkeydown: e => { // Enter: next answer part, or a new question after the last one
+          if (e.key !== 'Enter') return; e.preventDefault();
+          const ci = G.categories.indexOf(c);
+          if (pi < q.parts.length - 1) focusSoon(`[data-a="${ci}-${qi}-${pi + 1}"]`);
+          else if (qi < c.questions.length - 1) focusSoon(`[data-q="${ci}-${qi + 1}"]`);
+          else addQ(c, ci);
+        } })),
+      !fixed && q.parts.length > 1 && h('button', { class: 'btn ghost mini', title: 'Remove this answer', onclick: () => undoable('Removed an answer part', () => q.parts.splice(pi, 1)) }, '✕'))),
+    !fixed && h('div', {}, h('button', { class: 'btn ghost mini', title: 'For answers in several parts, like song + artist: each part scores on its own', onclick: () => { q.parts.push({ label: '', answer: '' }); draw(); focusSoon(`[data-a="${G.categories.indexOf(c)}-${qi}-${q.parts.length - 1}"]`); } }, '+ Answer part')),
     c.kind !== 'act' && mediaRow(q),
     field(q, 'note', { placeholder: 'Note shown after the reveal (optional)' }));
 }
@@ -254,7 +307,7 @@ async function importDialog() {
     }
     d.close(); draw();
   } }, 'Import');
-  d.replaceChildren(h('h2', {}, '📥 Import categories'), h('p', { class: 'note' }, 'Tick the categories to copy into this game. They become your own copies: changing them never changes the game they came from.'),
+  d.replaceChildren(h('h2', {}, '📥 Add rounds from another quiz'), h('p', { class: 'note' }, 'Tick the rounds to copy into this quiz. They become your own copies: changing them never changes the quiz they came from.'),
     list, h('div', { class: 'row', style: 'margin-top:12px' }, go, h('button', { class: 'btn ghost', onclick: () => d.close() }, 'Cancel')));
   list.textContent = 'Loading…';
   d.showModal();
@@ -265,13 +318,10 @@ async function importDialog() {
       `${c.emoji || ''} ${c.title} · ${c.questions.length} question${c.questions.length === 1 ? '' : 's'} · ${scoringText(c)}`)))));
 }
 $('import').onclick = importDialog;
-$('zip').onclick = () => { // the server sends the saved file as a download
-  if (dirty() && !confirm('You have unsaved changes. The exported game is the last saved version, without them. Export anyway?')) return;
-  location.href = '/api/game/zip?id=' + encodeURIComponent(gid);
-};
+$('zip').onclick = async () => { await flush(); location.href = '/api/game/zip?id=' + encodeURIComponent(gid); }; // the server sends the saved file as a download
 $('zipin').onchange = async e => {
   const f = e.target.files[0]; e.target.value = '';
-  if (!f || !leaveOk()) return;
+  if (!f || !(await flush())) return;
   flash('Importing…');
   try {
     const r = await fetch('/api/game/import', { method: 'POST', body: f }), d = await r.json().catch(() => ({}));
@@ -286,30 +336,41 @@ $('export').onclick = () => { // the whole game in the same columns 📋 Paste r
   document.body.append(a); a.click(); a.remove();
 };
 
-$('pick').onchange = () => { if (!leaveOk()) { $('pick').value = gid || ''; return; } open($('pick').value); };
-$('new').onclick = () => { if (!leaveOk()) return; G = { title: 'New game', categories: [blankCat()] }; gid = null; saved = 'null'; expandIfSmall(); refreshList(null); draw(); };
-$('dup').onclick = () => {
-  if (dirty() && !confirm('Your unsaved changes will go into the copy only. The original stays as it was last saved. Continue?')) return;
+$('pick').onchange = async () => { if (!(await flush())) { $('pick').value = gid || ''; return; } open($('pick').value); };
+$('new').onclick = async () => {
+  await flush();
+  G = { title: 'My new quiz', categories: [blankCat()] }; gid = null; saved = 'null'; expandIfSmall(); refreshList(null); draw();
+  focusSoon('#gtitle'); // typing replaces the name straight away
+};
+$('dup').onclick = async () => {
+  $('more').open = false; await flush();
   G = JSON.parse(JSON.stringify(G)); G.title = (G.title + ' (copy)').slice(0, 80); gid = null;
   G.categories.forEach(c => c.questions.forEach(q => { q.id = newQuestionId(); })); // the copy's answers and scores never mix with the original's
-  saved = 'null'; expandIfSmall(); refreshList(null); draw();
+  saved = 'null'; expandIfSmall(); refreshList(null); draw(); flash('📄 This is your copy: change anything you like.');
 };
-$('del').onclick = async () => {
-  if (!confirm(`Delete "${G.title}"? This can't be undone.`)) return;
-  try { if (gid) await api('/api/game/delete', { id: gid }); } catch (e) { return flash(e.message); }
+$('del').onclick = async e => { // two clicks, as deleting a quiz can't be undone
+  const b = e.currentTarget;
+  if (!b.dataset.arm) { b.dataset.arm = 1; b.textContent = `⚠ Click again to delete "${G.title}" for good`; return setTimeout(() => { delete b.dataset.arm; b.textContent = '🗑 Delete this quiz'; }, 4000); }
+  delete b.dataset.arm; b.textContent = '🗑 Delete this quiz'; $('more').open = false; clearTimeout(autoT);
+  try { if (gid) await api('/api/game/delete', { id: gid }); } catch (err) { return flash(err.message); }
   G = null; gid = null; saved = 'null'; await refreshList(null); draw();
 };
-$('save').onclick = async () => {
-  if (saving) return; // a double-click would otherwise save a new game twice
+document.querySelectorAll('.menu .btn:not(#del)').forEach(b => b.addEventListener('click', () => { $('more').open = false; }));
+$('dirty').onclick = () => { const b = blanks()[0]; if (b) { b.scrollIntoView({ block: 'center' }); b.focus(); } }; // jump to the first blank
+async function saveNow() {
+  if (saving || !G || starter()) return; // one save at a time; a change made meanwhile is saved right after
   G.categories.forEach(c => c.questions.forEach(q => { q.id = q.id || newQuestionId(); })); // e.g. questions added to the file by hand
   const sent = JSON.stringify(G); // what this save stores: anything typed while it's on its way stays unsaved
-  saving = true; $('save').disabled = true;
+  saving = true; mark();
   try {
+    const was = gid;
     gid = (await api('/api/game', { ...(gid ? { id: gid } : {}), game: JSON.parse(sent) })).id;
-    saved = sent; flash(''); await refreshList(gid);
-  } catch (e) { flash(e.message); }
-  saving = false; $('save').disabled = !G; mark();
-};
+    saved = sent; flash('');
+    if (!was) { await refreshList(gid); drawBar(); } // a new quiz now has a file (and a ▶ Play link)
+    saving = false; mark();
+    if (dirty()) { clearTimeout(autoT); autoT = setTimeout(saveNow, 600); } // typed while it was saving
+  } catch (e) { flash('Not saved yet: ' + e.message); saving = false; mark(); clearTimeout(autoT); } // tries again on the next change
+}
 
 refreshList(null).then(() => {
   const want = new URLSearchParams(location.search).get('id'), first = games.find(g => !g.broken);

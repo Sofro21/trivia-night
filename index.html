@@ -318,16 +318,25 @@ setInterval(() => {
 // ---------- media: see ui.js ----------
 // ---------- steps ----------
 function rSetup() {
-  const names = S.teams.length ? [...S.teams] : ['', '', '', '', '', ''], scored = Object.keys(S.res).length > 0;
+  // rows remember which team they were (from), so removing one mid-setup keeps players and scores on the right team
+  const rows = S.teams.length ? S.teams.map((n, i) => ({ n, from: i })) : Array.from({ length: 6 }, () => ({ n: '', from: null })), scored = anyScored();
   const play = h('select', { disabled: started() }, [['teams', '👥 Teams: players join a team'], ['solo', '🙋 Everyone for themselves: each player is their own team']]
     .map(([v, t]) => h('option', { value: v, selected: (S.solo ? 'solo' : 'teams') === v }, t)));
   const teamBox = h('div', { class: 'setup-grid' });
-  const drawTeams = () => teamBox.replaceChildren(...names.map((n, i) => h('label', { style: `--c:${col(i)}` }, h('span', { class: 'dot' }),
-      h('input', { type: 'text', value: n, placeholder: 'Team ' + (i + 1), oninput: e => { names[i] = e.target.value; } }),
-      names.length > 1 && !(scored && i < S.teams.length) && h('button', { class: 'btn ghost', style: 'padding:4px 10px', title: 'Remove this team', onclick: () => { names.splice(i, 1); drawTeams(); } }, '✕'))), // a team with points can't be removed: its scores would land on another team
-    h('button', { class: 'btn ghost', onclick: () => { names.push(''); drawTeams(); [...teamBox.querySelectorAll('input')].pop().focus(); } }, '➕ Add team'));
+  const count = h('input', { type: 'number', min: 1, max: 100, value: rows.length, style: 'width:90px', title: 'How many teams', oninput: () => {
+    const want = Math.min(100, Math.max(1, Math.round(+count.value) || 1));
+    while (rows.length < want) rows.push({ n: '', from: null });
+    while (rows.length > want && !(scored && rows[rows.length - 1].from != null)) rows.pop(); // from the end: never a team that already has points
+    drawTeams();
+  } });
+  const teamMsg = h('span', { class: 'note', style: 'color:var(--red)' });
+  const drawTeams = () => { count.value = rows.length; teamBox.replaceChildren(...rows.map((r, i) => h('label', { style: `--c:${col(i)}` }, h('span', { class: 'dot' }),
+      h('input', { type: 'text', value: r.n, placeholder: 'Team ' + (i + 1), oninput: e => { r.n = e.target.value; } }),
+      rows.length > 1 && !(scored && r.from != null) && h('button', { class: 'btn ghost', style: 'padding:4px 10px', title: 'Remove this team', onclick: () => { rows.splice(i, 1); drawTeams(); } }, '✕'))), // once anyone is ticked a team can't go: its scores would land on another team
+    h('button', { class: 'btn ghost', onclick: () => { rows.push({ n: '', from: null }); drawTeams(); [...teamBox.querySelectorAll('input')].pop().focus(); } }, '➕ Add team')); };
   drawTeams();
-  const teamPart = h('div', {}, h('p', { class: 'note' }, 'Name your teams (blank = "Team N"). Add as many as you like, here or later with ➕ under the leaderboard. Click a name on the leaderboard to rename it.'), teamBox);
+  const teamPart = h('div', {}, h('label', { class: 'row' }, 'How many teams ', count, teamMsg),
+    h('p', { class: 'note' }, 'Name them (blank = "Team N"), or remove one with ✕. You can add more later with ➕ under the leaderboard, and rename any team by clicking its name there.'), teamBox);
   const soloPart = h('p', { class: 'note' }, '🙋 Nobody picks a team: each player who joins on their phone becomes their own team, named after them, and shows up on the leaderboard.');
   const showPlay = () => { teamPart.style.display = play.value === 'solo' ? 'none' : ''; soloPart.style.display = play.value === 'solo' ? '' : 'none'; };
   const mode = h('select', {}, [['live', 'Live vote: most votes when time runs out'], ['phase', 'Vote phase: 15s team vote after time runs out'], ['captain', 'Captain picks the answer']].map(([v, t]) => h('option', { value: v, selected: (S.mode || 'live') === v }, t)));
@@ -340,7 +349,7 @@ function rSetup() {
   [mode, bonus, sounds].forEach(x => x.addEventListener('change', settings)); showRules();
   play.addEventListener('change', () => { S.solo = play.value === 'solo'; save(); showPlay(); showRules(); pushView(); }); showPlay();
   // the game picker: a card per game, then 🎲 Mix a night (4 random starter rounds, saved as games/mixed-night.json)
-  const use = id => { S.game = id; S.res = {}; S.tb = { q: '', a: '', winner: null }; S.last = 0; S.resultsFile = null; save(); loadGame().then(render); };
+  const use = id => { delete S.wantGame; S.game = id; S.res = {}; S.tb = { q: '', a: '', winner: null }; S.last = 0; S.resultsFile = null; save(); loadGame().then(render); };
   const pick = id => { if (id === S.game) return; if (!Object.keys(S.res).length || confirm('Changing the game resets the scores. Continue?')) use(id); };
   const mix = async () => {
     if (Object.keys(S.res).length && !confirm('A new mix resets the scores. Continue?')) return;
@@ -350,22 +359,27 @@ function rSetup() {
   const mins = g => { const m = Math.max(5, Math.round(g.questions * ((S.timer || 60) + 30) / 300) * 5); return m < 60 ? `${m} min` : `${Math.floor(m / 60)} h` + (m % 60 ? ` ${m % 60} min` : ''); }; // ~ timer + 30 s a question
   const tag = (t, c = '') => h('span', { class: 'badge ' + c }, t);
   const gameCard = g => h('button', { class: 'gcard' + (g.id === S.game ? ' on' : ''), onclick: () => pick(g.id) },
-    h('div', { class: 'gem' }, (g.emojis || []).join('')), h('b', {}, g.title), h('div', { class: 'note' }, `${g.questions} questions · about ${mins(g)}`),
+    h('div', { class: 'gem' }, (g.emojis || []).join('')), h('b', {}, g.title), h('div', { class: 'note' }, `${g.questions} question${g.questions === 1 ? '' : 's'} · about ${mins(g)}`),
     h('div', { class: 'tags' }, (g.media || []).includes('audio') && tag('🎵 Music'), (g.media || []).includes('video') && tag('🎬 Film clips'),
       (g.media || []).includes('image') && tag('🖼 Pictures'), g.level && tag(g.level, g.level))); // .badge.Easy/Medium/Hard: the tier colours
   const mine = GAMES.filter(g => !g.starter), now = GAMES.find(g => g.id === S.game);
   const picker = h('details', { class: 'picker', open: !started() || !now },
-    h('summary', {}, '🎮 Game: ', now ? `${now.title} · ${now.questions} questions · about ${mins(now)}` : 'pick one below', h('span', { class: 'note' }, '  (change ▾)')),
+    h('summary', {}, '🎮 Game: ', now ? `${now.title} · ${now.questions} question${now.questions === 1 ? '' : 's'} · about ${mins(now)}` : 'pick one below', h('span', { class: 'note' }, '  (change ▾)')),
     mine.length > 0 && h('h3', {}, 'Your games'), mine.length > 0 && h('div', { class: 'games' }, mine.map(gameCard)),
     h('h3', {}, '⭐ Ready-made games'), h('div', { class: 'games' },
       h('button', { class: 'gcard mix', onclick: mix }, h('div', { class: 'gem' }, '🎲'), h('b', {}, 'Mix a night'),
         h('div', { class: 'note' }, '4 random rounds from different ready-made games. Each new mix replaces the last one.')),
       GAMES.filter(g => g.starter).map(gameCard)));
-  const go = () => { S.practice = practice.checked; return loadGame().then(() => { // picks up edits made in ✏️ Edit games since the page loaded
+  const go = () => { S.practice = practice.checked; return loadGame().then(async () => { // picks up edits made in ✏️ Edit games since the page loaded
     if (!ROUNDS.length) return render();
     const fresh = !started(); // a new game: clear whatever an earlier run left on the server first
+    const gone = fresh ? [] : S.teams.map((_, t) => t).filter(t => !rows.some(r => r.from === t)); // teams removed with ✕ after players could join
+    if (gone.length) {
+      const r = await post('/api/setup', { drop: gone });
+      if (!r || !r.ok) { teamMsg.textContent = "  Someone has joined a team you removed: move or remove them first (📱 list below)."; return; }
+    }
     S.solo = play.value === 'solo'; S.begun = true;
-    if (!S.solo) S.teams = names.map((x, i) => x.trim() || 'Team ' + (i + 1)); // solo: teams come from players joining
+    if (!S.solo) S.teams = rows.map((r, i) => r.n.trim() || 'Team ' + (i + 1)); // solo: teams come from players joining
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
     S.fastBonus = bonus.checked;
     (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup).then(() => { lastView = ''; pushView(); }); // the reset clears the TV's view: send it again
@@ -373,6 +387,7 @@ function rSetup() {
   }); };
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),
+    S.wantGame && h('p', { class: 'note', style: 'color:var(--gold)' }, `▶ You asked to play "${(GAMES.find(g => g.id === S.wantGame) || {}).title || S.wantGame}", but tonight already has scores. Pick it below to switch (that clears the scores), or finish this night first.`),
     picker,
     h('div', { class: 'row' }, h('a', { class: 'btn ghost', href: 'editor.html' + (S.game ? '?id=' + encodeURIComponent(S.game) : '') }, '✏️ Edit games'),
       GAME_ERROR ? h('span', { class: 'note', style: 'color:var(--red)' }, GAME_ERROR)
@@ -622,6 +637,14 @@ document.addEventListener('keydown', e => {
   else if (e.key === 'ArrowLeft') go(-1);
   else if (e.key === ' ') { e.preventDefault(); const b = $('revbtn'); const open = document.querySelector('.card.rev'); if (b && !open) b.click(); else go(1); }
 });
+// ▶ Play this quiz (from the editor) opens /?game=<id>: pick it, unless tonight already has scores (then the setup screen asks)
+const wanted = new URLSearchParams(location.search).get('game');
+if (wanted) {
+  history.replaceState(null, '', location.pathname);
+  if (wanted !== S.game && !anyScored()) { S.game = wanted; S.res = {}; S.tb = { q: '', a: '', winner: null }; S.last = 0; S.lastQ = null; S.resultsFile = null; }
+  else if (wanted !== S.game) S.wantGame = wanted;
+  S.step = 0; save();
+}
 loadGame().then(() => {
   if (started()) { buildBoard(); pushSetup(); }
   render();

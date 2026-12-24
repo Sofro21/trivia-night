@@ -35,14 +35,14 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - ⭐ **20 starter games, ready to play.** Pick one and go, or copy its rounds into your own game (see [Starter games](#starter-games)).
 - 🎮 **Game picker with cards.** Each game shows its rounds, whether it has 🎵 music or 🎬 film clips, its difficulty, and roughly how long it takes with your timer ("about 1 h").
 - 🎲 **Mix a night.** One click builds a random quiz from 4 rounds of different ready-made games.
-- ✏️ **Question editor.** Build as many quiz games as you like: categories, questions, multi-part answers (song, artist, year), points and media.
+- ✏️ **Quiz editor.** Build as many quizzes as you like. It **saves by itself** as you type, a short guide shows when you start a new quiz, and you can type a whole round from the keyboard (Enter moves from question to answer to the next question). Blank questions and answers are outlined in red, deleting can be undone, and **▶ Play this quiz** opens the host screen with it picked.
 - 📥 **Reuse rounds.** Import any category from your other games or the starter games into the one you're building.
 - 📦 **Share games as one file.** **⬇ Export game** saves a game with its songs and pictures as a .zip, and **⬆ Import game** adds one a friend sent you.
 - 📋 **Paste questions from Google Sheets or Excel**, and export any game back to a spreadsheet (CSV).
 - 🎵 **Music and movie clip rounds.** Paste a YouTube link (with a start time) or upload your own MP3, MP4 or picture. **▶ Play**, **⏸ Pause** (Play carries on from there) and **⏮ Restart**. Song rounds keep the screen black, so nobody can read the title.
 - 🧪 **A practice question** opens the night (no points), so everyone learns the phone flow before it counts.
 - ⚡ **Fastest-correct bonus (optional):** +1 point for the fully correct team whose answer was typed first (the time the winning suggestion was sent or last edited; votes don't change it).
-- 👥 **As many teams as you like.** Add teams in setup with **➕ Add team**, or mid-game with **➕ Add team** under the leaderboard (it starts on 0 and you name it on the spot). Teams past the sixth get their own colours. A team that has points can't be removed, so no scores move.
+- 👥 **Any number of teams, from 1 up.** Type how many in setup (or add and ✕ remove them one by one), and add more mid-game with **➕ Add team** under the leaderboard. Teams can be removed until anyone is ticked; teams past the sixth get their own colours.
 - 🙋 **Everyone for themselves (solo mode).** In setup, set **Who plays** to *Everyone for themselves*: nobody picks a team, and each player who joins on their phone becomes their own team, named after them, at any point in the night.
 - 🧹 **Remove empty teams.** Set up more teams than turned up? Before anyone is ticked, **🧹 Remove empty teams** under the leaderboard clears the teams nobody joined.
 - 📺 **TV reminder.** If the TV is open but its **▶ Start TV screen** hasn't been clicked (browsers need one click before sound plays), the host screen shows a reminder.
