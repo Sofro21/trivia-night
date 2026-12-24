@@ -2,17 +2,19 @@
 
 # 🧠 Know-It-All
 
-### Find out who the real know-it-all is.
+### find out who the real know-it-all is
 
 **The free trivia night & pub quiz game for your friends: questions on your TV, everyone answers on their phone.**
 
 </div>
 
-**Host a trivia night, pub quiz or game night with friends in 5 minutes.** Questions play on your TV, everyone answers on their own phone (no app, no sign-up), and you run the whole night from your laptop. It's free, open source and runs on your own Wi-Fi.
+So… I wanted to host a 2000s trivia night for my friends. Like a proper one, with 6 teams, music clips, movie scenes, Price Is Right, charades, everything. Every quiz app I tried either made everyone sign up, cost money, or just didn't feel like a real pub quiz night. So I made my own.
+
+Basically: you run it on your laptop, the questions show up on your TV, and everyone answers from their phone by scanning a QR code (no app, no account, nothing to pay). You pick one of the 20 ready-made quizzes or make your own, set up the teams and that's it… you're hosting a trivia night.
 
 ![Know-It-All trivia game demo: a phone answers, the TV shows the question and the reveal, the host scores](docs/images/demo.gif)
 
-It comes with **20 ready-made quizzes** (800 fact-checked trivia questions on music, movies, TV, history, science, geography, sports, food and more), a **2000s trivia night** with music clips, movie clips, Price Is Right and charades, and a **quiz maker** to create your own trivia game with YouTube clips, songs and pictures.
+It comes with **20 ready-made quizzes** (800 fact-checked trivia questions on music, movies, TV, history, science, geography, sports, food and more), the **2000s trivia night** I made for my friends, and a **quiz maker** so you can build your own trivia game with YouTube clips, songs and pictures.
 
 ![MIT license](https://img.shields.io/badge/license-MIT-green) ![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-orange) ![Players answer on their phones](https://img.shields.io/badge/players-answer%20on%20phones-ff4fa3)
 
@@ -39,16 +41,16 @@ It comes with **20 ready-made quizzes** (800 fact-checked trivia questions on mu
 
 ## Why Know-It-All
 
-- 📱 **Everyone plays on their phone.** Scan a QR code, type your name, pick a team. Teammates suggest answers and vote, or a captain decides.
-- 📺 **A real quiz show on your TV.** Countdown, live leaderboard, reveal chime and a podium at the end. Answers never reach the TV (or any phone) before you reveal them.
-- 🎤 **Easy to host.** About five clicks a question: start the timer, reveal, tick who got it right (it suggests the right answers for you, typos and all), next.
-- 👥 **Any group size.** 1 team or 100, add teams mid-game, or switch to **everyone for themselves** so each player is their own team.
-- 🎵 **Music, movie and picture rounds.** Song clips play on a black screen so nobody can read the title; movie clips show only the video.
-- 🎭 **Charades, Price Is Right, Daily Doubles and a tiebreaker** are built in.
-- ✏️ **Make your own quiz** in minutes, or paste questions from Google Sheets or Excel.
-- 🔒 **Private and free.** No accounts, no ads, no subscriptions. Your questions never leave your laptop.
+- 📱 **Everyone plays from their phone.** Scan the QR code, type your name, pick a team. Your team suggests answers and votes on the best one (or the captain decides).
+- 📺 **It looks like a real quiz show on the TV.** Countdown, live leaderboard, a little chime on every reveal and a podium at the end. Nobody sees the answer until you reveal it, not even on their phone.
+- 🎤 **Hosting is actually easy.** Start the timer, reveal, tick who got it right (it already spots the right answers for you, even with typos), next. That's like 5 clicks a question.
+- 👥 **Any group size.** 2 teams, 6 teams, 20 teams… or everyone plays on their own.
+- 🎵 **Music and movie rounds.** Songs play on a black screen so nobody can read the title, and movie clips show just the video.
+- 🎭 **Charades, Price Is Right, Daily Doubles and a tiebreaker** are all in there.
+- ✏️ **Make your own quiz** in a few minutes, or paste your questions from Google Sheets or Excel.
+- 🔒 **Free and private.** No accounts, no ads, no subscriptions. Everything stays on your laptop.
 
-Great for a **trivia night at home**, a **pub quiz** at a bar, a **family quiz**, a **Christmas party**, a **birthday**, a **classroom quiz**, an **office team-building game** or a **fundraiser**.
+Works for a **trivia night at home**, a **pub quiz**, a **family quiz**, a **Christmas party**, a **birthday**, a **classroom quiz** or an **office game night**.
 
 ---
 
