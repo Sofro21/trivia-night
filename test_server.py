@@ -619,8 +619,10 @@ def test_removing_empty_teams_keeps_everyone_on_their_team():
     S = fresh(); handle(S, setup, {'teams': ['A', 'B', 'C', 'D', 'E']}, 0)
     b, d = add(S, 'Bo', 1), add(S, 'Di', 3)
     assert 'joined' in nope(lambda: handle(S, setup, {'drop': [1]}, 0))
+    handle(S, set_question, {'key': '0.0', 'q': 'Q', 'parts': ['A']}, 0); start(S); say(S, d, 'Paris')
     handle(S, setup, {'drop': [0, 2, 4]}, 0)
     assert [t['name'] for t in S['teams']] == ['B', 'D'] and S['players'][b]['team'] == 0 and S['players'][d]['team'] == 1
+    assert S['answers']['0.0']['1']['proposals'][0]['parts'] == ['Paris'] and set(S['answers']['0.0']) == {'1'}  # D's answer moved with D
 
 
 def test_the_host_learns_when_the_tv_was_started():

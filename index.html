@@ -206,13 +206,29 @@ const pushSetup = () => post('/api/setup', { teams: S.teams, mode: S.mode || 'li
 // the night has begun once Let's go is pressed: in solo mode that can be before anyone (so any team) has joined
 const started = () => S.teams.length > 0 || !!S.begun;
 // 🧹 teams nobody joined clutter the leaderboard and TV: remove them, but only before anyone is ticked (scores follow team numbers)
+// Removing teams: every score, Daily Double, bonus and the tiebreak is stored by team number, so they move with their team
+// (map[old] = new number, or null for a removed team, whose points go with it)
+function remapTeams(map) {
+  const m = t => map[t] ?? null;
+  for (const r of Object.values(S.res)) {
+    if (r.ticks) r.ticks = r.ticks.map(ts => ts.map(m).filter(t => t != null));
+    if (r.dd && r.dd.entries) r.dd.entries = Object.fromEntries(Object.entries(r.dd.entries).map(([t, e]) => [m(+t), e]).filter(([t]) => t != null));
+    if (r.bonus != null) r.bonus = m(r.bonus);
+  }
+  if (S.tb && S.tb.winner != null) S.tb.winner = m(S.tb.winner);
+}
 const anyScored = () => Object.values(S.res).some(r => (r.ticks || []).some(ts => ts.length) || (r.dd && Object.keys(r.dd.entries || {}).length) || r.bonus != null);
-const emptyTeams = () => !L || S.solo || anyScored() ? [] : S.teams.map((_, t) => t).filter(t => !Object.values(L.players).some(p => p.team === t));
+const emptyTeams = () => { // nobody joined and no points (playing on paper, teams have no phones but do have points)
+  if (!L || S.solo) return [];
+  const s = scores();
+  return S.teams.map((_, t) => t).filter(t => !s[t] && !Object.values(L.players).some(p => p.team === t));
+};
 async function dropEmptyTeams() {
   const drop = emptyTeams(); if (!drop.length || drop.length === S.teams.length) return;
   const r = await post('/api/setup', { drop });
   if (!r || !r.ok) return livePoll(); // someone joined one of them a moment ago: just redraw
-  S.teams = S.teams.filter((_, t) => !drop.includes(t)); save(); buildBoard(); render();
+  const map = {}; S.teams.forEach((_, t) => { if (!drop.includes(t)) map[t] = Object.keys(map).length; });
+  remapTeams(map); S.teams = S.teams.filter((_, t) => !drop.includes(t)); save(); buildBoard(); render();
 }
 function addTeam() { // ➕ under the leaderboard: a new team mid-game starts on 0 and can be named straight away
   S.teams.push('Team ' + (S.teams.length + 1)); save(); pushSetup(); buildBoard(); updateBoard(); pushView();
@@ -319,20 +335,20 @@ setInterval(() => {
 // ---------- steps ----------
 function rSetup() {
   // rows remember which team they were (from), so removing one mid-setup keeps players and scores on the right team
-  const rows = S.teams.length ? S.teams.map((n, i) => ({ n, from: i })) : Array.from({ length: 6 }, () => ({ n: '', from: null })), scored = anyScored();
+  const rows = S.teams.length ? S.teams.map((n, i) => ({ n, from: i })) : Array.from({ length: 6 }, () => ({ n: '', from: null }));
   const play = h('select', { disabled: started() }, [['teams', '👥 Teams: players join a team'], ['solo', '🙋 Everyone for themselves: each player is their own team']]
     .map(([v, t]) => h('option', { value: v, selected: (S.solo ? 'solo' : 'teams') === v }, t)));
   const teamBox = h('div', { class: 'setup-grid' });
   const count = h('input', { type: 'number', min: 1, max: 100, value: rows.length, style: 'width:90px', title: 'How many teams', oninput: () => {
     const want = Math.min(100, Math.max(1, Math.round(+count.value) || 1));
     while (rows.length < want) rows.push({ n: '', from: null });
-    while (rows.length > want && !(scored && rows[rows.length - 1].from != null)) rows.pop(); // from the end: never a team that already has points
+    while (rows.length > want) rows.pop(); // from the end
     drawTeams();
   } });
   const teamMsg = h('span', { class: 'note', style: 'color:var(--red)' });
   const drawTeams = () => { count.value = rows.length; teamBox.replaceChildren(...rows.map((r, i) => h('label', { style: `--c:${col(i)}` }, h('span', { class: 'dot' }),
       h('input', { type: 'text', value: r.n, placeholder: 'Team ' + (i + 1), oninput: e => { r.n = e.target.value; } }),
-      rows.length > 1 && !(scored && r.from != null) && h('button', { class: 'btn ghost', style: 'padding:4px 10px', title: 'Remove this team', onclick: () => { rows.splice(i, 1); drawTeams(); } }, '✕'))), // once anyone is ticked a team can't go: its scores would land on another team
+      rows.length > 1 && h('button', { class: 'btn ghost', style: 'padding:4px 10px', title: 'Remove this team (its points go with it)', onclick: () => { rows.splice(i, 1); drawTeams(); } }, '✕'))),
     h('button', { class: 'btn ghost', onclick: () => { rows.push({ n: '', from: null }); drawTeams(); [...teamBox.querySelectorAll('input')].pop().focus(); } }, '➕ Add team')); };
   drawTeams();
   const teamPart = h('div', {}, h('label', { class: 'row' }, 'How many teams ', count, teamMsg),
@@ -378,6 +394,7 @@ function rSetup() {
       const r = await post('/api/setup', { drop: gone });
       if (!r || !r.ok) { teamMsg.textContent = "  Someone has joined a team you removed: move or remove them first (📱 list below)."; return; }
     }
+    if (!fresh) { const map = {}; rows.forEach((r, i) => { if (r.from != null) map[r.from] = i; }); remapTeams(map); } // points stay with their team
     S.solo = play.value === 'solo'; S.begun = true;
     if (!S.solo) S.teams = rows.map((r, i) => r.n.trim() || 'Team ' + (i + 1)); // solo: teams come from players joining
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));

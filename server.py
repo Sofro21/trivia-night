@@ -167,6 +167,8 @@ def setup(S, d, now):
             for p in S['players'].values():
                 if p['team'] > t:
                     p['team'] -= 1
+            for key, by_team in S['answers'].items():  # answers are kept per team number: renumber them too
+                S['answers'][key] = {str(int(k) - (int(k) > t)): a for k, a in by_team.items() if int(k) != t}
         return {}
     if isinstance(d.get('teams'), list) and d['teams']:
         names = [str(n).strip()[:30] or f'Team {i + 1}' for i, n in enumerate(d['teams'])][:MAX_TEAMS]
