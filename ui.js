@@ -1,7 +1,7 @@
 // Shared by the host screen (index.html), the TV screen (screen.html) and the editor (editor.html).
 const COLORS = ['#ff4fa3', '#29d3ff', '#ffd23f', '#7cf29a', '#b388ff', '#ff8a4c'];
 const CLIP_SECONDS = 30;
-const col = i => COLORS[i % COLORS.length];
+const col = i => +i < COLORS.length ? COLORS[+i] : `hsl(${Math.round(+i * 137.5) % 360} 85% 68%)`; // past 6 teams: new, well-spread colours
 const fmt = n => String(Math.round(n * 10) / 10); // multi-part questions can give halves: at most one decimal place
 
 const h = (tag, props = {}, ...kids) => {

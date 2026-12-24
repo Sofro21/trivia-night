@@ -42,6 +42,8 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - 🎵 **Music and movie clip rounds.** Paste a YouTube link (with a start time) or upload your own MP3, MP4 or picture. **▶ Play**, **⏸ Pause** (Play carries on from there) and **⏮ Restart**. Song rounds keep the screen black, so nobody can read the title.
 - 🧪 **A practice question** opens the night (no points), so everyone learns the phone flow before it counts.
 - ⚡ **Fastest-correct bonus (optional):** +1 point for the fully correct team whose answer was typed first (the time the winning suggestion was sent or last edited; votes don't change it).
+- 👥 **As many teams as you like.** Add teams in setup with **➕ Add team**, or mid-game with **➕ Add team** under the leaderboard (it starts on 0 and you name it on the spot). Teams past the sixth get their own colours. A team that has points can't be removed, so no scores move.
+- 🙋 **Everyone for themselves (solo mode).** In setup, set **Who plays** to *Everyone for themselves*: nobody picks a team, and each player who joins on their phone becomes their own team, named after them, at any point in the night.
 - 🔓 **Reopen answers.** Answers locked too early (a phone died, the timer ran out mid-typing)? **🔓 Reopen answers** unlocks every team for 30 more seconds and keeps what they had. After the reveal it asks you to click twice.
 - 💥 **Daily Double** wagers, a ⚔️ **tiebreaker**, and a 🏆 **final podium**.
 - 💾 **Results are saved** at the end of the night, with a spreadsheet download of every team's points.

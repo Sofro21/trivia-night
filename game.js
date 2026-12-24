@@ -150,11 +150,12 @@ const AGREE = {
   phase: 'Anyone on your team can suggest an answer on their phone. When time runs out, you get 15 seconds to vote for your team\'s answer.',
   captain: 'Anyone on your team can suggest an answer on their phone, and your captain 👑 picks the team\'s answer.',
 };
-const nightRules = (mode, bonus) => ['📱 Scan the QR code, type your name and tap your team.', '✍️ ' + (AGREE[mode] || AGREE.live),
-  '⏱️ When the timer hits zero, answers lock. Late answers don\'t count.', '🤫 Talk quietly: the other teams can hear you!',
+const nightRules = (mode, bonus, solo) => [solo ? '📱 Scan the QR code and type your name: everyone plays on their own.' : '📱 Scan the QR code, type your name and tap your team. You stay on that team all night.',
+  ...(solo ? [] : ['✍️ ' + (AGREE[mode] || AGREE.live)]),
+  '⏱️ When the timer hits zero, answers lock. Late answers don\'t count.', solo ? '🤫 Keep your answers to yourself!' : '🤫 Talk quietly: the other teams can hear you!',
   '🚫 No looking answers up: phones are for answering only.',
   '🏆 Right answers score points, and harder questions score more. If a question asks for two things (like song and artist), each one scores.',
-  ...(bonus ? ['⚡ The fastest team to lock in a fully correct answer gets 1 extra point.'] : []), '⚖️ The host has the final say.'];
+  ...(bonus ? [`⚡ The fastest ${solo ? 'player' : 'team'} to lock in a fully correct answer gets 1 extra point.`] : []), '⚖️ The host has the final say.'];
 
 // ---------- TV screen ----------
 // What the TV shows for host step `st` ({t, r, q}). Answers, notes, Daily Double outcomes, locked answers and results
@@ -170,7 +171,7 @@ function screenView(st, x) {
   if (R && (st.t === 'intro' || st.t === 'q')) v.round = { title: R.title, emoji: R.emoji, blurb: R.blurb, scoring: R.scoring, n: real.indexOf(R) + 1, of: real.length, charades: !!R.charades, practice: !!R.practice };
   v.scale = x.scale || 1; // TV text size, set with A- / A+ on the host
   v.sounds = x.sounds !== false; // TV sound effects (setup switch)
-  if (st.t === 'setup') v.rules = nightRules(x.mode, x.bonus); // shown under the join QR code
+  if (st.t === 'setup') v.rules = nightRules(x.mode, x.bonus, x.solo); // shown under the join QR code
   const i = real.indexOf(R), perRound = r => scoreResults(x.res, [r], x.teams.length);
   if (st.t === 'intro' && i > 0) { // "After Round 1": what each team scored in the round before this one
     const got = perRound(real[i - 1]);

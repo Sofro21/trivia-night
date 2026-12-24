@@ -13,6 +13,7 @@ SAVE = os.path.join(HERE, 'live.json')
 MODES = ('live', 'phase', 'captain')
 VOTE_SECONDS = 15  # vote-phase mode: extra time to vote after answers close
 ADD_SECONDS = 30
+MAX_TEAMS = 100
 
 
 class Nope(Exception):
@@ -24,7 +25,7 @@ class Nope(Exception):
 
 def fresh():
     return {'mode': 'live', 'timer': 60, 'teams': [], 'players': {}, 'current': None, 'times': {}, 'answers': {},
-            'view': None, 'actor': None, 'screenSeen': 0}
+            'view': None, 'actor': None, 'screenSeen': 0, 'solo': False}
 
 
 # ---------- rules ----------
@@ -102,15 +103,21 @@ def open_q(S):
 # ---------- routes: each takes (state, request body or query, now) and returns a dict ----------
 def join(S, d, now):
     name, team = str(d.get('name') or '').strip()[:30], d.get('team')
-    if not name or not isinstance(team, int) or not 0 <= team < len(S['teams']):
-        raise Nope('Pick a name and a team', 400)
+    solo = S.get('solo')
+    if not name or not solo and (not isinstance(team, int) or not 0 <= team < len(S['teams'])):
+        raise Nope('Type your name' if solo else 'Pick a name and a team', 400)
     # a team is for the whole night: the same name rejoins its own team (lost phone, new browser) and can't switch
     pid, old = next(((k, p) for k, p in S['players'].items() if p['name'].casefold() == name.casefold()), (None, None))
     if old:
-        if old['team'] != team:
+        if old['team'] != team and not solo:
             raise Nope(f"{old['name']} is already on {S['teams'][old['team']]['name']}. If that's you, tap that team; if not, add your initial.")
         return {'player': pid}
     pid = secrets.token_urlsafe(9)
+    if solo:  # playing on your own: every new player gets a team of one, named after them
+        if len(S['teams']) >= MAX_TEAMS:
+            raise Nope('The game is full')
+        S['teams'].append({'name': name, 'captain': None})
+        team = len(S['teams']) - 1
     S['players'][pid] = {'name': name, 'team': team}
     if S['teams'][team]['captain'] is None:
         S['teams'][team]['captain'] = pid
@@ -152,14 +159,18 @@ def vote(S, d, now):
 
 def setup(S, d, now):
     if isinstance(d.get('teams'), list) and d['teams']:
-        names = [str(n).strip()[:30] or f'Team {i + 1}' for i, n in enumerate(d['teams'])][:12]
+        names = [str(n).strip()[:30] or f'Team {i + 1}' for i, n in enumerate(d['teams'])][:MAX_TEAMS]
         old = S['teams']
+        if S.get('solo') or d.get('solo'):  # solo teams are made by joining: the host's list may not know the newest ones yet
+            names += [t['name'] for t in old[len(names):]]
         S['teams'] = [{'name': n, 'captain': old[i]['captain'] if i < len(old) else None} for i, n in enumerate(names)]
         for pid, p in S['players'].items():
             if p['team'] >= len(names):  # their team was removed: move them to team 1
                 p['team'] = 0
                 if S['teams'][0]['captain'] is None:
                     S['teams'][0]['captain'] = pid
+    if isinstance(d.get('solo'), bool):
+        S['solo'] = d['solo']
     if d.get('mode') in MODES:
         S['mode'] = d['mode']
     if isinstance(d.get('timer'), int):
@@ -257,9 +268,9 @@ def team_view(S, d, now):
     """What a phone sees: only its own team's answers, never player ids or correct answers."""
     names = [t['name'] for t in S['teams']]
     if not d.get('player'):
-        return {'now': now, 'teams': names, 'sizes': [sum(p['team'] == i for p in S['players'].values()) for i in range(len(names))]}
+        return {'now': now, 'teams': names, 'solo': bool(S.get('solo')), 'sizes': [sum(p['team'] == i for p in S['players'].values()) for i in range(len(names))]}
     p, pid = player(S, d), str(d['player'])
-    v = {'now': now, 'mode': S['mode'], 'teams': names, 'q': None,
+    v = {'now': now, 'mode': S['mode'], 'teams': names, 'q': None, 'solo': bool(S.get('solo')),
          'me': {'name': p['name'], 'team': p['team'], 'captain': S['teams'][p['team']]['captain'] == pid}}
     c = S['current']
     view = S.get('view') or {}
@@ -284,7 +295,7 @@ def team_view(S, d, now):
 
 def host_view(S, d, now):
     """What the host screen sees: everything, but per team only a proposal count until the answer locks."""
-    return {'now': now, 'mode': S['mode'], 'timer': S['timer'], 'teams': S['teams'], 'players': S['players'],
+    return {'now': now, 'mode': S['mode'], 'timer': S['timer'], 'teams': S['teams'], 'players': S['players'], 'solo': bool(S.get('solo')),
             'current': S['current'], 'times': S['times'], 'screenSeen': S.get('screenSeen', 0),
             'actor': S['actor'] and {'key': S['actor']['key'], 'player': S['actor']['player']},
             'answers': {k: {t: {'n': len(a['proposals']), 'locked': a['locked'], 'at': a.get('at')} for t, a in v.items()} for k, v in S['answers'].items()}}

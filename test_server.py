@@ -599,6 +599,22 @@ def test_a_player_keeps_their_team_for_the_night():
     assert team_view(S, {}, 0)['sizes'] == [1, 1]
 
 
+def test_any_number_of_teams():
+    S = fresh(); handle(S, setup, {'teams': [f'T{i}' for i in range(30)]}, 0)
+    assert len(S['teams']) == 30
+
+
+def test_solo_players_each_get_a_team_of_one():
+    S = fresh(); handle(S, setup, {'solo': True, 'teams': []}, 0)
+    assert team_view(S, {}, 0)['solo'] is True
+    a, b = add(S, 'Ann', None), add(S, 'Bob', None)
+    assert [t['name'] for t in S['teams']] == ['Ann', 'Bob'] and S['players'][b]['team'] == 1
+    assert add(S, 'ann', None) == a and len(S['teams']) == 2  # rejoining doesn't make a second team
+    handle(S, setup, {'teams': ['Ann the Great'], 'solo': True}, 0)  # the host renames before it knows about Bob
+    assert [t['name'] for t in S['teams']] == ['Ann the Great', 'Bob'] and S['players'][b]['team'] == 1
+    assert 'name' in nope(lambda: add(S, ' ', None))
+
+
 if __name__ == '__main__':
     tests = [f for n, f in sorted(globals().items()) if n.startswith('test_')]
     for f in tests:
