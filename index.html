@@ -401,7 +401,7 @@ function rSetup() {
     S.mode = mode.value; S.timer = Math.min(600, Math.max(10, Math.round(+secs.value) || 60));
     S.fastBonus = bonus.checked;
     (fresh ? post('/api/reset', {}) : Promise.resolve()).then(pushSetup).then(() => { lastView = ''; pushView(); }); // the reset clears the TV's view: send it again
-    buildBoard(); S.step = stepOf(S.lastQ) > 0 ? stepOf(S.lastQ) : Math.min(S.last || 1, STEPS.length - 1); render();
+    buildBoard(); S.step = resumeStep(); render();
   }); };
   $('main').append(h('div', { class: 'card' },
     h('h2', {}, '🎤 Host setup'),
@@ -418,7 +418,7 @@ function rSetup() {
         h('label', { class: 'row' }, bonus, '⚡ Fastest correct team gets +1'),
         h('label', { class: 'row' }, sounds, '🔊 Sound effects on the TV'))),
     h('div', { class: 'row' },
-      h('button', { class: 'btn pink', onclick: go, disabled: !ROUNDS.length && !GAME_ERROR }, started() ? 'Save & continue →' : "Let's go →"),
+      h('button', { class: 'btn pink', onclick: go, disabled: !ROUNDS.length && !GAME_ERROR }, started() ? '▶ Continue the night' + (STEPS[resumeStep()] ? ` (${stepLabel(STEPS[resumeStep()])})` : '') + ' →' : "Let's go →"),
       h('button', { class: 'btn ghost', onclick: checklist }, '📁 Check media files'),
       h('button', { class: 'btn ghost', onclick: e => {
         const b = e.currentTarget;
@@ -641,11 +641,13 @@ function render() {
   $('back').disabled = S.step === 0;
   $('next').disabled = S.step === STEPS.length - 1 || !started();
   $('addteam').style.display = started() && !S.solo ? '' : 'none';
-  $('lbl').textContent = st.t === 'q' ? `${ROUNDS[st.r].title} · ${st.q + 1}/${ROUNDS[st.r].questions.length}` : st.t === 'intro' ? `Round ${st.r + 1}` : st.t === 'tb' ? 'Tiebreaker' : st.t === 'final' ? 'Final' : 'Setup';
+  $('lbl').textContent = stepLabel(st);
   updateBoard(); save();
   liveDraw(); pushView();
   scrollTo(0, 0);
 }
+const stepLabel = st => st.t === 'q' ? `${ROUNDS[st.r].title} · ${st.q + 1}/${ROUNDS[st.r].questions.length}` : st.t === 'intro' ? `Round ${st.r + 1}` : st.t === 'tb' ? 'Tiebreaker' : st.t === 'final' ? 'Final' : 'Setup';
+const resumeStep = () => stepOf(S.lastQ) > 0 ? stepOf(S.lastQ) : Math.min(S.last || 1, STEPS.length - 1); // where Continue the night → goes
 const go = d => { if (S.step > 0 && S.step + d <= 0) { S.last = S.step; S.lastQ = S.onQ; } S.step = Math.min(STEPS.length - 1, Math.max(0, S.step + d)); render(); };
 $('back').onclick = () => go(-1);
 $('next').onclick = () => go(1);
@@ -656,6 +658,8 @@ document.addEventListener('keydown', e => {
   else if (e.key === ' ') { e.preventDefault(); const b = $('revbtn'); const open = document.querySelector('.card.rev'); if (b && !open) b.click(); else go(1); }
 });
 // ▶ Play this quiz (from the editor) opens /?game=<id>: pick it, unless tonight already has scores (then the setup screen asks)
+// the host page always opens on the setup screen; ▶ Continue the night → goes back to where you were
+if (S.step > 0) { S.last = S.step; S.lastQ = S.onQ; S.step = 0; S.onQ = null; save(); }
 const wanted = new URLSearchParams(location.search).get('game');
 if (wanted) {
   history.replaceState(null, '', location.pathname);

@@ -121,6 +121,8 @@ On the join card you can make someone captain (👑), move them to another team 
 4. **Tick who got it right.** Answers that look right have a dashed gold outline (capitals, "The", small typos and swapped letters don't matter): press **✨ Tick suggested** to tick them all, then fix any by hand. Phones show each team its result.
 5. **Press Next →.** Shortcuts: `→` next, `←` back, `Space` reveal, then next.
 
+**Closed the laptop or refreshed the page?** The host screen always opens on the setup screen. Press **▶ Continue the night** to go straight back to the question you were on, with every score kept.
+
 **Something went wrong?** If a phone died or the timer ran out mid-typing, press **🔓 Reopen answers**: every team gets 30 more seconds and keeps what it had typed. Ticks can be changed at any time, and the leaderboard updates instantly.
 
 ### 3. Changing teams during the night
