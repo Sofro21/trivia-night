@@ -227,6 +227,7 @@ function liveDraw() {
   const st = STEPS[S.step]; if (st.t !== 'q') return;
   const key = qOf(st.r, st.q).id, A = L.answers[key] || {}, ph = livePhase(L.times[key], liveNow());
   const tag = (t, text) => h('span', { class: 'chip-r', style: `border-left:6px solid ${col(t)}` }, text);
+  if ($('reopen')) $('reopen').style.display = ph === 'locked' ? '' : 'none';
   if ($('lstatus')) $('lstatus').replaceChildren(...S.teams.map((n, t) => { const a = A[t] || {}; return tag(t, (a.locked != null ? '🔒 ' : ph === 'voting' ? '🗳 ' : a.n ? '✍️ ' : '— ') + n); }));
   document.querySelectorAll('.lans').forEach(el => el.replaceChildren(...S.teams.map((n, t) => { const lk = (A[t] || {}).locked; return tag(t, `${n}: ${lk == null ? '…' : lk === 'none' ? '—' : lk[+el.dataset.part] || '—'}`); })));
   const ac = $('actors'); // Charades: pick who acts; only their phone gets the prompt
@@ -450,6 +451,12 @@ function rQ({ r, q }) {
     h('button', { class: 'btn', onclick: () => liveTimer('start') }, '▶ Start timer'),
     h('button', { class: 'btn ghost', onclick: () => liveTimer('add') }, '+30s'),
     h('button', { class: 'btn ghost', onclick: () => liveTimer('lock') }, '🔒 Lock now'),
+    h('button', { class: 'btn ghost', id: 'reopen', style: 'display:none', title: 'Unlock every team: they can change their answer for 30 more seconds (answers already given are kept)', onclick: e => {
+      const b = e.currentTarget; // after the reveal everyone has seen the answer, so ask twice (no pop-up: some browsers block them)
+      if (!res.rev || b.dataset.arm) return liveTimer('reopen');
+      b.dataset.arm = 1; b.textContent = '⚠ Answer is showing: click again to reopen';
+      setTimeout(() => { delete b.dataset.arm; b.textContent = '🔓 Reopen answers'; }, 4000);
+    } }, '🔓 Reopen answers'),
     h('div', { class: 'chips', id: 'lstatus' }), h('span', { class: 'note', id: 'lmsg', style: 'color:var(--red)' }), h('span', { class: 'sp' }), tvSize()));
 
   const tickRow = i => chipRow(t => res.ticks[i].includes(t), t => {

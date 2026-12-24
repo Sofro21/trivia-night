@@ -22,7 +22,10 @@ input:disabled{opacity:.5}
 .prop:disabled{opacity:1}
 .who{color:var(--dim);font-size:14px}
 .n{margin-left:auto;font-weight:900}
-#msg{color:var(--red);min-height:1.4em;text-align:center}
+#msg{color:var(--red);min-height:1.4em;text-align:center;font-weight:700}
+#msg.ok{color:#7cf29a}
+.hint{color:var(--dim);font-size:15px;margin-top:10px}
+.btn small{display:block;font-weight:700;opacity:.75;font-size:14px}
 .timer.low{color:var(--red)}
 .big{font-size:26px;font-weight:900;margin-bottom:6px}
 .hold{font:inherit;font-weight:800;border:0;border-radius:14px;padding:22px;width:100%;margin-top:10px;color:#1b0a45;background:var(--gold);user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;touch-action:none}
@@ -32,13 +35,13 @@ input:disabled{opacity:.5}
 </style>
 </head>
 <body>
-<div id="join" class="card hide"><h1>✨ Join the trivia</h1><label>Your name<input id="name" maxlength="30" autocomplete="off"></label><div id="teams"></div></div>
+<div id="join" class="card hide"><h1>✨ Join the trivia</h1><p class="hint">1. Type your name · 2. Tap your team. <b>You stay on that team for the whole night.</b> Lost your phone? Join again with the same name and team.</p><label>Your name<input id="name" maxlength="30" autocomplete="off"></label><div id="teams"></div></div>
 <div id="game" class="hide">
   <div class="card" id="me"></div>
   <div class="card" id="wait"></div>
   <div class="card hide" id="role"></div>
   <div class="card hide" id="result"></div>
-  <div class="card hide" id="qcard"><div class="q" id="qtext"></div><div class="timer" id="timer"></div><div id="fields"></div><button class="btn" id="propose">Propose</button></div>
+  <div class="card hide" id="qcard"><div class="q" id="qtext"></div><div class="timer" id="timer"></div><div id="fields"></div><button class="btn" id="propose">Propose</button><div class="hint" id="howto"></div></div>
   <div class="card hide" id="props"></div>
   <div class="card hide" id="locked"></div>
 </div>
@@ -51,6 +54,7 @@ const KEY = 'trivia-player';
 const $ = id => document.getElementById(id);
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 let me = null, st = null, at = 0, qkey = null;
+const wasLocked = {}; // per question: lets the phone say when the host reopens answers
 try { me = localStorage.getItem(KEY); } catch {}
 
 async function api(path, body) {
@@ -59,7 +63,7 @@ async function api(path, body) {
   if (!r.ok) throw Object.assign(new Error(d.error || 'Something went wrong'), { status: r.status });
   return d;
 }
-function flash(t) { $('msg').textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => { $('msg').textContent = ''; }, 4000); }
+function flash(t, ok) { $('msg').className = ok ? 'ok' : ''; $('msg').textContent = t; clearTimeout(flash.t); flash.t = setTimeout(() => { $('msg').textContent = ''; }, 4000); }
 function forget() { me = null; qkey = null; try { localStorage.removeItem(KEY); } catch {} }
 
 async function refresh() {
@@ -89,13 +93,17 @@ function render() {
     : sd && sd.gained != null ? [el('div', 'big', `📊 Last round: +${fmt(sd.gained)} pts`), el('div', 'dim', `You're ${nth(sd.rank)} with ${fmt(sd.score)} pts. Next round coming up…`)] // a round intro
     : ['Waiting for the next question…']));
   renderRole(q); renderResult(q);
-  if (done) $('locked').textContent = q.locked === 'none' ? '🔒 No answer from your team' : '🔒 Locked: ' + q.locked.filter(Boolean).join(' · ');
+  if (done && !q.result) $('locked').replaceChildren(el('div', 'big', q.locked === 'none' ? '🔒 No answer from your team' : '🔒 ' + q.locked.filter(Boolean).join(' · ')), el('div', 'dim', 'Answers are locked. Waiting for the host to reveal…'));
+  show('locked', done && !q.result); // after the reveal the result card says it all
+  if (q && !q.oral) { if (wasLocked[q.key] && !done) flash('🔓 The host reopened answers: you can change yours', true); wasLocked[q.key] = done; }
   if (!live) return;
   if (q.key !== qkey) buildFields(q); // only on a new question, so polling never wipes what someone is typing
   const open = q.phase === 'open';
   $('fields').querySelectorAll('input').forEach(i => { i.disabled = !open; });
   $('propose').disabled = !open;
   $('propose').textContent = q.proposals.some(p => p.mine) ? 'Update my answer' : 'Propose';
+  $('howto').textContent = !open ? '' : st.mode === 'captain' ? (st.me.captain ? 'Everyone suggests; you tap the one your team sends.' : 'Suggest an answer; your captain 👑 picks the one your team sends.')
+    : 'Suggest an answer, then tap the best one to vote. Most votes when time runs out wins.';
   renderProps(q);
 }
 
@@ -119,7 +127,8 @@ function renderProps(q) {
   $('props').dataset.k = k;
   $('props').replaceChildren(el('h1', null, title), ...q.proposals.map(p => {
     const b = el('button', 'prop' + ((cap ? q.picked : q.myVote) === p.id ? ' on' : '')), txt = el('div');
-    txt.append(el('div', null, p.parts.filter(Boolean).join(' · ')), el('div', 'who', p.name + (p.mine ? ' (you)' : '')));
+    const chosen = (cap ? q.picked : q.myVote) === p.id;
+    txt.append(el('div', null, p.parts.filter(Boolean).join(' · ')), el('div', 'who', p.name + (p.mine ? ' (you)' : '') + (chosen ? (cap ? ' · ✓ picked' : ' · ✓ your vote') : '')));
     b.append(txt);
     if (!cap) b.append(el('span', 'n', p.votes + ' 🗳'));
     b.disabled = !canPick;
@@ -161,17 +170,18 @@ function renderResult(q) {
 }
 
 function renderJoin() {
-  const k = st.teams.join('|');
+  const k = JSON.stringify([st.teams, st.sizes]);
   if ($('teams').dataset.k === k) return;
   $('teams').dataset.k = k;
   if (!st.teams.length) return $('teams').replaceChildren(el('p', 'dim', 'Waiting for the host to set up the teams…'));
   $('teams').replaceChildren(el('label', null, 'Your team'), ...st.teams.map((n, i) => {
-    const b = el('button', 'btn', n);
+    const b = el('button', 'btn', n), size = (st.sizes || [])[i] || 0;
+    b.append(el('small', null, size ? `${size} player${size > 1 ? 's' : ''}` : 'no one yet'));
     b.style.setProperty('--c', COLORS[i % COLORS.length]);
     b.onclick = async () => {
       const name = $('name').value.trim();
       if (!name) return flash('Type your name first');
-      try { me = (await api('/api/join', { name, team: i })).player; try { localStorage.setItem(KEY, me); } catch {} refresh(); }
+      try { me = (await api('/api/join', { name, team: i })).player; try { localStorage.setItem(KEY, me); } catch {} flash(`You're on ${n}!`, true); refresh(); }
       catch (e) { flash(e.message); }
     };
     return b;
@@ -181,7 +191,7 @@ function renderJoin() {
 $('propose').onclick = async () => {
   const parts = [...$('fields').querySelectorAll('input')].map(i => i.value.trim());
   if (!parts.some(Boolean)) return flash('Type an answer first');
-  try { await api('/api/propose', { player: me, parts }); refresh(); } catch (e) { flash(e.message); }
+  try { await api('/api/propose', { player: me, parts }); flash('✅ Sent to your team', true); refresh(); } catch (e) { flash(e.message); }
 };
 
 const buzzed = new Set(); // phones vibrate once with 10 seconds left and once at 0, per question

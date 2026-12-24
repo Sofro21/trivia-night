@@ -41,7 +41,8 @@ Trivia Night is an open-source quiz game host for parties, bars, classrooms, tea
 - 📋 **Paste questions from Google Sheets or Excel**, and export any game back to a spreadsheet (CSV).
 - 🎵 **Music and movie clip rounds.** Paste a YouTube link (with a start time) or upload your own MP3, MP4 or picture. **▶ Play**, **⏸ Pause** (Play carries on from there) and **⏮ Restart**. Song rounds keep the screen black, so nobody can read the title.
 - 🧪 **A practice question** opens the night (no points), so everyone learns the phone flow before it counts.
-- ⚡ **Fastest-correct bonus (optional):** +1 point for the team that locked in a fully correct answer first.
+- ⚡ **Fastest-correct bonus (optional):** +1 point for the fully correct team whose answer was typed first (the time the winning suggestion was sent or last edited; votes don't change it).
+- 🔓 **Reopen answers.** Answers locked too early (a phone died, the timer ran out mid-typing)? **🔓 Reopen answers** unlocks every team for 30 more seconds and keeps what they had. After the reveal it asks you to click twice.
 - 💥 **Daily Double** wagers, a ⚔️ **tiebreaker**, and a 🏆 **final podium**.
 - 💾 **Results are saved** at the end of the night, with a spreadsheet download of every team's points.
 
@@ -216,7 +217,7 @@ When a TV is connected, **▶ Play** on the laptop plays the clip **on the TV**,
 
 ## How players answer on their phones
 
-1. **Join:** scan the QR code (or type the join address), enter a name, and tap a team.
+1. **Join:** scan the QR code (or type the join address), enter a name, and tap a team. Players can join at any point in the night, but **a team is for the whole night**: joining again with the same name puts you back on your team (handy for a new phone), and another team is refused. Only the host can move a player.
 2. **Answer:** when a question opens, type the answer (song, artist, year…) and tap **Propose**.
 3. **Agree:** teammates' suggestions appear on everyone's phone. Tap one to vote for it, or wait for the captain in Captain mode.
 4. **Lock:** at zero, the team's answer locks, and late answers are refused.

@@ -104,6 +104,12 @@ def join(S, d, now):
     name, team = str(d.get('name') or '').strip()[:30], d.get('team')
     if not name or not isinstance(team, int) or not 0 <= team < len(S['teams']):
         raise Nope('Pick a name and a team', 400)
+    # a team is for the whole night: the same name rejoins its own team (lost phone, new browser) and can't switch
+    pid, old = next(((k, p) for k, p in S['players'].items() if p['name'].casefold() == name.casefold()), (None, None))
+    if old:
+        if old['team'] != team:
+            raise Nope(f"{old['name']} is already on {S['teams'][old['team']]['name']}. If that's you, tap that team; if not, add your initial.")
+        return {'player': pid}
     pid = secrets.token_urlsafe(9)
     S['players'][pid] = {'name': name, 'team': team}
     if S['teams'][team]['captain'] is None:
@@ -188,6 +194,12 @@ def timer(S, d, now):
     elif act == 'lock':
         t['deadline'], t['voteDeadline'] = now, None
         return {}
+    elif act == 'reopen' and t['deadline'] is not None and phase(t, now) != 'open':
+        # host fix for "a phone died" moments: unlock every team for ADD_SECONDS more; proposals and votes are kept
+        t['deadline'] = now + ADD_SECONDS
+        for a in S['answers'].get(c['key'], {}).values():
+            a['locked'] = None
+            a.pop('at', None)
     else:
         return {}
     t['voteDeadline'] = t['deadline'] + VOTE_SECONDS if S['mode'] == 'phase' else None
@@ -245,7 +257,7 @@ def team_view(S, d, now):
     """What a phone sees: only its own team's answers, never player ids or correct answers."""
     names = [t['name'] for t in S['teams']]
     if not d.get('player'):
-        return {'now': now, 'teams': names}
+        return {'now': now, 'teams': names, 'sizes': [sum(p['team'] == i for p in S['players'].values()) for i in range(len(names))]}
     p, pid = player(S, d), str(d['player'])
     v = {'now': now, 'mode': S['mode'], 'teams': names, 'q': None,
          'me': {'name': p['name'], 'team': p['team'], 'captain': S['teams'][p['team']]['captain'] == pid}}

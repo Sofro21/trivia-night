@@ -579,6 +579,26 @@ def test_guests_cannot_fetch_saved_games_results_or_starter_games():
         assert g.codes == [403], (path, g.codes)
 
 
+def test_host_can_reopen_locked_answers():
+    S = game(); a, b = add(S, 'Ann', 0), add(S, 'Bob', 1); start(S)
+    say(S, a, 'Hey Ya', 'OutKast', now=5)
+    assert locked(S, 0, now=61) == ['Hey Ya', 'OutKast'] and locked(S, 1, now=61) == 'none'
+    handle(S, timer, {'action': 'reopen'}, 70)
+    assert S['times']['0.0']['deadline'] == 100 and S['answers']['0.0']['0']['locked'] is None
+    say(S, b, 'Roses', 'OutKast', now=80)  # the team whose phone died answers now; Ann's answer was kept
+    assert locked(S, 0, now=101) == ['Hey Ya', 'OutKast'] and locked(S, 1, now=101) == ['Roses', 'OutKast']
+    handle(S, timer, {'action': 'reopen'}, 50)  # never while answers are still open
+    assert S['times']['0.0']['deadline'] == 100
+
+
+def test_a_player_keeps_their_team_for_the_night():
+    S = game(); a = add(S, 'Ann', 0)
+    assert add(S, 'ann ', 0) == a  # same name rejoins as the same player (new phone, cleared browser)
+    assert 'already on Red' in nope(lambda: add(S, 'Ann', 1))
+    assert add(S, 'Bob', 1) != a  # joining later, any time, still works
+    assert team_view(S, {}, 0)['sizes'] == [1, 1]
+
+
 if __name__ == '__main__':
     tests = [f for n, f in sorted(globals().items()) if n.startswith('test_')]
     for f in tests:
