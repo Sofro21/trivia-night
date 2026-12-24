@@ -1,8 +1,16 @@
-# 🎉 Trivia Night: free trivia game and pub quiz host for your friends, phones answer, questions on your TV
+<div align="center">
+
+# 🧠 Know-It-All
+
+### Find out who the real know-it-all is.
+
+**The free trivia night & pub quiz game for your friends: questions on your TV, everyone answers on their phone.**
+
+</div>
 
 **Host a trivia night, pub quiz or game night with friends in 5 minutes.** Questions play on your TV, everyone answers on their own phone (no app, no sign-up), and you run the whole night from your laptop. It's free, open source and runs on your own Wi-Fi.
 
-![Trivia Night demo: a phone answers, the TV shows the question and the reveal, the host scores](docs/images/demo.gif)
+![Know-It-All trivia game demo: a phone answers, the TV shows the question and the reveal, the host scores](docs/images/demo.gif)
 
 It comes with **20 ready-made quizzes** (800 fact-checked trivia questions on music, movies, TV, history, science, geography, sports, food and more), a **2000s trivia night** with music clips, movie clips, Price Is Right and charades, and a **quiz maker** to create your own trivia game with YouTube clips, songs and pictures.
 
@@ -12,7 +20,7 @@ It comes with **20 ready-made quizzes** (800 fact-checked trivia questions on mu
 
 ## Contents
 
-- [Why Trivia Night](#why-trivia-night)
+- [Why Know-It-All](#why-know-it-all)
 - [Your first trivia night in 4 steps](#your-first-trivia-night-in-4-steps)
 - [Screenshots](#screenshots)
 - [How to host a trivia night, step by step](#how-to-host-a-trivia-night-step-by-step)
@@ -29,7 +37,7 @@ It comes with **20 ready-made quizzes** (800 fact-checked trivia questions on mu
 
 ---
 
-## Why Trivia Night
+## Why Know-It-All
 
 - 📱 **Everyone plays on their phone.** Scan a QR code, type your name, pick a team. Teammates suggest answers and vote, or a captain decides.
 - 📺 **A real quiz show on your TV.** Countdown, live leaderboard, reveal chime and a podium at the end. Answers never reach the TV (or any phone) before you reveal them.
@@ -308,7 +316,7 @@ The game shows these on the setup screen and on the TV while players join, worde
 ## FAQ
 
 **How do I host a trivia night at home?**
-Download Trivia Night, start it on your laptop, plug the laptop into your TV and let everyone join from their phone. Pick one of the 20 ready-made quizzes or make your own. The [4-step guide](#your-first-trivia-night-in-4-steps) takes about five minutes.
+Download Know-It-All, start it on your laptop, plug the laptop into your TV and let everyone join from their phone. Pick one of the 20 ready-made quizzes or make your own. The [4-step guide](#your-first-trivia-night-in-4-steps) takes about five minutes.
 
 **Is there a free trivia game where everyone answers on their phone?**
 Yes, this one. Players answer in their phone's browser by scanning a QR code: no app, account or payment.
@@ -369,7 +377,7 @@ node test_game.js        # scoring, answer matching, TV secrecy, YouTube links, 
 
 No build step and no dependencies: plain HTML, CSS and JavaScript, and Python's standard library. Node is only needed for `test_game.js`.
 
-**Contributing:** issues and pull requests are welcome, whether it's a bug, an idea or a new ready-made quiz. If Trivia Night made your game night, a ⭐ star helps other people find it.
+**Contributing:** issues and pull requests are welcome, whether it's a bug, an idea or a new ready-made quiz. If Know-It-All made your game night, a ⭐ star helps other people find it.
 
 ---
 
