@@ -6,7 +6,7 @@
 
 It comes with **20 ready-made quizzes** (800 fact-checked trivia questions on music, movies, TV, history, science, geography, sports, food and more), a **2000s trivia night** with music clips, movie clips, Price Is Right and charades, and a **quiz maker** to create your own trivia game with YouTube clips, songs and pictures.
 
-![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-orange) ![Players answer on their phones](https://img.shields.io/badge/players-answer%20on%20phones-ff4fa3)
+![MIT license](https://img.shields.io/badge/license-MIT-green) ![Python 3.8+](https://img.shields.io/badge/python-3.8%2B-blue) ![No dependencies](https://img.shields.io/badge/dependencies-none-brightgreen) ![Works offline](https://img.shields.io/badge/works-offline-orange) ![Players answer on their phones](https://img.shields.io/badge/players-answer%20on%20phones-ff4fa3)
 
 ---
 
@@ -375,4 +375,4 @@ No build step and no dependencies: plain HTML, CSS and JavaScript, and Python's 
 
 ## License
 
-No license has been chosen yet, so all rights are reserved by the author until one is added.
+[MIT](LICENSE): free to use, change and share, for parties, pubs, classrooms or anything else.
